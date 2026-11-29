@@ -1,0 +1,27 @@
+digraph audience {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  app [label="sys_ux_applicability\n(audience)\nrole_names, roles"];
+  role [label="sys_user_role"];
+  uc [label="user_criteria"];
+  inc [label="sys_ux_criteria_m2m_inclusion"];
+  exc [label="sys_ux_criteria_m2m_exclusion"];
+  ms [label="sys_ux_applicability_m2m_screen\norder, active"];
+  ml [label="sys_ux_applicability_m2m_list"];
+  mla [label="sys_ux_applicability_m2m_layout"];
+  mr [label="sys_ux_m2m_interoperable_route_applicability"];
+  mt [label="m2m_app_theme\nm2m_app_config_theme"];
+  screen [label="sys_ux_screen\n(variant)\norder, screen_condition"];
+  cond [label="sys_ux_screen_condition\n(script)"];
+  list [label="sys_ux_list"];
+  lay [label="sys_ux_form_action_layout"];
+  ir [label="sys_ux_interoperable_route"];
+  app -> role [label="roles"];
+  inc -> app [label="applicability"]; inc -> uc [label="user_criteria"];
+  exc -> app [label="applicability"]; exc -> uc [label="user_criteria"];
+  ms -> app [label="applicability"]; ms -> screen [label="screen"];
+  cond -> screen [label="screen"];
+  ml -> app; ml -> list [label="list"];
+  mla -> app; mla -> lay [label="action_layout"];
+  mr -> app [label="audience"]; mr -> ir [label="interoperable_route"];
+  mt -> app [label="applicability"];
+}

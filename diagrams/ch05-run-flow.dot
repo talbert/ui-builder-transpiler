@@ -1,0 +1,29 @@
+digraph run_flow {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  load [label="Page loads"];
+  mode [label="readEvaluationMode?", shape=diamond];
+  eager [label="EAGER\nrun now"];
+  wait [label="EXPLICIT\nwait for a call"];
+  call [label="Handler or script\nREFRESH / EXECUTE"];
+  change [label="A bound input changes"];
+  aclq [label="execute ACL allows?", shape=diamond];
+  run [label="Broker runs"];
+  ok [label="DATA_FETCH_SUCCEEDED\nor DATA_OP_SUCCEEDED"];
+  fail [label="DATA_FETCH_FAILED\nor DATA_OP_FAILED"];
+  out [label="Output at @data.<id>"];
+  load -> mode;
+  mode -> eager [label="EAGER"];
+  mode -> wait [label="EXPLICIT"];
+  wait -> call;
+  change -> eager;
+  eager -> aclq;
+  call -> aclq;
+  aclq -> run [label="yes"];
+  denied [label="No output\n\"ACL did not allow execution\""];
+  aclq -> denied [label="no"];
+  run -> ok;
+  run -> fail [label="error"];
+  ok -> out;
+}

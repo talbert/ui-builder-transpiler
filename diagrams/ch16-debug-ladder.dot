@@ -1,0 +1,10 @@
+digraph dbg {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  a [label="1. Save in UI Builder"];
+  b [label="2. Hard refresh the browser tab"];
+  c [label="3. Clear UI Builder cache\n(Developer menu)"];
+  d [label="4. cache.do\n(not on production)"];
+  e [label="5. Log out and log in,\nor use a private window"];
+  f [label="6. Inspect: console.log,\nNext Experience Developer Tools"];
+  a -> b -> c -> d -> e -> f;
+}

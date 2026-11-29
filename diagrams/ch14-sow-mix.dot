@@ -1,0 +1,20 @@
+digraph sow_mix {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  reg   [label="Registry and app config\nscope sn_sow"];
+  shell [label="Workspace App Shell\nscope sn_app_shell_aw"];
+  routes [label="85 routes\n12 scopes"];
+  screens [label="62 screens\n12 scopes"];
+  pages [label="Page macroponents\n20 scopes"];
+  brokers [label="Data brokers\nmostly scope global"];
+  comps [label="Components\none scope per package"];
+  props [label="Page properties\nsn_sow, sn_sow_record,\nx_906694_tt10"];
+  reg -> shell [label="root_macroponent"];
+  routes -> reg [label="app_config"];
+  screens -> reg [label="app_config"];
+  screens -> pages [label="macroponent"];
+  pages -> brokers [label="data"];
+  pages -> comps [label="composition"];
+  props -> reg [label="page"];
+}

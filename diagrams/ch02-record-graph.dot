@@ -1,0 +1,47 @@
+digraph records {
+  rankdir=TB;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.55];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", color="#3b5b7a", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  app      [label="sys_ux_app\nparent app"];
+  frame    [label="sys_ux_macroponent\nUnified Navigation App Shell\n(category chrome)", fillcolor="#f6efe2"];
+  reg      [label="sys_ux_page_registry\nexperience (path)", fillcolor="#dfeedd"];
+  acl      [label="sys_security_acl\ntype ux_route"];
+  shell    [label="sys_ux_macroponent\napp shell\n(category chrome)", fillcolor="#f6efe2"];
+  prop     [label="sys_ux_page_property\nname, type, value"];
+  cfg      [label="sys_ux_app_config\nlanding_path", fillcolor="#dfeedd"];
+  route    [label="sys_ux_app_route\nroute_type, fields,\noptional_parameters", fillcolor="#dfeedd"];
+  stype    [label="sys_ux_screen_type\nscreen collection", fillcolor="#dfeedd"];
+  screen   [label="sys_ux_screen\nvariant: order,\nscreen_condition", fillcolor="#dfeedd"];
+  m2m      [label="sys_ux_applicability_m2m_screen"];
+  aud      [label="sys_ux_applicability\naudience"];
+  cond     [label="sys_ux_screen_condition\nscripted condition"];
+  cscript  [label="sys_ux_screen_type_condition_script"];
+  page     [label="sys_ux_macroponent\npage (category page)", fillcolor="#f6efe2"];
+  comp     [label="sys_ux_macroponent\ncomponent definitions", fillcolor="#f6efe2"];
+  broker   [label="sys_ux_data_broker_*\ndata resource definitions"];
+  script   [label="sys_ux_client_script"];
+  event    [label="sys_ux_event"];
+
+  app -> frame   [label="shell_root"];
+  reg -> app     [label="parent_app"];
+  reg -> shell   [label="root_macroponent"];
+  reg -> cfg     [label="admin_panel"];
+  acl -> reg     [label="name holds path", style=dashed];
+  prop -> reg    [label="page"];
+  route -> cfg   [label="app_config"];
+  route -> stype [label="screen_type"];
+  route -> shell [label="parent_macroponent"];
+  screen -> stype [label="screen_type"];
+  screen -> cfg  [label="app_config"];
+  screen -> page [label="macroponent"];
+  m2m -> screen  [label="screen"];
+  m2m -> aud     [label="applicability"];
+  cond -> screen [label="screen"];
+  cscript -> stype [label="screen_type"];
+  page -> comp   [label="composition[].definition.id", style=dashed];
+  page -> broker [label="data[].definition.id", style=dashed];
+  page -> script [label="targets[].clientScript.sysId", style=dashed];
+  page -> event  [label="dispatched_events", style=dashed];
+}

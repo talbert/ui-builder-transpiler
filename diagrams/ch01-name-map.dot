@@ -1,0 +1,57 @@
+digraph names {
+  rankdir=LR;
+  fontname="Helvetica"; fontsize=11;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_fw {
+    label="Framework (code that draws the page)"; color="#8899aa";
+    nowfw [label="Now Experience\nUI Framework\n(old name)"];
+    nextfw [label="Next Experience\nUI Framework\n(name today)", fillcolor="#dcefe3"];
+    seismic [label="Seismic\n(internal name)"];
+    uxf [label="UXF / UX Framework\n(name in records)"];
+    nowfw -> nextfw [label="renamed"];
+    seismic -> nextfw [label="same thing", dir=none, style=dashed];
+    uxf -> nextfw [label="same thing", dir=none, style=dashed];
+  }
+
+  subgraph cluster_shell {
+    label="Main user interface"; color="#8899aa";
+    ui16 [label="UI16\n(old name)"];
+    core [label="Core UI\n(name today)", fillcolor="#dcefe3"];
+    polaris [label="Polaris\n(code name)"];
+    nxui [label="Next Experience UI\n(name today)", fillcolor="#dcefe3"];
+    unav [label="Unified Navigation\n(its header and menus)", fillcolor="#dcefe3"];
+    ui16 -> core [label="renamed"];
+    polaris -> nxui [label="released as"];
+    nxui -> unav [label="has"];
+    core -> nxui [label="shown inside", style=dotted];
+  }
+
+  subgraph cluster_ws {
+    label="Workspaces"; color="#8899aa";
+    aw [label="Agent Workspace\n(legacy)"];
+    cw [label="Configurable Workspace\n(name today)", fillcolor="#dcefe3"];
+    aw -> cw [label="replaced by"];
+  }
+
+  subgraph cluster_tool {
+    label="Page builder"; color="#8899aa";
+    luib [label="Legacy UI Builder\n(landing pages only)"];
+    uib [label="UI Builder\n(name today)", fillcolor="#dcefe3"];
+    luib -> uib [label="replaced by"];
+  }
+
+  subgraph cluster_ds {
+    label="Design system"; color="#8899aa";
+    nds [label="Now Design System\n(old name)"];
+    horizon [label="Horizon Design System\n(name today)", fillcolor="#dcefe3"];
+    nds -> horizon [label="lineage not confirmed", style=dashed];
+  }
+
+  nextfw -> nxui [label="draws"];
+  nextfw -> cw [label="draws"];
+  uib -> cw [label="edits pages of"];
+  luib -> aw [label="edits landing pages of"];
+  horizon -> nextfw [label="describes components of", style=dotted];
+}

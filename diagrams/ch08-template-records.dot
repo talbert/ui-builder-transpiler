@@ -1,0 +1,23 @@
+digraph templates {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  tmpl [label="sys_uib_template\n(gallery entry)"];
+  cat [label="sys_uib_template_category"];
+  typ [label="sys_uib_template_type"];
+  img [label="db_image\n(preview picture)"];
+  mp [label="sys_ux_macroponent\n(template page)"];
+  screen [label="sys_ux_screen\n(variant)"];
+  copy [label="sys_ux_macroponent\n(your copy: new sys_ids,\nno field points back to the template)"];
+  extra [label="Rows \"Use template\" also writes (30.1.12):\nsys_uib_screen_test_values,\nsys_ux_client_script and one\nsys_uib_search_facet_item_m2m_element\n(most templates),\nsys_ux_event relay row (Dashboards only)", shape=note];
+  route [label="sys_ux_app_route"];
+  st [label="sys_ux_screen_type"];
+  tmpl -> cat [label="template_categories"];
+  tmpl -> typ [label="associated_types"];
+  tmpl -> img [label="image"];
+  tmpl -> mp [label="macroponent"];
+  route -> st [label="screen_type"];
+  screen -> st [label="screen_type"];
+  screen -> mp [label="macroponent\n(reference: legacy template only,\n\"Use the original page\")", style=dashed];
+  screen -> copy [label="macroponent\n(deep copy: every modern template;\nlegacy \"Copy contents of the page\")"];
+  mp -> copy [label="copied from", style=dotted];
+  copy -> extra [style=dotted, arrowhead=none];
+}

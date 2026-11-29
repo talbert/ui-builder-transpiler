@@ -1,0 +1,15 @@
+digraph loop {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  gen [label="1 Generate XML\n(fresh sys_ids)"];
+  lint [label="2 Check references\nand JSON offline"];
+  imp [label="3 Load, preview,\ncommit on the PDI"];
+  q [label="4 Query rows\n(now-sdk query)"];
+  b [label="5 Open in\nUI Builder"];
+  r [label="6 Open the\nruntime URL"];
+  save [label="7 Save in UI Builder,\nread rows again"];
+  idx [label="8 Write result to\nthe test index"];
+  rule [label="Change the prompt\n(new version)", shape=ellipse];
+  gen -> lint -> imp -> q -> b -> r -> save -> idx;
+  idx -> rule [label="a rule was wrong"];
+  rule -> gen;
+}

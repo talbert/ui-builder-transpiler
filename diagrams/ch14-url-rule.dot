@@ -1,0 +1,13 @@
+digraph url_rule {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  reg [label="sys_ux_page_registry\npath = my-path"];
+  q   [shape=diamond, label="Scope string of\nthe row's sys_scope"];
+  now [label="URL /now/my-path/\nACL now.my-path.*"];
+  x   [label="URL /x/<vendor>/my-path/\nACL x.<vendor>.my-path.*"];
+  reg -> q;
+  q -> now [label="global\n(case A and case B)"];
+  q -> now [label="sn_...\n(store app, URL seen)"];
+  q -> x   [label="x_<vendor>_<app>\n(case C)"];
+}

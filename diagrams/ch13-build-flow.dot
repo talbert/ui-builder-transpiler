@@ -1,0 +1,19 @@
+digraph G {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  src [label="src/fluent/*.now.ts\nnow.config.json"];
+  client [label="src/client\n(HTML, TSX, CSS)"];
+  static [label="dist/static\n(built client files)"];
+  keys [label="src/fluent/generated/keys.ts"];
+  app [label="dist/app\n(XML records)"];
+  zip [label="target\n(zip package)"];
+  inst [label="Instance\nsys_app + app files"];
+  hist [label="sys_update_version\nsys_upgrade_history\nsys_rollback_context", style=dashed];
+  client -> static [label="UI prebuild\n(Rollup or Vite)"];
+  src -> app [label="now-sdk build"];
+  static -> app [label="static content"];
+  src -> keys [label="build writes ids"];
+  app -> zip [label="pack"];
+  zip -> inst [label="now-sdk install"];
+  inst -> hist [label="install writes"];
+  inst -> src [label="now-sdk transform", style=dashed];
+}

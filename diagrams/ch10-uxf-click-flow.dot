@@ -1,0 +1,20 @@
+digraph flow {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  click [label="User clicks the button\n(element ui_action_bar)", shape=ellipse];
+  da [label="Action assignment\ndeclarative_action_type=\nuxf_client_action"];
+  pdef [label="Payload definition\naction_key + payload_template"];
+  pay [label="Resolved payload\n(tokens replaced)"];
+  aem [label="Add-on event mapping\nsource_da + source_element_id"];
+  ev [label="Handled event of the page\n(target_event)"];
+  h [label="Event handler on the page"];
+  route [label="sys_ux_app_route\nroute_type = payload route"];
+  modal [label="Page shown in the\nmodal viewport", shape=ellipse];
+  click -> da;
+  da -> pdef [label="client_action"];
+  pdef -> pay [label="payload_map"];
+  pay -> aem;
+  aem -> ev [label="target_payload_mapping"];
+  ev -> h;
+  h -> route [label="route, fields, params"];
+  route -> modal;
+}

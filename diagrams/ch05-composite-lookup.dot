@@ -1,0 +1,19 @@
+digraph composite_lookup {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_c {
+    label="sys_ux_data_broker_composite: Look up a single record";
+    fontname="Helvetica"; fontsize=10;
+    inputs [label="props\ntable, recordId, returnFields,\nreturnTableMetadata,\nreturnFieldMetadata", shape=note];
+    q [label="driver recordQuery\nGRAPHQL\nGlideRecord Query"];
+    r [label="driver result\nSCRIPTLET\nGlideRecord Query Results Scriptlet\nfirst = true"];
+    i [label="driver items\nSCRIPTLET\nLabel ID/Value Scriptlet"];
+    out [label="output_properties\nresult, items", shape=note];
+  }
+  inputs -> q [label="BROKER_INTERNAL_\nINPUT_BINDING"];
+  q -> r [label="BROKER_INTERNAL_\nSTATE_BINDING\n[recordQuery, output]"];
+  q -> i [label="BROKER_INTERNAL_\nSTATE_BINDING"];
+  r -> out [label="origin.id = result"];
+  i -> out [label="origin.id = items"];
+}

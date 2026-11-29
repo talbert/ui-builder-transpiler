@@ -1,0 +1,23 @@
+digraph da {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  def [label="sys_declarative_action_\npayload_definition\n(action_key ties nothing)"];
+  fld [label="payload_field rows\n(one per leaf key)\nmade by the platform", style=filled, fillcolor="gray88"];
+  map [label="payload_mapping rows\n(one per model)\nmade by the platform", style=filled, fillcolor="gray88"];
+  asg [label="sys_declarative_action_\nassignment"];
+  aem [label="sys_ux_addon_event_mapping\n(the link: action to page event)", penwidth=2];
+  fa [label="sys_ux_form_action +\nsys_ux_form_action_layout_item\n(Form model only)\nmade by the platform", style=filled, fillcolor="gray88"];
+  key [label="Grey: the platform makes the row\non a Table API insert\n(tests UIBT-56, 57, 58b).\nIn update set XML, write it yourself.", shape=note];
+  ev [label="sys_ux_event\n(handled event)"];
+  mp [label="sys_ux_macroponent\n(page)"];
+  node_ [label="composition node\n(elementId)", shape=ellipse];
+  fld -> def [label="model"];
+  map -> def [label="action_payload_definition"];
+  asg -> def [label="client_action"];
+  fa -> asg [label="made after insert", style=dotted];
+  aem -> asg [label="source_da"];
+  aem -> ev [label="target_event"];
+  aem -> mp [label="parent_macroponent"];
+  aem -> node_ [label="source_element_id", style=dashed];
+  mp -> ev [label="handled_events"];
+  mp -> node_ [label="composition", style=dashed];
+}

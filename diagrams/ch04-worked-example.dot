@@ -1,0 +1,39 @@
+digraph worked_example {
+  rankdir=LR;
+  compound=true;
+  graph [fontname="Helvetica", fontsize=11];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", color="#35506b", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#35506b"];
+
+  subgraph cluster_page {
+    label="sys_ux_macroponent \"Home default\" (1111...)";
+    style="rounded"; color="#35506b";
+    layout [label="layout\ndefault.items[]"];
+    heading [label="composition node\nheading_1 (Heading)"];
+    button [label="composition node\nbutton_1 (Button)"];
+    data [label="data entry\nlook_up_records_1"];
+    state [label="state_properties entry\nisLoading"];
+    rt [label="required_translations\n\"Refresh\""];
+  }
+
+  script [label="sys_ux_client_script\n\"Start refresh\" (2222...)", fillcolor="#fdf3e1"];
+  hdef [label="sys_ux_macroponent\nHeading 1f6e0643...", fillcolor="#f0f0f0"];
+  bdef [label="sys_ux_macroponent\nButton d37ce8ab...", fillcolor="#f0f0f0"];
+  broker [label="sys_ux_data_broker_composite\nLook Up Records b997a840...", fillcolor="#f0f0f0"];
+  evt [label="sys_ux_event\nMACROPONENT_STATE_UPDATE_REQUESTED\n32408b42...", fillcolor="#f0f0f0"];
+
+  layout -> heading [label="element_id"];
+  layout -> button [label="element_id"];
+  heading -> hdef [label="definition.id"];
+  button -> bdef [label="definition.id"];
+  data -> broker [label="definition.id"];
+  heading -> data [label="DATA_OUTPUT_BINDING\n(label)"];
+  button -> state [label="STATE_BINDING\n(disabled)"];
+  button -> script [label="target 1: CLIENT_SCRIPT\nclientScript.sysId"];
+  button -> data [label="target 2: DATABROKER_OP\nREFRESH"];
+  data -> evt [label="target: EVENT\non DATA_FETCH_SUCCEEDED"];
+  evt -> state [label="payload.propName", style=dashed];
+  script -> state [label="api.setState", style=dashed];
+  script -> layout [label="macroponent\n(points to the page)", style=dotted, lhead=cluster_page];
+  button -> rt [label="TRANSLATION_LITERAL\nmessage", style=dashed];
+}

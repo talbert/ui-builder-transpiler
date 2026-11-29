@@ -1,0 +1,29 @@
+digraph component_records {
+  rankdir=LR; fontname="Helvetica"; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  tb  [label="sys_uib_toolbox_component\n(toolbox entry)"];
+  grp [label="sys_uib_toolbox_group"];
+  mp  [label="sys_ux_macroponent\n(category component\nor primitives)", style=filled, fillcolor="#e8f0fe"];
+  lc  [label="sys_ux_lib_component\n(custom element tag)", style=filled, fillcolor="#e8f0fe"];
+  attr [label="sys_ux_lib_component_attr\n(one row per property)"];
+  act [label="sys_ux_lib_component_action\n(older sets)"];
+  ev  [label="sys_ux_event"];
+  src [label="sys_ux_lib_source_script\n(older code store)"];
+  m2m [label="sys_ux_lib_component_m2m_asset"];
+  asset [label="sys_ux_lib_asset\n(newer code store)"];
+  typ [label="sys_ux_macroponent_type"];
+  page [label="page sys_ux_macroponent\ncomposition node"];
+  preset [label="sys_ux_component_preset"];
+  tb -> mp [label="macroponent"];
+  tb -> grp [label="group"];
+  grp -> mp [label="base_macroponent"];
+  mp -> lc [label="root_component"];
+  mp -> ev [label="dispatched_events"];
+  mp -> typ [label="associated_types"];
+  attr -> lc [label="model"];
+  act -> lc [label="publisher"];
+  lc -> src [label="source_script_name\n(by name)"];
+  m2m -> lc [label="component"];
+  m2m -> asset [label="asset"];
+  page -> mp [label="definition.id"];
+  preset -> mp [label="component"];
+}

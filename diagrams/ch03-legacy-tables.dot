@@ -1,0 +1,42 @@
+digraph legacy {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.7];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  reg [label="sys_ux_page_registry\n(root_macroponent empty)", fillcolor="#f5ead7"];
+  page [label="sys_ux_page"];
+  elem [label="sys_ux_page_element"];
+  picker [label="sys_ux_content_picker\n(extends page element)"];
+  holder [label="sys_ux_content_placeholder_elem\n(extends page element)"];
+  ext [label="sys_ux_custom_content_root_elem\n(extends page element)"];
+  role [label="sys_ux_page_element_m2m_role"];
+  children [label="sys_ux_children"];
+  slot [label="sys_ux_children_slot"];
+  layout [label="sys_ux_children_layout"];
+  comp [label="sys_ux_lib_component", fillcolor="#ffffff"];
+  pslot [label="sys_ux_lib_content_picker_slot"];
+  action [label="sys_ux_page_action"];
+  binding [label="sys_ux_page_action_binding"];
+
+  reg -> page [label="page"];
+  page -> elem [label="root_element"];
+  elem -> page [label="page"];
+  elem -> elem [label="parent, tree_root"];
+  elem -> slot [label="parent_slot"];
+  elem -> children [label="children"];
+  elem -> layout [label="layout"];
+  elem -> comp [label="component"];
+  elem -> picker [label="picker"];
+  picker -> pslot [label="content_slot"];
+  pslot -> comp [label="component"];
+  ext -> holder [label="placeholder"];
+  ext -> reg [label="applicable_page"];
+  role -> elem [label="element"];
+  slot -> children [label="host"];
+  layout -> children [label="host"];
+  action -> page [label="page"];
+  action -> elem [label="publishers"];
+  binding -> action [label="action"];
+  binding -> elem [label="publisher, subscriber"];
+}

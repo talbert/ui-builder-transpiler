@@ -1,0 +1,17 @@
+digraph targets {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  spec [label="Page spec\n(text)"];
+  model [label="Model with\ntranspiler prompt", shape=ellipse];
+  xml [label="Update set XML\n(sys_ux_* rows)"];
+  fluent [label="Fluent source\nRecord() / Workspace()"];
+  load [label="Retrieved Update Sets:\nload, preview, commit"];
+  build [label="now-sdk build\nnow-sdk install"];
+  inst [label="Instance rows\n(sys_metadata)", shape=cylinder];
+  uib [label="UI Builder\nand runtime URL"];
+  spec -> model;
+  model -> xml [label="target 1"];
+  model -> fluent [label="target 2"];
+  xml -> load -> inst;
+  fluent -> build -> inst;
+  inst -> uib [label="verify"];
+}

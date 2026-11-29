@@ -1,0 +1,37 @@
+digraph theme {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  app [label="sys_ux_app\n(parent app)"];
+  cfg [label="sys_ux_app_config\n(experience)"];
+  theme [label="sys_ux_theme\nname, parent, theme JSON"];
+  style [label="sys_ux_style\ntype core or variant\nstyle JSON"];
+  asset [label="sys_ux_theme_asset\nfont or image"];
+  m2mapp [label="m2m_app_theme\norder: the lowest value gives\nthe default shell theme"];
+  m2mcfg [label="m2m_app_config_theme\nused only when parent_app is empty"];
+  ts [label="m2m_theme_style\norder, applicability"];
+  ta [label="sys_ux_theme_m2m_asset\nproperties JSON"];
+  sa [label="m2m_style_asset\nproperties JSON"];
+  cust [label="sys_ux_theme_customization"];
+  aud [label="sys_ux_applicability\n(audience)"];
+  prop [label="sys_properties\nglide.ui.polaris.theme.custom\n(did nothing in test UIBT-61)", shape=note];
+  pref [label="sys_user_preference\nglide.ui.polaris.theme.variant", shape=note];
+  pref2 [label="sys_user_preference\nglide.ui.polaris.theme\n(beats order for a published theme)", shape=note];
+  app -> theme [label="theme (base)"];
+  m2mapp -> app [label="ux_app"];
+  m2mapp -> theme [label="theme"];
+  m2mcfg -> cfg [label="ux_app_configuration"];
+  m2mcfg -> theme [label="theme"];
+  theme -> theme [label="parent"];
+  ts -> theme [label="theme"];
+  ts -> style [label="style"];
+  ta -> theme [label="theme"];
+  ta -> asset [label="asset"];
+  sa -> style [label="style"];
+  sa -> asset [label="asset"];
+  cust -> theme [label="theme"];
+  ts -> aud [label="applicability"];
+  m2mapp -> aud [label="applicability"];
+  m2mcfg -> aud [label="applicability"];
+  prop -> theme [label="sys_id (not read)", style=dotted];
+  pref2 -> theme [label="sys_id", style=dashed];
+  pref -> style [label="sys_id", style=dashed];
+}

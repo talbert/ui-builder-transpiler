@@ -1,0 +1,30 @@
+digraph G {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  reg [label="sys_ux_page_registry\n(experience)"];
+  prop [label="sys_ux_page_property\n(name, value)"];
+  reg -> prop [label="page", dir=back];
+  tb [label="chrome_toolbar\nside navigation"];
+  tab [label="chrome_tab\ntabs and + menu"];
+  hd [label="chrome_header\nsearch, notifications"];
+  lc [label="sys_ux_list_menu_config"];
+  ac [label="sys_ux_action_config"];
+  hc [label="sys_ux_header_config"];
+  rc [label="sys_ux_ribbon_config"];
+  vc [label="sys_ux_view_rules_configuration"];
+  hv [label="sys_ux_highlighted_value_config"];
+  sc [label="sys_search_context_config"];
+  vw [label="sys_ui_view.name"];
+  prop -> tb [label="JSON"]; prop -> tab [label="JSON"]; prop -> hd [label="JSON"];
+  prop -> lc [label="listConfigId"];
+  prop -> ac [label="actionConfigId"];
+  prop -> hc [label="headerConfigId"];
+  prop -> rc [label="ribbonConfigId"];
+  prop -> vc [label="viewRuleConfigId"];
+  prop -> hv [label="highlightedValueConfigId"];
+  prop -> sc [label="globalSearchDataConfigId"];
+  prop -> vw [label="view"];
+  cat [label="sys_ux_list_category"]; lst [label="sys_ux_list"]; aud [label="sys_ux_applicability"];
+  lc -> cat [dir=back, label="configuration"]; cat -> lst [dir=back, label="category"]; lst -> aud [label="m2m_list"];
+  fh [label="sys_aw_form_header"]; rs [label="sys_aw_ribbon_setting"]; vr [label="sysrule_view_workspace"]; hval [label="sys_highlighted_value"];
+  hc -> fh [label="m2m"]; rc -> rs [label="setting"]; vc -> vr [label="m2m"]; hv -> hval [label="m2m"];
+}

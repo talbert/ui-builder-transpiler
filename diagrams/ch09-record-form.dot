@@ -1,0 +1,22 @@
+digraph form {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  rule [label="sysrule_view_workspace\n(table, condition)"];
+  prop [label="page property view"];
+  view [label="sys_ui_view"];
+  form [label="sys_ui_form"];
+  fs [label="sys_ui_form_section"];
+  sec [label="sys_ui_section"];
+  el [label="sys_ui_element"];
+  rl [label="sys_ui_related_list"];
+  rle [label="sys_ui_related_list_entry"];
+  ua [label="sys_ui_action\n(form_button_v2, form_menu_button_v2)"];
+  rule -> view [label="view"];
+  prop -> view [label="name"];
+  form -> view [label="view"];
+  fs -> form [label="sys_ui_form"];
+  fs -> sec [label="sys_ui_section"];
+  el -> sec [label="sys_ui_section"];
+  rl -> view [label="view"];
+  rle -> rl [label="list_id"];
+  ua -> form [label="same table", style=dashed];
+}

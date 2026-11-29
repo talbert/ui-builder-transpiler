@@ -1,0 +1,24 @@
+digraph page_to_broker {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  screen [label="sys_ux_screen\n(page variant)"];
+  mp [label="sys_ux_macroponent\n(page definition)"];
+  data [label="data[] entry\nelementId\ndefinition.id\ndefinition.type\ninputValues\nreadEvaluationMode\neventMappings", shape=note];
+  broker [label="sys_ux_data_broker_*\n(data broker)"];
+  ctrl [label="sys_ux_controller"];
+  acl [label="sys_security_acl\ntype = ux_data_broker\noperation = execute"];
+  role [label="sys_security_acl_role"];
+  urole [label="sys_user_role"];
+  cs [label="sys_ux_client_script"];
+  ev [label="sys_ux_event"];
+  screen -> mp [label="macroponent"];
+  mp -> data [label="data (JSON)"];
+  data -> broker [label="definition.id"];
+  data -> ctrl [label="definition.id\n(type CONTROLLER)", style=dashed];
+  acl -> broker [label="name = broker sys_id"];
+  role -> acl [label="sys_security_acl"];
+  role -> urole [label="sys_user_role"];
+  data -> cs [label="eventMappings\ntarget CLIENT_SCRIPT"];
+  data -> ev [label="eventMappings\nsource and target events"];
+}

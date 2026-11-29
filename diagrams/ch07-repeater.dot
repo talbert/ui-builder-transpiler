@@ -1,0 +1,13 @@
+digraph repeater {
+  rankdir=LR; fontname="Helvetica"; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  src [label="array source\n(data resource output,\nclient state, page property\nor script)"];
+  rep [label="REPEATER node\nrepeatWith", style=filled, fillcolor="#e8f0fe"];
+  kids [label="child nodes in\noverrides.composition"];
+  bind [label="REPEATER_ITEM_BINDING\ncategory value or index"];
+  dom [label="one copy of the children\nper array item"];
+  src -> rep [label="bound to"];
+  rep -> kids [label="holds"];
+  kids -> bind [label="property values use"];
+  bind -> src [label="reads current item", style=dashed];
+  rep -> dom [label="renders"];
+}

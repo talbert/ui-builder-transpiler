@@ -1,0 +1,16 @@
+digraph shell {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  ds [label="uxr_app_shell_data_source_1\n(reads all page properties)"];
+  lay [label="wsLayout\nsn-canvas-layout"];
+  tabs [label="wsTabsData + wsTabs\ntab bar and + menu"];
+  tb [label="wsToolbar\nside navigation"];
+  sub [label="wsSubTabs\nsub-tabs"];
+  main [label="wsContent\nsn-canvas-main (pages)"];
+  hdr [label="Unified Navigation header"];
+  ds -> lay [label="chrome_header"];
+  ds -> tabs [label="chrome_tab"];
+  ds -> tb [label="chrome_toolbar"];
+  ds -> main [label="chrome_main"];
+  lay -> hdr [label="chrome settings"];
+  lay -> tabs; tabs -> tb; tabs -> sub; tabs -> main;
+}

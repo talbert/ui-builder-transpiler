@@ -1,0 +1,20 @@
+digraph events {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  src1 [label="Component event\n(composition eventMappings)"];
+  src2 [label="Data resource event\n(data eventMappings)"];
+  src3 [label="Page event\n(internal_event_mappings)"];
+  t [label="targets[]", shape=ellipse];
+  cs [label="CLIENT_SCRIPT\nclientScript.sysId"];
+  ev [label="EVENT\nevent.apiName + payload"];
+  op [label="DATABROKER_OP\noperation.parentResourceId\n+ operationName"];
+  st [label="Set client state\nsn_uxf.MACROPONENT_STATE_UPDATE_REQUESTED"];
+  relay [label="Relay event\n*_RELAY_<page sys_id>"];
+  scr [label="sys_ux_screen.event_mappings"];
+  shell [label="App shell event\nsn_canvas_core.NAV_ITEM_SELECTED"];
+  src1 -> t; src2 -> t; src3 -> t;
+  t -> cs; t -> ev; t -> op;
+  ev -> st; ev -> relay;
+  relay -> scr -> shell;
+}

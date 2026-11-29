@@ -1,0 +1,31 @@
+digraph evam {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  def [label="1  sys_ux_composite_data\nEVAM Definition"];
+  m2mds [label="3  sys_ux_composite_data_\nm2m_datasource"];
+  ds [label="2  sys_ux_composite_datasource\nEVAM Datasource"];
+  filt [label="sys_ux_composite_data_filter\n(optional)", style=dashed];
+  dsf [label="sys_ux_composite_\ndatasource_filter\n(optional)", style=dashed];
+  m2mb [label="5  sys_ux_composite_data_\nm2m_predicate_bundle"];
+  bundle [label="4  sys_ux_composite_data_\ntemplate_predicate_bundle\nView Config Bundle"];
+  pred [label="7  sys_ux_composite_data_\ntemplate_predicate\nEVAM View Config"];
+  tpl [label="6  sys_ux_composite_data_template\nView Template"];
+  m2ma [label="sys_ux_predicate_m2m_\naction_assignment\n(optional)", style=dashed];
+  da [label="sys_declarative_\naction_assignment\n(optional)", style=dashed];
+  dr [label="Page data[] entry\nEVAM Data Resource", shape=ellipse];
+  dset [label="Data set component\nproperty data", shape=ellipse];
+  dr -> def [label="input\nevamDefinitionId"];
+  dset -> dr [label="binds output\ncompositeDataViews"];
+  m2mds -> def [label="dataset"];
+  m2mds -> ds [label="datasource"];
+  filt -> def [label="dataset"];
+  dsf -> ds [label="datasource"];
+  dsf -> filt [label="filter"];
+  m2mb -> def [label="dataset"];
+  m2mb -> bundle [label="predicate_bundle"];
+  pred -> bundle [label="predicate_bundle"];
+  pred -> tpl [label="ux_template"];
+  m2ma -> pred [label="predicate"];
+  m2ma -> da [label="declarative_action_\nassignment"];
+}

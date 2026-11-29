@@ -1,0 +1,26 @@
+digraph ux {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  reg [label="sys_ux_page_registry\n(experience)"];
+  prop [label="sys_ux_page_property\nname=actionConfigId"];
+  cfg [label="sys_ux_action_config", style=filled, fillcolor="#dde8f5"];
+  m2mcfg [label="sys_ux_m2m_action_assignment_\naction_config"];
+  layout [label="sys_ux_form_action_layout\n(one per table)"];
+  m2mitem [label="sys_ux_m2m_action_layout_item\n(order, display_type, variant)"];
+  item [label="sys_ux_form_action_layout_item\n(item_type action or group)"];
+  fa [label="sys_ux_form_action\n(wrapper)"];
+  grp [label="sys_ux_form_action_layout_group\n(Menu or Split Button)"];
+  uia [label="sys_ui_action"];
+  da [label="sys_declarative_action_\nassignment"];
+  prop -> reg [label="page"];
+  prop -> cfg [label="value = sys_id"];
+  m2mcfg -> cfg [label="action_configuration"];
+  m2mcfg -> da [label="action_assignment"];
+  layout -> cfg [label="action_config"];
+  m2mitem -> layout [label="ux_form_action_layout"];
+  m2mitem -> item [label="ux_form_action_layout_item"];
+  item -> fa [label="action"];
+  item -> grp [label="layout_group"];
+  grp -> fa [label="actions (list)"];
+  fa -> uia [label="ui_action"];
+  fa -> da [label="declarative_action"];
+}

@@ -1,0 +1,41 @@
+digraph colour_generation {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11];
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#5b6770", fontname="Helvetica", fontsize=10];
+  edge [color="#5b6770", fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_in {
+    label="Three inputs"; color="#9aa5ad"; style="rounded";
+    bn [label="Brand Neutral"];
+    bp [label="Brand Primary"];
+    bs [label="Brand Secondary"];
+  }
+
+  subgraph cluster_scales {
+    label="Generated scales"; color="#9aa5ad"; style="rounded";
+    neutral [label="now-color--neutral\n0 to 21"];
+    primary [label="now-color--primary 0 to 3\nnow-color--interactive 0 to 4"];
+    chrome [label="now-color_chrome--brand 0 to 10\nnow-color_chrome--divider 0 to 10"];
+    secondary [label="now-color--secondary 0 to 3\nnow-color_selection--primary 0 to 4\nnow-color_surface--brand 1 to 6"];
+    fixed [label="Fixed colours\nalert, grouped, link, focus", fillcolor="#ffffff"];
+  }
+
+  subgraph cluster_out {
+    label="Derived hooks"; color="#9aa5ad"; style="rounded";
+    semantic [label="background, text, border, divider\nfixed positions on the neutral scale"];
+    surface [label="now-color_surface--neutral\nnow-color_surface--divider"];
+    secnav [label="now-color_secondary-nav--brand\nnow-color_secondary-nav--divider"];
+    nav [label="now-unified-nav_* hooks\nchosen by contrast rules"];
+  }
+
+  bn -> neutral [label="library code"];
+  bp -> neutral [label="page code", style=dashed];
+  bp -> primary;
+  bp -> chrome;
+  bs -> secondary;
+  neutral -> semantic;
+  neutral -> surface;
+  neutral -> secnav [label="neutral-10"];
+  chrome -> nav;
+  bp -> nav [label="header start colour"];
+}

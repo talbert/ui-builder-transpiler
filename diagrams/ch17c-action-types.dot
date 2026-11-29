@@ -1,0 +1,27 @@
+digraph G {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  da [label="sys_declarative_action_assignment\n(model, table, declarative_action_type)"];
+  m [label="sys_declarative_action_model_definition\n(List, Form, Field ...)"];
+  da -> m [label="model"];
+  pd [label="sys_declarative_action_payload_definition\n(action_key, payload_template)"];
+  ss [label="server_script\n(current)"];
+  cs [label="client_script\nfunction onClick()"];
+  uc [label="sys_ux_lib_component\n(action_attributes)"];
+  ui [label="sys_ui_interaction\n(interaction_input_map)"];
+  ad [label="sys_declarative_action_definition\n(dispatch_action)"];
+  da -> pd [label="uxf_client_action"];
+  da -> ad [label="dispatch_action"];
+  da -> ss [label="server_script"];
+  da -> cs [label="client_script"];
+  da -> uc [label="action_component"];
+  da -> ui [label="interaction"];
+  aem [label="sys_ux_addon_event_mapping\n(source_element_id)"];
+  ev [label="sys_ux_event\n(handled event)"];
+  pg [label="sys_ux_macroponent\n(page)"];
+  aem -> da [label="source_da"]; aem -> ev [label="target_event"]; aem -> pg [label="parent_macroponent"];
+  cfg [label="sys_ux_action_config"];
+  cfg -> da [label="m2m (restricted actions)"];
+  fa [label="sys_ux_form_action"]; li [label="sys_ux_form_action_layout_item"]; lay [label="sys_ux_form_action_layout"];
+  fa -> da [label="declarative_action"]; li -> fa [label="action"]; lay -> li [label="m2m item"]; lay -> cfg [label="action_config"];
+  uia [label="sys_ui_action"]; fa -> uia [label="ui_action"];
+}

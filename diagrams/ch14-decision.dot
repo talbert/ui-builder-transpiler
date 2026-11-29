@@ -1,0 +1,18 @@
+digraph decision {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  q1 [shape=diamond, label="Do you change a\nshipped experience?"];
+  q2 [shape=diamond, label="Do you need global names\n(u_ tables, /now/ URL)?"];
+  q3 [shape=diamond, label="Do you want one app record\nthat owns the rows?"];
+  orig [label="Work in the scope\nof the shipped record"];
+  c [label="Case C\nx_ scoped app"];
+  b [label="Case B\nnamed app, scope global"];
+  a [label="Case A\ntrue Global"];
+  q1 -> orig [label="yes"];
+  q1 -> q2 [label="no"];
+  q2 -> c [label="no"];
+  q2 -> q3 [label="yes"];
+  q3 -> b [label="yes"];
+  q3 -> a [label="no"];
+}

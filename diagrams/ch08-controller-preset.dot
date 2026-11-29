@@ -1,0 +1,21 @@
+digraph cp {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  page [label="sys_ux_macroponent (page)\ndata[]: CONTROLLER element\ncomposition[]: node.preset"];
+  ctrl [label="sys_ux_controller"];
+  cmp [label="sys_ux_macroponent\ncategory controller\nor ui_controller"];
+  cpre [label="sys_ux_component_preset"];
+  ctpre [label="sys_ux_controller_preset"];
+  comp [label="sys_ux_macroponent\n(component)"];
+  cs [label="sys_ux_client_script"];
+  ev [label="sys_ux_event"];
+  page -> ctrl [label="data[].definition.id"];
+  page -> cpre [label="node.preset.id"];
+  page -> ctpre [label="data[].preset.id"];
+  ctrl -> cmp [label="controller_macroponent"];
+  cpre -> ctrl [label="controller"];
+  cpre -> comp [label="component"];
+  ctpre -> ctrl [label="controller,\nconnected_controller"];
+  cs -> cpre [label="preset"];
+  cs -> ctpre [label="controller_preset"];
+  cmp -> ev [label="handled_events,\ndispatched_events"];
+}

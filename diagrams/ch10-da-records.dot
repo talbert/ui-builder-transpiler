@@ -1,0 +1,35 @@
+digraph da {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  model [label="sys_declarative_action_\nmodel_definition\n(action model)"];
+  mfield [label="sys_declarative_action_\nmodel_field"];
+  assign [label="sys_declarative_action_\nassignment\n(the action)", style=filled, fillcolor="#dde8f5"];
+  pdef [label="sys_declarative_action_\npayload_definition\n(client action)"];
+  pfield [label="sys_declarative_action_\npayload_field"];
+  pmap [label="sys_declarative_action_\npayload_mapping"];
+  adef [label="sys_declarative_action_\ndefinition\n(older generation)"];
+  grp [label="sys_declarative_action_\ngroup"];
+  rmode [label="sys_declarative_action_\nrender_mode"];
+  excl [label="sys_workspace_declarative_\naction_exclusion"];
+  comp [label="sys_ux_lib_component"];
+  inter [label="sys_ui_interaction"];
+  view [label="sys_ui_view"];
+  aem [label="sys_ux_addon_event_mapping"];
+  ev [label="sys_ux_event"];
+  page [label="sys_ux_macroponent\n(page)"];
+  assign -> model [label="model"];
+  mfield -> model [label="model"];
+  assign -> pdef [label="client_action"];
+  pfield -> pdef [label="model"];
+  pmap -> pdef [label="action_payload_\ndefinition"];
+  pmap -> model [label="model"];
+  assign -> adef [label="action"];
+  assign -> grp [label="group"];
+  assign -> rmode [label="declarative_action_\nrender_mode"];
+  assign -> comp [label="ui_component"];
+  assign -> inter [label="interaction"];
+  assign -> view [label="view"];
+  excl -> assign [label="action_assignment"];
+  aem -> assign [label="source_da"];
+  aem -> ev [label="target_event"];
+  aem -> page [label="parent_macroponent"];
+}

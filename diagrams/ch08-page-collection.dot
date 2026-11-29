@@ -1,0 +1,21 @@
+digraph pc {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  host [label="sys_ux_macroponent\n(host page)\ncomposition: viewport node\nextensionPoints[] and items[]"];
+  ep [label="sys_ux_extension_point\n(page collection)"];
+  comp [label="sys_ux_macroponent\nTabs or Viewport Modal"];
+  ctrl [label="sys_ux_controller"];
+  shell [label="sys_ux_macroponent\n(app shell)"];
+  route [label="sys_ux_app_route\nroute_type, order, icon"];
+  st [label="sys_ux_screen_type"];
+  screen [label="sys_ux_screen\nscreen_condition"];
+  sub [label="sys_ux_macroponent\ncategory sub_page"];
+  host -> ep [label="extensionPoints[].sysId"];
+  ep -> comp [label="component"];
+  ep -> ctrl [label="controller or\ncontroller_dependencies"];
+  ep -> shell [label="app_shell"];
+  route -> ep [label="extension_point"];
+  route -> st [label="screen_type"];
+  screen -> st [label="screen_type"];
+  screen -> sub [label="macroponent"];
+  sub -> ep [label="extension_point"];
+}

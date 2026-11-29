@@ -1,0 +1,22 @@
+digraph nested {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.6];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  shell [label="Workspace App Shell\n(sys_ux_macroponent, chrome)", fillcolor="#f5ead7"];
+  r1 [label="route record\nelement id empty"];
+  r2 [label="route notificationtray\nelement id wsSidepanel"];
+  page [label="page macroponent\nRecord Page Tabs", fillcolor="#f5ead7"];
+  vp [label="viewport node\nelementId ckiiwfdn...", shape=note, fillcolor="#ffffff"];
+  r3 [label="route incident-overview\norder 0"];
+  r4 [label="route sow-playbook\norder 1000"];
+
+  r1 -> shell [label="parent_macroponent"];
+  r2 -> shell [label="parent_macroponent"];
+  page -> vp [label="composition", style=dashed];
+  r3 -> page [label="parent_macroponent"];
+  r4 -> page [label="parent_macroponent"];
+  r3 -> vp [label="element id", style=dotted];
+  r4 -> vp [label="element id", style=dotted];
+}

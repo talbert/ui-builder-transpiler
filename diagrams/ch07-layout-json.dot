@@ -1,0 +1,24 @@
+digraph layout_json {
+  rankdir=TB; fontname="Helvetica"; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  page [label="sys_ux_macroponent.layout\n(page level)", style=filled, fillcolor="#e8f0fe"];
+  def [label="default\n(layout part)"];
+  q [label="queries[]\n(one per breakpoint)"];
+  ver [label="version\n3.0.0 or 3.1.0"];
+  type [label="type\nflex or grid"];
+  styles [label="styles\n(CSS of the container)"];
+  items [label="items[]"];
+  item [label="element_id + styles\n(CSS of one child)"];
+  tmpl [label="templateId"];
+  qid [label="queryId -> form_factors key\nor inline query"];
+  qlay [label="layout\n(override part)"];
+  ff [label="sys_ux_macroponent.form_factors"];
+  node1 [label="composition node\nelementId"];
+  over [label="node overrides.layout\n(same shape, for children)"];
+  page -> def; page -> q; page -> ver;
+  def -> type; def -> styles; def -> items; def -> tmpl;
+  items -> item;
+  item -> node1 [label="names"];
+  q -> qid; q -> qlay;
+  qid -> ff [label="reads"];
+  node1 -> over [label="container"];
+}

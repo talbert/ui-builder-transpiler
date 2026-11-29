@@ -1,0 +1,25 @@
+digraph viewport {
+  rankdir=LR; fontname="Helvetica"; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  parent [label="parent page\nsys_ux_macroponent"];
+  vp [label="viewport node\nelementId viewport_1", style=filled, fillcolor="#e8f0fe"];
+  route [label="sys_ux_app_route\n(route of a sub-page)"];
+  st [label="sys_ux_screen_type"];
+  screen [label="sys_ux_screen"];
+  child [label="child page\nsys_ux_macroponent\ncategory page (sub-page)\nor sub_page (collection page)"];
+  ep [label="sys_ux_extension_point\n(page collection)"];
+  handler [label="event handler\nviewport load request\n(the only way to fill the viewport)"];
+  suburl [label="URL /<parent route>/sub/<child route>\nopens the child as its own screen,\nnot inside the viewport", shape=note];
+  parent -> vp [label="composition"];
+  route -> parent [label="parent_macroponent"];
+  screen -> parent [label="parent_macroponent\n(builder-made sub-page;\nthe app shell form works too)"];
+  route -> vp [label="parent_macroponent_\ncomposition_element_id"];
+  route -> st [label="screen_type"];
+  screen -> st [label="screen_type"];
+  screen -> child [label="macroponent"];
+  vp -> ep [label="extensionPoints[].sysId"];
+  route -> ep [label="extension_point\n(page of a page collection only)", style=dashed];
+  child -> ep [label="extension_point\n(page of a page collection only)", style=dashed];
+  handler -> vp [label="viewportElementId"];
+  handler -> route [label="route"];
+  suburl -> screen [label="opens alone", style=dashed];
+}

@@ -1,0 +1,51 @@
+digraph editor_to_records {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_ui {
+    label="Editor area"; style=rounded;
+    tree  [label="Content tree"];
+    conf  [label="Configure tab"];
+    sty   [label="Styles tab"];
+    evt   [label="Events tab"];
+    data  [label="Data resources"];
+    state [label="Client state"];
+    scr   [label="Client scripts"];
+    body  [label="Body: properties\nand page events"];
+  }
+  subgraph cluster_mp {
+    label="sys_ux_macroponent"; style=rounded;
+    comp   [label="composition"];
+    lay    [label="layout"];
+    dat    [label="data"];
+    sp     [label="state_properties"];
+    props  [label="props"];
+    iem    [label="internal_event_mappings"];
+    he     [label="handled_events\ndispatched_events"];
+    sc     [label="style_config\nform_factors"];
+    rt     [label="required_translations"];
+  }
+  cs  [label="sys_ux_client_script"];
+  ev  [label="sys_ux_event"];
+  scn [label="sys_ux_screen\n.event_mappings"];
+  brk [label="sys_ux_data_broker"];
+  tree -> comp [label="nodes"];
+  tree -> lay  [label="order"];
+  conf -> comp [label="propertyValues\nisHidden, preset"];
+  conf -> cs   [label="scripted value"];
+  conf -> rt   [label="text"];
+  sty  -> comp [label="styles"];
+  sty  -> lay  [label="item styles"];
+  sty  -> sc;
+  evt  -> comp [label="eventMappings"];
+  evt  -> ev   [label="relay rows"];
+  evt  -> scn  [label="relay maps"];
+  data -> dat;
+  dat  -> brk  [label="definition.id"];
+  state -> sp;
+  scr  -> cs;
+  body -> props;
+  body -> iem;
+  body -> he;
+  he   -> ev [label="sys_id list"];
+}

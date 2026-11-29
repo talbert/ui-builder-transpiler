@@ -1,0 +1,20 @@
+digraph G {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  app [label="sys_ux_app\n(app shell, base theme)"];
+  mat [label="m2m_app_theme\n(order: the lowest value gives\nthe default shell theme)"];
+  th [label="sys_ux_theme\n(parent, theme JSON)"];
+  mts [label="m2m_theme_style\n(order, applicability)"];
+  st [label="sys_ux_style\n(type core or variant, style JSON)"];
+  cfg [label="sys_ux_app_config"]; mact [label="m2m_app_config_theme\n(used only when parent_app is empty)"];
+  prop [label="glide.ui.polaris.theme.custom\n(sys_properties; did nothing\nin test UIBT-61)"];
+  pref [label="glide.ui.polaris.theme.variant\n(sys_user_preference)"];
+  pref2 [label="glide.ui.polaris.theme\n(sys_user_preference; beats order\nfor a published theme)"];
+  as [label="sys_ux_theme_asset\n(font or image)"]; mas [label="sys_ux_theme_m2m_asset\n(properties.position)"];
+  mat -> app [label="ux_app"]; mat -> th [label="theme"];
+  app -> th [label="theme"];
+  mts -> th [label="theme"]; mts -> st [label="style"];
+  mact -> cfg [label="ux_app_configuration"]; mact -> th [label="theme"];
+  prop -> th [label="sys_id (not read)", style=dotted]; pref -> st [label="sys_id"];
+  pref2 -> th [label="sys_id"];
+  mas -> th [label="theme"]; mas -> as [label="asset"];
+}

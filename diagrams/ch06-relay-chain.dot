@@ -1,0 +1,19 @@
+digraph relay_chain {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  btn   [label="Button node in\nsys_ux_macroponent.composition\neventMappings[] target type EVENT"];
+  relay [label="sys_ux_event (relay row, in the scope of the page)\nNAV_ITEM_SELECTED_RELAY_<page sys_id>\nmade by UI Builder at Save"];
+  mp    [label="sys_ux_macroponent (the page)\ndispatched_events lists the relay"];
+  scr   [label="sys_ux_screen (the variant)\nevent_mappings[] maps relay to shell event"];
+  shell [label="sys_ux_event (platform)\nsn_canvas_core.NAV_ITEM_SELECTED\n8b82bf18e5276c8e423b6e4e0889b463"];
+  route [label="sys_ux_app_route\nroute, fields, optional parameters"];
+
+  btn -> relay [label="event.apiName + event.sysId"];
+  mp -> relay  [label="dispatched_events"];
+  scr -> mp    [label="macroponent"];
+  scr -> relay [label="sourceEventApiName"];
+  scr -> shell [label="targets[].event\n(EVENT target; a shell data resource\ngets a DATABROKER_OP target)"];
+  shell -> route [label="payload.route"];
+}

@@ -1,0 +1,38 @@
+digraph event_flow {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_src {
+    label="Event sources"; style=rounded; fontname="Helvetica"; fontsize=10;
+    comp [label="Component event\n(composition node)"];
+    data [label="Data resource event\n(data entry)"];
+    page [label="Page event\n(Page ready, handled event)"];
+    da   [label="Declarative action\n(add-on event mapping)"];
+  }
+
+  map [label="Event mapping\n(eventMappingId, targets[])", shape=box, style=rounded];
+
+  subgraph cluster_tgt {
+    label="Target types"; style=rounded; fontname="Helvetica"; fontsize=10;
+    t_script [label="CLIENT_SCRIPT\nsys_ux_client_script"];
+    t_event  [label="EVENT\nsys_ux_event"];
+    t_op     [label="DATABROKER_OP\ndata resource operation"];
+  }
+
+  state [label="Client state\nstate_properties"];
+  shell [label="Parent or app shell\n(relay through sys_ux_screen)"];
+  dr    [label="Data resource\nrefresh / execute"];
+
+  comp -> map; data -> map; page -> map;
+  da -> page [label="raises handled event"];
+  map -> t_script; map -> t_event; map -> t_op;
+  t_script -> state [label="api.setState"];
+  t_script -> t_event [label="api.emit", style=dashed];
+  t_script -> dr [label="api.data.<id>", style=dashed];
+  t_event -> state [label="MACROPONENT_STATE_\nUPDATE_REQUESTED"];
+  t_event -> shell [label="*_RELAY_<page sys_id>"];
+  t_event -> page [label="handled event", style=dashed];
+  t_op -> dr;
+  dr -> data [label="DATA_FETCH_* / DATA_OP_*", style=dotted];
+}

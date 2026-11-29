@@ -1,0 +1,65 @@
+digraph ch13_page_gap {
+    rankdir=LR;
+    fontname="Helvetica";
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#eef3f8", color="#35506b"];
+    edge [fontname="Helvetica", fontsize=9, color="#35506b"];
+
+    subgraph cluster_typed {
+        label="Rows that Workspace() generates (typed, fixed)";
+        style="rounded"; color="#35506b"; fontsize=11;
+        reg   [label="sys_ux_page_registry\n1 row"];
+        cfg   [label="sys_ux_app_config\n1 row"];
+        cat   [label="sys_ux_registry_m2m_category\n1 row"];
+        prop  [label="sys_ux_page_property\n7 rows, fixed JSON"];
+        route [label="sys_ux_app_route\n4 rows: home, list,\nrecord, simplelist"];
+        stype [label="sys_ux_screen_type\n4 rows"];
+        scr   [label="sys_ux_screen\n4 rows"];
+        rec   [label="sys_ux_macroponent\n1 row: Record Default\nfrom a fixed template"];
+    }
+
+    subgraph cluster_gap {
+        label="Page content: no typed Fluent function.\nWrite it as JSON in Record() fields (test UIBT-80)";
+        style="rounded,dashed"; color="#a33a2b"; fontsize=11; fontcolor="#a33a2b";
+        node [fillcolor="#fbeeee", color="#a33a2b"];
+        comp  [label="composition\ncomponents on the page"];
+        data  [label="data\ndata resources"];
+        lay   [label="layout\nplaces and styles"];
+        state [label="state_properties\nclient state parameters"];
+        iem   [label="internal_event_mappings\npage event handlers"];
+        cs    [label="sys_ux_client_script\nscript rows"];
+    }
+
+    subgraph cluster_record {
+        label="Record() rows for one more page (tested: UIBT-80, UIBT-82)";
+        style="rounded"; color="#4d7a3a"; fontsize=11; fontcolor="#4d7a3a";
+        node [fillcolor="#eef6ea", color="#4d7a3a"];
+        r_stype [label="sys_ux_screen_type"];
+        r_route [label="sys_ux_app_route"];
+        r_mac   [label="sys_ux_macroponent\ncategory = page"];
+        r_scr   [label="sys_ux_screen"];
+        r_test  [label="sys_uib_screen_test_values"];
+    }
+
+    reg -> cfg [label="admin_panel"];
+    cat -> reg [label="page_registry"];
+    prop -> reg [label="page"];
+    route -> cfg [label="app_config"];
+    route -> stype [label="screen_type"];
+    scr -> cfg [label="app_config"];
+    scr -> stype [label="screen_type"];
+    scr -> rec [label="macroponent"];
+
+    r_route -> cfg [label="app_config"];
+    r_route -> r_stype [label="screen_type"];
+    r_scr -> cfg [label="app_config"];
+    r_scr -> r_stype [label="screen_type"];
+    r_scr -> r_mac [label="macroponent"];
+    r_test -> r_scr [label="screen"];
+
+    r_mac -> comp [label="JSON field", style=dashed, color="#a33a2b"];
+    r_mac -> data [style=dashed, color="#a33a2b"];
+    r_mac -> lay [style=dashed, color="#a33a2b"];
+    r_mac -> state [style=dashed, color="#a33a2b"];
+    r_mac -> iem [style=dashed, color="#a33a2b"];
+    cs -> r_mac [label="macroponent", style=dashed, color="#a33a2b"];
+}

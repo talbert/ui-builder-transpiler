@@ -1,0 +1,20 @@
+digraph broker_classes {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [arrowhead=empty, fontname="Helvetica", fontsize=9];
+  meta [label="sys_metadata"];
+  base [label="sys_ux_data_broker\n(api_name, name, props, private,\nbatch_exclude, schema_version)"];
+  simple [label="sys_ux_data_broker_simple\n(mutates_server_data, output_schema)"];
+  tr [label="sys_ux_data_broker_transform\n(script, acl_failure_result)"];
+  gql [label="sys_ux_data_broker_graphql\n(type, query, script,\nuse_record_domain)"];
+  rest [label="sys_ux_data_broker_rest\n(api_url, http_method,\nparameters, request_body)"];
+  ext [label="sys_ux_data_broker_rest_external\n(endpoint, http_method,\nparameters, request_body)"];
+  scr [label="sys_ux_data_broker_scriptlet\n(script)"];
+  comp [label="sys_ux_data_broker_composite\n(data_drivers, operations,\noutput_properties)"];
+  proxy [label="sys_ux_data_broker_proxy\n(macroponent, operations,\nrestricted_to_single_instance)"];
+  base -> meta;
+  simple -> base;
+  comp -> base;
+  proxy -> base;
+  tr -> simple; gql -> simple; rest -> simple; ext -> simple; scr -> simple;
+}

@@ -1,0 +1,30 @@
+digraph scope_pointers {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_rows {
+    label="UX rows (sys_metadata)"; style=rounded;
+    rA  [label="Case A row\nbuilt in UI Builder\nwith Global selected"];
+    rA2 [label="Case A row\nshipped by a plugin"];
+    rB  [label="Case B row\nnamed app,\nscope string global"];
+    rC  [label="Case C row\nx_ or sn_ app"];
+  }
+
+  subgraph cluster_pkg {
+    label="sys_package and child tables"; style=rounded;
+    g   [label="sys_scope\nsys_id = global\nscope = global"];
+    plg [label="sys_plugins\nfor example UX Framework"];
+    appB [label="sys_app\nsys_id = 32 hex\nscope = global"];
+    appC [label="sys_app or sys_store_app\nsys_id = 32 hex\nscope = x_... or sn_..."];
+  }
+
+  rA  -> g    [label="sys_scope"];
+  rA  -> g    [label="sys_package", style=dashed];
+  rA2 -> g    [label="sys_scope"];
+  rA2 -> plg  [label="sys_package", style=dashed];
+  rB  -> appB [label="sys_scope"];
+  rB  -> appB [label="sys_package", style=dashed];
+  rC  -> appC [label="sys_scope"];
+  rC  -> appC [label="sys_package", style=dashed];
+}

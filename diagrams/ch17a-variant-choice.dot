@@ -1,0 +1,26 @@
+digraph variant_choice {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  url   [label="User opens URL\n/now/<path>/<route>/<fields>"];
+  reg   [label="Find experience\nsys_ux_page_registry.path"];
+  acl   [label="Check ux_route ACL", shape=diamond];
+  route [label="Find route\nsys_ux_app_route.route_type"];
+  list  [label="1. Drop inactive screens\nsys_ux_screen.active = false"];
+  aud   [label="2. Drop screens whose audience\nthe user is not in\n(no audience row fits everyone)"];
+  cond  [label="Screens with a matching\nsys_ux_screen.screen_condition rank first;\na screen with no condition is the fallback"];
+  pick  [label="3. Take the lowest sys_ux_screen.order\n4. In a tie, take the lowest sys_ux_screen.sys_id"];
+  show  [label="Show this variant\nsys_ux_screen.macroponent"];
+  nf    [label="Page not found"];
+  ad    [label="Access Denied"];
+  url -> reg -> acl;
+  acl -> route [label="pass"];
+  acl -> ad [label="no role"];
+  route -> list [label="found"];
+  route -> nf [label="not found"];
+  list -> aud;
+  list -> nf [label="no active screen"];
+  aud -> cond;
+  aud -> ad [label="no screen left"];
+  cond -> pick -> show;
+}

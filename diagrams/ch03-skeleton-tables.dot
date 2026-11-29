@@ -1,0 +1,51 @@
+digraph skeleton {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.7];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  app      [label="sys_ux_app\n(parent application)"];
+  reg      [label="sys_ux_page_registry\n(experience)", fillcolor="#d7e6f5"];
+  cfg      [label="sys_ux_app_config\n(app configuration)", fillcolor="#d7e6f5"];
+  prop     [label="sys_ux_page_property\n(page property)"];
+  cat      [label="sys_ux_registry_m2m_category"];
+  expcat   [label="sys_ux_experience_category"];
+  route    [label="sys_ux_app_route\n(route)", fillcolor="#d7e6f5"];
+  dep      [label="sys_ux_dependent_route"];
+  stype    [label="sys_ux_screen_type\n(screen collection)", fillcolor="#d7e6f5"];
+  screen   [label="sys_ux_screen\n(variant)", fillcolor="#d7e6f5"];
+  cond     [label="sys_ux_screen_condition"];
+  cscript  [label="sys_ux_screen_type_condition_script"];
+  m2m      [label="sys_ux_applicability_m2m_screen"];
+  aud      [label="sys_ux_applicability\n(audience)"];
+  inc      [label="sys_ux_criteria_m2m_inclusion\nsys_ux_criteria_m2m_exclusion"];
+  uc       [label="user_criteria"];
+  tv       [label="sys_uib_screen_test_values"];
+  attrs    [label="sys_ux_screen_attrs\n(loading settings, one row\nper variant, only when set)"];
+  mp       [label="sys_ux_macroponent\n(page or app shell)", fillcolor="#f5ead7"];
+  acl      [label="sys_security_acl\n(type ux_route)", fillcolor="#f0f0f0"];
+
+  reg -> app    [label="parent_app"];
+  reg -> cfg    [label="admin_panel"];
+  reg -> mp     [label="root_macroponent"];
+  prop -> reg   [label="page"];
+  prop -> route [label="route", style=dashed];
+  cat -> reg    [label="page_registry"];
+  cat -> expcat [label="experience_category"];
+  route -> cfg  [label="app_config"];
+  route -> stype [label="screen_type"];
+  route -> mp   [label="parent_macroponent"];
+  dep -> route  [label="route,\ndependent_route"];
+  screen -> stype [label="screen_type"];
+  screen -> cfg [label="app_config"];
+  screen -> mp  [label="macroponent,\nparent_macroponent"];
+  cond -> screen [label="screen"];
+  cscript -> stype [label="screen_type"];
+  m2m -> screen [label="screen"];
+  m2m -> aud    [label="applicability"];
+  inc -> aud    [label="applicability"];
+  inc -> uc     [label="user_criteria"];
+  tv -> screen  [label="screen"];
+  attrs -> screen [label="screen"];
+  acl -> reg    [label="name holds path", style=dotted];
+}

@@ -1,0 +1,13 @@
+digraph xmlform {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  unload [label="<unload unload_date>"];
+  rus [label="sys_remote_update_set\n(1 per set; parent + children in a batch)"];
+  ux [label="sys_update_xml\n(1 per record)"];
+  payload [label="payload\n(CDATA or entity-escaped XML)"];
+  ru [label="<record_update table=... [sys_domain=...]>"];
+  rec [label="<table action=\"INSERT_OR_UPDATE\">\nfields + sys_* fields"];
+  tt [label="<sys_translated_text\naction=\"delete_multiple\">\n(some tables)"];
+  unload -> rus; unload -> ux;
+  ux -> rus [label="remote_update_set", style=dashed];
+  ux -> payload; payload -> ru; ru -> rec; ru -> tt;
+}

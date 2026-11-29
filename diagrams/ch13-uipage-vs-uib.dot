@@ -1,0 +1,18 @@
+digraph G {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_a { label="SDK UiPage()"; style=rounded; color=gray40;
+    a1 [label="URL <endpoint>.do"];
+    a2 [label="sys_ui_page\n(html field)"];
+    a3 [label="sys_ux_lib_asset\n(JavaScript bundle)"];
+    a4 [label="Table REST API\nwith g_ck token"];
+    a1 -> a2 -> a3; a3 -> a4 [label="reads data"];
+  }
+  subgraph cluster_b { label="UI Builder page"; style=rounded; color=gray40;
+    b1 [label="URL /now/<path>/... or\n/x/<vendor>/<path>/..."];
+    b2 [label="sys_ux_page_registry"];
+    b3 [label="sys_ux_app_route\nsys_ux_screen"];
+    b4 [label="sys_ux_macroponent\n(JSON fields)"];
+    b5 [label="data brokers"];
+    b1 -> b2 -> b3 -> b4; b4 -> b5 [label="reads data"];
+  }
+}

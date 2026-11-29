@@ -1,0 +1,23 @@
+digraph travel {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  uib [label="UI Builder\n(save, create)"];
+  form [label="Record form\nor list edit"];
+  sdk [label="now-sdk install\n(Fluent app)"];
+  cli [label="now-cli deploy\n(custom component)"];
+  meta [label="UX rows\n(sys_metadata)", style=filled, fillcolor="#e8eef7"];
+  uxml [label="sys_update_xml\nin sys_update_set"];
+  ver [label="sys_update_version\n+ sys_upgrade_history"];
+  xml [label="Update set XML file\n(unload)"];
+  repo [label="Source control\n(one file per record)"];
+  apprepo [label="Application repository\nor Store"];
+  target [label="Target instance", style=filled, fillcolor="#eef7e8"];
+  uib -> meta; form -> meta; sdk -> meta; cli -> meta;
+  meta -> uxml [label="customer change"];
+  sdk -> ver [label="app install"];
+  uxml -> xml [label="Export to XML"];
+  meta -> repo [label="app files"];
+  meta -> apprepo [label="publish app"];
+  xml -> target [label="load, preview, commit"];
+  repo -> target [label="import app"];
+  apprepo -> target [label="install or update"];
+}

@@ -1,0 +1,20 @@
+digraph upg {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  st [label="sys_ux_screen_type\n(screen collection)"];
+  oob [label="Shipped sys_ux_screen\n(source variant, vendor record)"];
+  dup [label="Duplicate sys_ux_screen\n(customer record; keeps the order\nof the source, so the two tie\nuntil you lower sys_ux_screen.order)"];
+  mo [label="Shipped sys_ux_macroponent"];
+  md [label="Copied sys_ux_macroponent\n(customer record)"];
+  upd [label="Store or family update", shape=ellipse];
+  cust [label="Stock record that\nthe customer changed"];
+  nd [label="Vendor file not different:\nchanged = false\n\"Customizations Unchanged\"\nnothing to merge"];
+  df [label="Vendor file different:\nchanged = true, not_reviewed\n\"Skipped Changes to Review\""];
+  rev [label="\"Revert to Base System\"\napplies the NEW vendor state"];
+  oob -> st [label="screen_type"]; dup -> st [label="screen_type"];
+  oob -> mo [label="macroponent"]; dup -> md [label="macroponent"];
+  upd -> mo [label="updates"]; upd -> oob [label="updates"];
+  upd -> dup [label="never touches,\nnever flags (no log row)", style=dashed];
+  upd -> md [label="never touches,\nnever flags", style=dashed];
+  upd -> cust [label="skips\n(disposition 4)"];
+  cust -> nd; cust -> df; df -> rev [label="one way to resolve"];
+}

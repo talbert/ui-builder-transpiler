@@ -1,0 +1,30 @@
+digraph order {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  cfg [label="1 sys_ux_app_config"];
+  reg [label="2 sys_ux_page_registry\nA business rule fills an empty parent_app on insert.\nroot_macroponent cannot change after insert."];
+  acl [label="3 sys_security_acl (ux_route)\n+ sys_security_acl_role\nThe pair arrives by update set (or Fluent Acl()).\nThe Table API refuses it: HTTP 403."];
+  prop [label="4 sys_ux_page_property"];
+  st [label="5 sys_ux_screen_type"];
+  route [label="6 sys_ux_app_route"];
+  ev [label="7 sys_ux_event"];
+  mp [label="8 sys_ux_macroponent"];
+  cs [label="9 sys_ux_client_script"];
+  scr [label="10 sys_ux_screen"];
+  tv [label="11 sys_uib_screen_test_values"];
+  db [label="sys_ux_data_broker_transform"];
+  dacl [label="sys_security_acl (ux_data_broker)\n+ sys_security_acl_role"];
+  reg -> cfg [label="admin_panel"];
+  prop -> reg [label="page"];
+  route -> cfg [label="app_config"];
+  route -> st [label="screen_type"];
+  scr -> st [label="screen_type"];
+  scr -> cfg [label="app_config"];
+  scr -> mp [label="macroponent"];
+  cs -> mp [label="macroponent"];
+  mp -> cs [label="JSON: sysId", style=dashed];
+  mp -> ev [label="dispatched_events\nhandled_events"];
+  mp -> db [label="JSON: definition.id", style=dashed];
+  dacl -> db [label="name = sys_id", style=dashed];
+  tv -> scr [label="screen"];
+  acl -> reg [label="name from path", style=dashed];
+}

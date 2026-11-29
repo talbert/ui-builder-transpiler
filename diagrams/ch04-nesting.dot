@@ -1,0 +1,28 @@
+digraph nesting {
+  rankdir=TB;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  shell [label="App shell macroponent\n(category chrome)"];
+  r1 [label="sys_ux_app_route\nparent_macroponent = shell\nelement id empty", shape=note];
+  s1 [label="sys_ux_screen\n(variant)"];
+  page [label="Page macroponent\n(category page)", style=filled, fillcolor="#dbe9f6"];
+  vp [label="composition node\nMACROPONENT_VIEWPORT\nelementId viewport_1"];
+  modal [label="composition node\nViewport Modal\nelementId modal_viewport"];
+  r2 [label="sys_ux_app_route\nparent_macroponent = page\nelement id = viewport_1", shape=note];
+  r3 [label="sys_ux_app_route\nparent_macroponent = page\nelement id = modal_viewport", shape=note];
+  s2 [label="sys_ux_screen"];
+  s3 [label="sys_ux_screen"];
+  sub [label="Sub page macroponent"];
+  mpage [label="Modal page macroponent"];
+  shell -> r1 [label="hosts", dir=back];
+  r1 -> s1 [label="screen_type"];
+  s1 -> page [label="macroponent"];
+  page -> vp [label="composition"];
+  page -> modal [label="composition"];
+  vp -> r2 [label="hosts", dir=back];
+  modal -> r3 [label="hosts", dir=back];
+  r2 -> s2 [label="screen_type"];
+  r3 -> s3 [label="screen_type"];
+  s2 -> sub [label="macroponent"];
+  s3 -> mpage [label="macroponent"];
+}

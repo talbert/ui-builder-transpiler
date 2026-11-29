@@ -1,0 +1,10 @@
+digraph vega {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  vega [label="sys_ux_theme\nVega\n3 inline keys"];
+  polaris [label="sys_ux_theme\nPolaris"];
+  s1 [label="Colors\n(core)"]; s2 [label="Shape and Form\n(core)"]; s3 [label="Typography\n(core)"]; s4 [label="Imagery\n(core)"]; s5 [label="Dark\n(variant)"];
+  ov [label="Vega Overrides\n(core)\nbase: 3 seed colours"];
+  vega -> polaris [label="parent"];
+  vega -> s1 [label="order 0"]; vega -> s2 [label="order 0"]; vega -> s3 [label="order 0"]; vega -> s4 [label="order 0"]; vega -> s5 [label="order 0"];
+  vega -> ov [label="order 100"];
+}

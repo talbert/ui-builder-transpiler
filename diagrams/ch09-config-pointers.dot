@@ -1,0 +1,38 @@
+digraph cfg {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  prop [label="sys_ux_page_property\non the workspace"];
+  lm [label="sys_ux_list_menu_config"];
+  lc [label="sys_ux_list_category"];
+  l [label="sys_ux_list"];
+  m2l [label="sys_ux_applicability_m2m_list"];
+  aud [label="sys_ux_applicability"];
+  ac [label="sys_ux_action_config"];
+  rc [label="sys_ux_ribbon_config"];
+  rcs [label="sys_ux_ribbon_config_setting"];
+  rs [label="sys_aw_ribbon_setting", style=filled, fillcolor="#eeeeee"];
+  rcomp [label="sys_aw_ribbon_component", style=filled, fillcolor="#eeeeee"];
+  hc [label="sys_ux_header_config"];
+  hm [label="sys_ux_m2m_workspace_header_\nux_header_config"];
+  fh [label="sys_aw_form_header", style=filled, fillcolor="#eeeeee"];
+  fhs [label="sys_aw_form_header_\nsecondary_values", style=filled, fillcolor="#eeeeee"];
+  vc [label="sys_ux_view_rules_configuration"];
+  vm [label="sys_ux_m2m_workspace_view_rule_\nux_view_rule_config"];
+  vr [label="sysrule_view_workspace", style=filled, fillcolor="#eeeeee"];
+  view [label="sys_ui_view"];
+  hvc [label="sys_ux_highlighted_value_config"];
+  hvm [label="sys_ux_m2m_highlighted_value_config"];
+  hv [label="sys_highlighted_value", style=filled, fillcolor="#eeeeee"];
+  hvcond [label="sys_highlighted_value_condition", style=filled, fillcolor="#eeeeee"];
+  sc [label="sys_search_context_config"];
+  gs [label="sys_aw_global_search_config", style=filled, fillcolor="#eeeeee"];
+  prop -> lm [label="listConfigId"];
+  lc -> lm [label="configuration"]; l -> lc [label="category"]; m2l -> l [label="list"]; m2l -> aud [label="applicability"];
+  prop -> ac [label="actionConfigId"];
+  prop -> rc [label="ribbonConfigId"]; rcs -> rc [label="configuration"]; rcs -> rs [label="ribbon"]; rs -> rcomp [label="component"];
+  prop -> hc [label="headerConfigId"]; hm -> hc [label="header_config"]; hm -> fh [label="workspace_form_header"]; fhs -> fh [label="form_header"];
+  prop -> vc [label="viewRuleConfigId"]; vm -> vc [label="view_rules_configuration"]; vm -> vr [label="workspace_view_rule"]; vr -> view [label="view"];
+  prop -> view [label="view (by name)"];
+  prop -> hvc [label="highlightedValueConfigId"]; hvm -> hvc [label="highlighted_value_config"]; hvm -> hv [label="highlighted_value"]; hvcond -> hv [label="highlighted_value"];
+  prop -> sc [label="globalSearchDataConfigId"];
+  prop -> gs [label="global_search_configurations\n.globalSearchViewConfigId"];
+}

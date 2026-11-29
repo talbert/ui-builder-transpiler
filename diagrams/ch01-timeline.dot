@@ -1,0 +1,20 @@
+digraph timeline {
+  rankdir=TB;
+  fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", fontname="Helvetica", fontsize=10, width=5.4];
+  edge [color="#555555"];
+  aw   [label="Madrid or New York (sources disagree)\nAgent Workspace"];
+  orl  [label="Orlando\nNow Experience UI Framework opens to customers\nfirst UI Builder (landing pages only)"];
+  que  [label="Quebec\nfull UI Builder, configurable workspaces\nApp Engine Studio"];
+  sd   [label="San Diego\nNext Experience UI (code name Polaris)\nUnified Navigation, Polaris theme", fillcolor="#e6dcf2"];
+  tok  [label="Tokyo\ncontrollers and presets"];
+  utah [label="Utah\nTheme Builder, experience view"];
+  van  [label="Vancouver\nNext Experience on by default after upgrade"];
+  wdc  [label="Washington DC\nUI Builder becomes a Store app (25.x)"];
+  xan  [label="Xanadu\nresponsive authoring, ServiceNow Studio"];
+  yok  [label="Yokohama\nStore releases 27.x"];
+  zur  [label="Zurich\nCoral theme, Component Builder\nLegacy Studio hidden"];
+  aus  [label="Australia\nUI interactions\nrelease notes say Configurable Workspace"];
+  bra  [label="Brazil\nLux, ServiceNow Otto\nServiceNow AI Platform", fillcolor="#dcefe3"];
+  aw -> orl -> que -> sd -> tok -> utah -> van -> wdc -> xan -> yok -> zur -> aus -> bra;
+}

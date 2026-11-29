@@ -1,0 +1,15 @@
+digraph ev {
+  rankdir=TB; node [shape=box, style=rounded, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  a [label="index.js\ndispatch('EVENT_FIRED', payload)"];
+  b [label="now-ui.json\ncomponents.<tag>.actions[]"];
+  c [label="deploy"];
+  d [label="sys_ux_event\nevent_name = EVENT_FIRED"];
+  e [label="sys_ux_macroponent.dispatched_events\n(sys_id of the event)"];
+  f [label="UI Builder\nEvents tab of the component"];
+  g [label="page event handler\nreads the payload\nmapping: sourceEventApiName =\n<scope name>.<sys_ux_event.event_name>\nsourceEventSysId = sys_id of the sys_ux_event row"];
+  a -> b [label="same name"];
+  b -> c; c -> d [label="creates"];
+  d -> e [label="CLI, or by hand\nin old versions"];
+  e -> f [label="shows event"];
+  f -> g [label="author binds"];
+}

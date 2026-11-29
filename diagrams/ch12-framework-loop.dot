@@ -1,0 +1,20 @@
+digraph loop {
+  rankdir=LR; node [shape=box, style=rounded, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  props [label="properties\n(from the page)"];
+  state [label="state\n(initialState + properties)"];
+  view [label="view(state, helpers)\nreturns JSX"];
+  dom [label="shadow DOM"];
+  action [label="action\n{type, payload, meta}"];
+  handler [label="actionHandlers"];
+  effect [label="effect\n(HTTP request)"];
+  parent [label="parent element\nor UI Builder page"];
+  props -> state [label="set"];
+  state -> view [label="read"];
+  view -> dom [label="render"];
+  dom -> action [label="DOM event\nor dispatch"];
+  action -> handler [label="match type"];
+  handler -> state [label="updateState\nupdateProperties"];
+  handler -> effect [label="run"];
+  effect -> action [label="start, success,\nerror actions"];
+  action -> parent [label="bubbles up", style=dashed];
+}

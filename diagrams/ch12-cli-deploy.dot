@@ -1,0 +1,34 @@
+digraph cli_deploy {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_local {
+    label="Developer computer";
+    style="rounded"; color="#888888";
+    snc [label="snc\n(ServiceNow CLI binary)\nconnection profiles"];
+    nowcli [label="@servicenow/cli\n(npm package, bin now-cli)\nbuild, develop, deploy,\ngenerate-update-set"];
+    project [label="Project folder\nnow-ui.json, package.json,\nsrc/"];
+    xml [label=".now-cli/\nsys_remote_update_set_<id>.xml", fillcolor="#f8f3e6"];
+  }
+
+  subgraph cluster_instance {
+    label="Instance";
+    style="rounded"; color="#888888";
+    prop [label="GET /api/now/table/sys_properties\nglide.appcreator.company.code"];
+    app [label="GET /api/now/table/sys_app\nPOST /api/now/appcreator"];
+    meta [label="GET /api/now/table/sys_metadata\n(rows already in the scope)"];
+    tbl [label="POST, PUT, DELETE\n/api/now/table/<table>"];
+    att [label="/api/now/attachment/file\n(large source)"];
+  }
+
+  snc -> nowcli [label="snc ui-component <command>\nhost and login from the profile"];
+  project -> nowcli [label="reads"];
+  nowcli -> prop [label="1. vendor prefix"];
+  nowcli -> app [label="2. find or make the scope"];
+  nowcli -> meta [label="3. read old rows"];
+  nowcli -> tbl [label="4. write rows\n(md5 sys_ids)"];
+  nowcli -> att [label="4. attach"];
+  nowcli -> xml [label="generate-update-set\n(no deploy)", style=dashed];
+}

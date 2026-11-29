@@ -1,0 +1,27 @@
+digraph ws {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  reg [label="sys_ux_page_registry\n(the workspace)"];
+  shell [label="sys_ux_macroponent\nWorkspace App Shell"];
+  app [label="sys_ux_app\nUnified Navigation app shell"];
+  cfg [label="sys_ux_app_config\n(landing_path)"];
+  cat [label="sys_ux_registry_m2m_category"];
+  wcat [label="sys_ux_experience_category\nWorkspace"];
+  prop [label="sys_ux_page_property\n(chrome_*, *ConfigId, view)"];
+  route [label="sys_ux_app_route\nhome, list, record, ..."];
+  st [label="sys_ux_screen_type"];
+  scr [label="sys_ux_screen\n(variant)"];
+  mac [label="sys_ux_macroponent\n(page)"];
+  acl [label="sys_security_acl\ntype ux_route"];
+  reg -> shell [label="root_macroponent"];
+  reg -> app [label="parent_app"];
+  reg -> cfg [label="admin_panel"];
+  cat -> reg [label="page_registry"];
+  cat -> wcat [label="experience_category"];
+  prop -> reg [label="page"];
+  route -> cfg [label="app_config"];
+  route -> st [label="screen_type"];
+  scr -> st [label="screen_type"];
+  scr -> mac [label="macroponent"];
+  route -> shell [label="parent_macroponent"];
+  acl -> reg [label="name = now.<path>.*", style=dashed];
+}

@@ -1,0 +1,46 @@
+digraph G {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_ws { label="Workspace(): 23 rows"; style=rounded; color=gray40;
+    reg [label="sys_ux_page_registry\n1"];
+    cfg [label="sys_ux_app_config\n1"];
+    cat [label="sys_ux_registry_m2m_category\n1"];
+    prop [label="sys_ux_page_property\n7"];
+    route [label="sys_ux_app_route\n4"];
+    stype [label="sys_ux_screen_type\n4"];
+    screen [label="sys_ux_screen\n4"];
+    mac [label="sys_ux_macroponent\n1 (Record Default)"];
+  }
+  subgraph cluster_lm { label="UxListMenuConfig(): 6 rows"; style=rounded; color=gray40;
+    lmc [label="sys_ux_list_menu_config\n1"];
+    lcat [label="sys_ux_list_category\n1"];
+    list [label="sys_ux_list\n2"];
+    m2m [label="sys_ux_applicability_m2m_list\n2"];
+  }
+  subgraph cluster_ap { label="Applicability(): 1 row"; style=rounded; color=gray40;
+    app [label="sys_ux_applicability\n1"];
+  }
+  subgraph cluster_rec { label="Record(): 3 rows"; style=rounded; color=gray40;
+    rprop [label="sys_ux_page_property\n1 (uibmProbe)"];
+    broker [label="sys_ux_data_broker_transform\n1"];
+    inc [label="sys_ux_client_script_include\n1"];
+  }
+  shell [label="Workspace App Shell\n(platform macroponent)", style=dashed];
+  plat [label="3 platform page\nmacroponents", style=dashed];
+  reg -> cfg [label="admin_panel"];
+  reg -> shell [label="root_macroponent"];
+  cat -> reg [label="page_registry"];
+  prop -> reg [label="page"];
+  rprop -> reg [label="page"];
+  route -> cfg [label="app_config"];
+  route -> stype [label="screen_type"];
+  screen -> stype [label="screen_type"];
+  screen -> cfg [label="app_config"];
+  screen -> mac [label="macroponent (record)"];
+  screen -> plat [label="macroponent (3 others)"];
+  prop -> lmc [label="listConfigId value"];
+  lcat -> lmc [label="configuration"];
+  list -> lcat [label="category"];
+  list -> lmc [label="configuration"];
+  m2m -> list [label="list"];
+  m2m -> app [label="applicability"];
+}

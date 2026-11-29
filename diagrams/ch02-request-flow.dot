@@ -1,0 +1,27 @@
+digraph flow {
+  rankdir=TB;
+  graph [fontname="Helvetica", fontsize=11, ranksep=0.4];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", color="#3b5b7a", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  url    [label="URL\n/now/sow/record/incident/<sys_id>", fillcolor="#fff6d6"];
+  reg    [label="1. Find experience\nsys_ux_page_registry.path = sow"];
+  acl    [label="2. Check route ACL\nsys_security_acl type ux_route"];
+  frame  [label="3. Load parent app frame\nsys_ux_app.shell_root"];
+  shell  [label="4. Load app shell\nroot_macroponent"];
+  props  [label="5. Read page properties\nsys_ux_page_property"];
+  route  [label="6. Match route\nsys_ux_app_route.route_type = record"];
+  params [label="7. Read parameters\nfields, then /params/name/value"];
+  stype  [label="8. Open screen collection\nsys_ux_screen_type"];
+  pick   [label="9. Pick one variant (sys_ux_screen)\ndrop inactive screens;\ndrop audiences the user is not in;\na matching screen_condition ranks first;\nlowest order, then lowest sys_id", shape=box, fillcolor="#f6efe2"];
+  page   [label="10. Load page macroponent\nsys_ux_screen.macroponent"];
+  data   [label="11. Run data resources\nsys_ux_macroponent.data"];
+  render [label="12. Render components\nlayout + composition"];
+  events [label="13. Handle events\nclient script, data operation, event"];
+  nf     [label="Not found page", fillcolor="#f8e3e3"];
+
+  url -> reg -> acl -> frame -> shell -> props -> route -> params -> stype -> pick -> page -> data -> render -> events;
+  route -> nf [label="no route", style=dashed];
+  pick -> nf [label="no active screen", style=dashed];
+  events -> route [label="NAV_ITEM_SELECTED\n(new route)", style=dashed, constraint=false];
+}

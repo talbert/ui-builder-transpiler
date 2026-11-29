@@ -1,0 +1,43 @@
+digraph create_steps {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_a {
+    label="Step 1: Create experience"; fontname="Helvetica"; fontsize=10; style=rounded;
+    cfg  [label="sys_ux_app_config\nname, landing_path"];
+    reg  [label="sys_ux_page_registry\ntitle, path, root_macroponent"];
+    acl  [label="sys_security_acl\ntype ux_route, read"];
+    aclr [label="sys_security_acl_role\ncanvas_user"];
+  }
+  subgraph cluster_b {
+    label="Step 2: First open"; fontname="Helvetica"; fontsize=10; style=rounded;
+    ph [label="sys_ux_page_property\nchrome_header"];
+    pf [label="sys_ux_page_property\nchrome_footer"];
+  }
+  subgraph cluster_c {
+    label="Step 3: Create page"; fontname="Helvetica"; fontsize=10; style=rounded;
+    st  [label="sys_ux_screen_type\nname"];
+    rt  [label="sys_ux_app_route\nroute_type, fields"];
+    mp  [label="sys_ux_macroponent\ncategory page"];
+    sc  [label="sys_ux_screen\norder, macroponent_config"];
+    tv  [label="sys_uib_screen_test_values"];
+  }
+  shell [label="Workspace App Shell\n(sys_ux_macroponent)", style=dashed];
+  tmpl  [label="Page Template\n(sys_ux_macroponent)", style=dashed];
+
+  reg -> cfg  [label="admin_panel"];
+  reg -> shell [label="root_macroponent"];
+  aclr -> acl [label="sys_security_acl"];
+  ph -> reg [label="page"];
+  pf -> reg [label="page"];
+  rt -> cfg [label="app_config"];
+  rt -> st  [label="screen_type"];
+  rt -> shell [label="parent_macroponent"];
+  sc -> st  [label="screen_type"];
+  sc -> cfg [label="app_config"];
+  sc -> mp  [label="macroponent"];
+  sc -> shell [label="parent_macroponent"];
+  mp -> tmpl [label="extends"];
+  tv -> sc  [label="screen"];
+}

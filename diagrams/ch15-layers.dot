@@ -1,0 +1,16 @@
+digraph layers {
+  rankdir=TB; node [shape=box, fontname="Helvetica", fontsize=11, style="rounded"]; edge [fontname="Helvetica", fontsize=10];
+  user [label="User opens a URL", shape=ellipse];
+  l1 [label="1. Experience access\nsys_security_acl, type ux_route or ux_page, read\nThe most specific ACL name that exists decides alone:\nnow.<path>.<route>, then now.<path>.*, then *\n(x_ scope: x.<code>.<path>.<route>, then x.<code>.<path>.*)\nNo own ACL: the two ux_route ACLs named * decide\n(role canvas_user in practice)\nadmin opens every page"];
+  l2 [label="2. Variant choice\ndrop inactive screens and audiences the user is not in\n(admin passes a role audience); screen condition\nthen lowest sys_ux_screen.order,\nthen lowest sys_ux_screen.sys_id"];
+  l3 [label="3. Data resource access\nsys_security_acl\ntype ux_data_broker, execute\n(no ACL: admin fails too)"];
+  l4 [label="4. Record access\ntable and field ACLs\n(type record)"];
+  l5 [label="5. What the page shows\nhidden components,\naction conditions, list audiences"];
+  user -> l1 -> l2 -> l3 -> l4 -> l5;
+  nf [label="\"The page you are looking for\ncould not be found\"", shape=note];
+  af [label="\"ACL did not allow execution\"\nor acl_failure_result\n(inner status 403, HTTP 200)", shape=note];
+  nt [label="\"Access Denied\" page\n(HTTP 200, test UIBT-09)\nThe route ACL protects the view, not the data:\na refused page still runs its data resources", shape=note];
+  l1 -> nt [style=dashed, label="no access"];
+  l2 -> nf [style=dashed, label="no variant fits"];
+  l3 -> af [style=dashed, label="denied"];
+}

@@ -1,0 +1,35 @@
+digraph writes {
+  rankdir=TB; compound=true;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_a { label="Step 1: Create experience"; style="rounded"; color="#888888";
+    a1 [label="1. sys_ux_app_config"];
+    a2 [label="2. sys_ux_page_registry"];
+    a3 [label="3. sys_security_acl (ux_route, read)"];
+    a4 [label="4. sys_security_acl_role (canvas_user)"];
+    a1 -> a2 -> a3 -> a4;
+  }
+  subgraph cluster_b { label="Step 2: First open in UI Builder"; style="rounded"; color="#888888";
+    b1 [label="5. sys_ux_page_property chrome_header"];
+    b2 [label="6. sys_ux_page_property chrome_footer"];
+    b1 -> b2;
+  }
+  subgraph cluster_c { label="Step 3: Create page"; style="rounded"; color="#888888";
+    c1 [label="7. sys_ux_screen_type"];
+    c2 [label="8. sys_ux_app_route"];
+    c3 [label="9. sys_ux_macroponent (category page)"];
+    c4 [label="10. sys_ux_screen"];
+    c5 [label="11. sys_uib_screen_test_values"];
+    c1 -> c2 -> c3 -> c4 -> c5;
+  }
+  subgraph cluster_d { label="Later clicks (UI Builder 30.1.12)"; style="rounded,dashed"; color="#888888";
+    d1 [label="Manage performance settings > Loading:\none sys_ux_screen_attrs row for the variant", shape=note, fillcolor="#fff6d6"];
+    d2 [label="Delete page:\ndeletes row 8 (sys_ux_app_route) only;\nrows 7, 9, 10 and 11 stay", shape=note, fillcolor="#f8e3e3"];
+  }
+  c4 -> d1 [style=dashed, label="screen"];
+  c2 -> d2 [style=dashed];
+  a4 -> b1 [lhead=cluster_b];
+  b2 -> c1 [lhead=cluster_c];
+}

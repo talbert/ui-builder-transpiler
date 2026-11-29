@@ -1,0 +1,14 @@
+digraph auto_reflow {
+  rankdir=LR; fontname="Helvetica"; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  eng [label="sys_ux_auto_reflow_engine\n1 row: Default Reflow Engine\nactive = true, default = true", style=filled, fillcolor="#e8f0fe"];
+  rule [label="sys_ux_auto_reflow_rule\n18 rows\nmax_width, css, property_values, type", style=filled, fillcolor="#e8f0fe"];
+  mac [label="sys_ux_macroponent\nthe component that the rule changes\n(Container, Tabs, Resizable panes, ...)"];
+  rep [label="repeater nodes\n(type = repeater,\ncomponent empty)"];
+  sw [label="switches\nglide.ux.autoreflow.disable\nsys_ux_app_config.disable_auto_reflow\nsys_ux_screen.disable_auto_reflow\nsys_ux_macroponent.disable_auto_reflow\nlayout key disableAutoReflow"];
+  out [label="narrow screen:\nlayout CSS and property values\nfrom the rule"];
+  rule -> eng [label="reflow_engine"];
+  rule -> mac [label="component"];
+  rule -> rep [label="type = repeater", style=dashed];
+  rule -> out [label="applies by\nmax_width"];
+  sw -> out [label="turn off", style=dashed];
+}

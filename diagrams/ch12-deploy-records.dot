@@ -1,0 +1,27 @@
+digraph rec {
+  rankdir=LR; node [shape=record, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  app [label="sys_app|scope"];
+  comp [label="sys_ux_lib_component|tag\lsource_script_name\l"];
+  src [label="sys_ux_lib_source_script|name\lscript\l(older set)"];
+  asset [label="sys_ux_lib_asset|name\lcontent\l(newer set)"];
+  m2m [label="sys_ux_lib_component_m2m_asset|component\lasset\l"];
+  attr [label="sys_ux_lib_component_attr|element\lmodel\l"];
+  slot [label="sys_ux_lib_component_slot|host\lname\l"];
+  act [label="sys_ux_lib_component_action|name\lpublisher\l"];
+  ev [label="sys_ux_event|event_name\lprops\l"];
+  mac [label="sys_ux_macroponent|root_component\lroot_component_config\lprops\ldispatched_events\lassociated_types\l"];
+  type [label="sys_ux_macroponent_type|core\llanding-page\l"];
+  tb [label="sys_uib_toolbox_component|label\lmacroponent\licon / image_icon\l"];
+  img [label="db_image|sn_tile_icon/<tag>.svg"];
+  comp -> src [label="by name"];
+  m2m -> comp; m2m -> asset;
+  attr -> comp [label="model"];
+  slot -> comp [label="host"];
+  act -> comp [label="publisher"];
+  mac -> comp [label="root_component"];
+  mac -> ev [label="dispatched_events"];
+  mac -> type [label="associated_types"];
+  tb -> mac [label="macroponent"];
+  tb -> img [label="image_icon"];
+  comp -> app [label="sys_scope", style=dashed];
+}

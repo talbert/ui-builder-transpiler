@@ -1,0 +1,30 @@
+digraph shell {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  app [label="sys_ux_app\nUnified Navigation app shell"];
+  prop [label="sys_ux_app_property\nglobalNavigationConfig"];
+  root [label="sys_ux_macroponent\nUnified Navigation App Shell"];
+  basetheme [label="sys_ux_theme\nPolaris"];
+  m2mapp [label="m2m_app_theme\nCoral 0, Polaris 1"];
+  reg [label="sys_ux_page_registry\nUnified Navigation App\npath nav/ui"];
+  cfg [label="sys_ux_app_config\nUnified Navigation App Config"];
+  route [label="sys_ux_app_route\nhome, classic, search ..."];
+  pp [label="sys_ux_page_property\nfeatureRoutes ..."];
+  exp [label="sys_ux_page_registry\nother experience\n(for example sow)"];
+  menu [label="sys_polaris_menu_config\nAll, Favorites, History,\nWorkspaces, Admin"];
+  item [label="sys_polaris_configurable_menu_item"];
+  util [label="sys_polaris_utility_menu_config"];
+  prop -> app [label="parent_app"];
+  app -> root [label="shell_root"];
+  app -> basetheme [label="theme"];
+  app -> reg [label="primary_experience"];
+  m2mapp -> app [label="ux_app"];
+  m2mapp -> basetheme [label="theme"];
+  reg -> app [label="parent_app"];
+  exp -> app [label="parent_app"];
+  reg -> cfg [label="admin_panel"];
+  route -> cfg [label="app_config"];
+  pp -> reg [label="page"];
+  item -> menu [label="menu_id"];
+  root -> menu [label="reads", style=dashed];
+  root -> util [label="reads", style=dashed];
+}

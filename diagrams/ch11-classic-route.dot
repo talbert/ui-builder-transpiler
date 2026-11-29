@@ -1,0 +1,16 @@
+digraph classic {
+  rankdir=LR; node [shape=box, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  url [label="/now/nav/ui/classic/\nparams/target/<classic URL>", shape=note];
+  route [label="sys_ux_app_route\nroute_type classic\noptional_parameters target"];
+  st [label="sys_ux_screen_type\nClassic"];
+  screen [label="sys_ux_screen\nClassic Default\nmacroponent_config\ntarget home.do"];
+  page [label="sys_ux_macroponent\nClassic (page)\nprop target"];
+  comp [label="sys_ux_macroponent\nsn-legacy-screen\nprop src"];
+  ui16 [label="classic page\n(for example incident_list.do)", shape=note];
+  url -> route [label="matches"];
+  route -> st [label="screen_type"];
+  screen -> st [label="screen_type"];
+  screen -> page [label="macroponent"];
+  page -> comp [label="composition"];
+  comp -> ui16 [label="loads"];
+}
