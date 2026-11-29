@@ -1,6 +1,8 @@
 # UI Builder Transpiler
 
-This project is building toward a prompt that lets a language model write ServiceNow UI Builder pages from a plain description, as records you can import. The prompt does not exist yet. What is here now is the research it will stand on.
+> **Work in progress.** The transpiler prompt is not written yet. This repository holds the research it will be built on: a detailed monograph about UI Builder, two catalogues and the tests behind them. Watch the repository if you want to know when the first prompt arrives.
+
+This project is building toward a prompt that lets a language model write ServiceNow UI Builder pages from a plain description, as records you can import. What is here now is the research it will stand on.
 
 This is an independent, personal project. It is not affiliated with ServiceNow, and ServiceNow does not endorse or support it. Its author is not currently affiliated with ServiceNow. "ServiceNow", "UI Builder", "Next Experience" and "Workspace" are trademarks of ServiceNow, Inc.
 
@@ -14,7 +16,7 @@ This is an independent, personal project. It is not affiliated with ServiceNow, 
 - **The tests** (`tests/uibt/`). Each test has a `result.md` that says what was done on the instance and what came back. The chapters cite these results.
 - **Diagrams and screenshots** (`diagrams/`, `images/`).
 - **Scripts** (`scripts/`) that build the book and generate some appendices.
-- **The prompt** (`prompt/`). Empty for now.
+- **The prompt** (`prompt/`). Not written yet. Its README says where in the book the work will start.
 
 ## Where the facts come from
 
