@@ -903,7 +903,31 @@ Old pages also use `slot` at the top level. There the layout lists slot names, a
 - First form: children in `overrides.composition`, each with its `slot`, and an `overrides.layout` on the parent node. Every slot was empty at run time. The run time put all children into one `sn-layout` element. That element was the only child of the component and had no `slot` attribute.
 - Second form: the same node with `overrides.layout` removed. The children were direct children of the component, and every slot filled.
 - So for a parent with named slots, write no `overrides.layout`. The stock Custom popover of section 7.14 has this form: one child with `slot` "content" and no `overrides.layout`.
-- This is a test on a hand-made page. What the builder writes for a custom component with named slots is not tested. Stock components with named slots, such as Resizable panes, are not tested either. [UNSURE]
+- This was first a test on a hand-made page. Test UIBS-40 then read what UI Builder 30.1.12 writes, by clicks and Save. [TEST]
+
+**What the builder writes for slots (test UIBS-40).** [TEST] The page held the custom Drawer, the custom Clickable Wrapper, stock Resizable panes and a stock Card base container with a Card base header.
+
+| Parent | `overrides` keys the builder writes | Children and their `slot` |
+|---|---|---|
+| Drawer (named slots) | `composition` only | `"header"`, `"footer"`, `"content"` |
+| Clickable Wrapper (named slot) | `composition` only | `"content"` |
+| Resizable panes (named slots) | `composition` only | `"left"`, `"right"` |
+| Card base header (named slots, nested) | `composition` only | `"identifier"`, `"metadata"` |
+| Card base container (default slot) | `composition` and `layout` | `slot: null` |
+
+- For a parent with named slots the builder writes `overrides.composition` only, with `slot:"<name>"` on each child, and no `overrides.layout`.
+- At run time every child sat in its slot: each was a direct child of the component, assigned to its slot, and visible. So the rule above is confirmed by the builder too.
+- For a default-slot parent the builder writes `overrides.layout` with `type` `flex` and `display:flex` in its styles, and the child gets `slot: null`.
+- Every node carries the key `slot`. It is `null` on a top-level node and on a child of a default-slot parent.
+- The two headings in the Card base header slots were assigned to their slots, but rendered with a height of 0. The cause was not looked into. It may be a property of the card header. [UNSURE]
+
+The `overrides.layout` that the builder wrote for the Card base container:
+
+```json
+{"default":{"children":null,"items":[{"element_id":"card_base_header_1"}],"root":null,
+  "rules":null,"styles":{"display":"flex","flex-direction":"column"},
+  "templateId":"5832fd4d53c31010e6bcddeeff7b12db","type":"flex"},"version":"3.1.0"}
+```
 
 ### 7.3.5 Bundles
 
@@ -1099,7 +1123,7 @@ Notes from the videos.
 
 - The `level` of a Heading changes the semantic level only. It does not change the look. [VID Akpc0xarW6s 76:34] The Heading takes its look from the theme. Use Heading most of the time. [VID ak2cGXClaJ0 17:17]
 - Stylized text gives full control: the HTML tag and its own CSS. It does not take mixed content, such as text plus an icon. [VID ak2cGXClaJ0 17:17] It has no click event. [VID f9LgeUoMEE0 3:14]
-- One report: an emoji in the text of a Stylized text component made the page load blank in the editor. The run-time page was fine. A revert of the macroponent version did not help, because a client script of the page (`sys_ux_client_script`) set the emoji again. The thread names the support article KB0967338, which we did not read. [COMM] ([thread](https://www.servicenow.com/community/developer-forum/ui-builder-page-corrupted-please-help-me-recover-it/m-p/1863875), 2022 to 2023, with replies of a ServiceNow employee) Test UIBW-09 did not reproduce it on UI Builder 30.1.12. [TEST] A Stylized text with the literal "Literal emoji: 😀 🚀 ❤️ 👨‍👩‍👧 end" was written with the Table API. A second one got an emoji text from `api.setState`. The row read back with every emoji intact. The runtime showed both texts. The editor opened with no repair prompt, and the stage showed the emoji. Limit: we typed no emoji in the editor and made no Save in UI Builder. So a loss on the editor's own save path is not ruled out. [UNSURE] The report is from 2022 to 2023 and may be out of date.
+- One report: an emoji in the text of a Stylized text component made the page load blank in the editor. The run-time page was fine. A revert of the macroponent version did not help, because a client script of the page (`sys_ux_client_script`) set the emoji again. The thread names the support article KB0967338, which we did not read. [COMM] ([thread](https://www.servicenow.com/community/developer-forum/ui-builder-page-corrupted-please-help-me-recover-it/m-p/1863875), 2022 to 2023, with replies of a ServiceNow employee) Test UIBW-09 did not reproduce it on UI Builder 30.1.12. [TEST] A Stylized text with the literal "Literal emoji: 😀 🚀 ❤️ 👨‍👩‍👧 end" was written with the Table API. A second one got an emoji text from `api.setState`. The row read back with every emoji intact. The runtime showed both texts. The editor opened with no repair prompt, and the stage showed the emoji. Test UIBS-41 closed the open part: it typed "UIBM X3 emoji 🐶✅ café" in a Heading label in the editor and saved in UI Builder. [TEST] The builder kept the text intact in the `TRANSLATION_LITERAL` `message` and in `required_translations`, and the runtime showed it. The report is from 2022 to 2023 and may be out of date.
 - Rich text renders an HTML value. The editor has **Edit HTML**. The value can also be bound to a field. [VID qZfch57NrbY 23:55] A debug trick binds the HTML to `JSON.stringify(api.state)`. [VID NjvDtO5U8X0 24:38]
 - A Text link with a filled link property makes the browser load a new page. Leave the link empty to handle the click with an event handler. [VID SAydCzulFzk 1:35]
 
@@ -2583,7 +2607,16 @@ A node inside the inner repeater reads the OUTER item with the category `parent`
 | category `parent`, address `["index"]` | The index of the outer item |
 | category `parent`, address `["name"]` (no `value` part) | Nothing |
 
-UI Builder opened the page with no repair prompt. Its tree showed the outer repeater, the inner repeater and their headings. [TEST] What the builder itself writes for the inner `repeatWith` was not captured. [UNSURE]
+UI Builder opened the page with no repair prompt. Its tree showed the outer repeater, the inner repeater and their headings. [TEST]
+
+Test UIBS-40 built nested repeaters by clicks and read what the builder writes. [TEST] It is the same shape as the hand-made one:
+
+- Outer `repeater_1`: `repeatWith` = a `JSON_LITERAL` array, `[{"items":["a1","a2"],"name":"A"},{"items":["b1"],"name":"B"}]`.
+- Inner `repeater_2`, in `repeater_1.overrides.composition`: `repeatWith` = `{"type":"REPEATER_ITEM_BINDING","binding":{"category":"value","address":["items"]}}`. Before a path is picked, `address` is `[]`.
+- A heading inside the inner repeater, bound to the outer item: `{"type":"REPEATER_ITEM_BINDING","binding":{"category":"parent","address":["value","name"]}}`.
+- No `overrides.layout` on either repeater. The children have `slot: null`.
+
+At run time the headings read "A", "A", "B". The inner repeater ran twice for A and once for B, and the parent binding resolved. [TEST]
 
 ### 7.11.5 Behaviour in the editor
 
@@ -2728,6 +2761,15 @@ The route then leads to a screen collection (`sys_ux_screen_type`), a screen (`s
 A child page that belongs to an extension point has `category = sub_page`. It points back with `sys_ux_macroponent.extension_point`. [GH] Our instance has 70 macroponents with `category = sub_page`. [PDI] Test B1-15 confirms it: the builder writes `category` `sub_page` only for a page of a page collection. [TEST] A sub-page of a viewport has `category` `page`.
 
 The docs show one more use of the two route fields. A page variant can show in the modal of the record page. Its route needs **Parent Macroponent** set to the record page. The element ID must be `modalContainerViewport`. [DOC]
+
+Test UIBT-205 confirms this at runtime. [TEST]
+
+- A route into `modalContainerViewport` must name the page that holds the viewport. A route with an empty parent, or with a parent sys_id that no row has, opened nothing and logged no error.
+- With two routes of one `route_type`, the modal used the nested route, and the URL used the plain route. The two routes can even point to two different screen collections.
+- The test opened the modal by setting three properties of the viewport node: `bare` = true, `displayOptions` = `{size:'md'}` and `contents` = `{route, fields:{}, params:{}}`. These are the values that the shipped script "Record Modal" writes into client state.
+- A `route` with no route row opened nothing and logged no error.
+
+Chapter 3, section 3.8, has the detail.
 
 ### 7.12.4 Extension points on a viewport
 
@@ -3286,7 +3328,7 @@ The points below turn the chapter into test cases.
 
 1. **Place a base component.** Write one node with `definition.type` `MACROPONENT` and the stable sys_id from section 7.4 or Appendix E. Use the 9 keys that the builder writes (section 7.3.6, test B1-06). [TEST] The 13 keys of the smallest Share node are an older form. [SHARE] [GH] Smaller nodes also render. An import test showed that a node renders with only `elementId`, `definition` and one property. A Save in UI Builder then adds `"preset": null` and the default property values, and no other key (test UIBT-102). [TEST] Write `"eventMappings": []` on every node, or the editor logs one error for the node on each open. [TEST] List the `elementId` in the layout items. A root node outside the layout items is not shown. [TEST]
 2. **Set properties.** Use property names from `sys_ux_macroponent.props` of the component. Appendix E lists them with their defaults. The builder writes every property with its default (section 7.3.6). [TEST] Wrap each value in a typed value. Add each translated message to `required_translations`.
-3. **Use a slot.** Set `slot` on the child to a name from `availableSlots`. Test Resizable panes (`left`, `right`), Input (`start`, `end`) and Custom popover (`content`).
+3. **Use a slot.** Set `slot` on the child to a name from `availableSlots`. Test Resizable panes (`left`, `right`), Input (`start`, `end`) and Custom popover (`content`). For a parent with named slots, write `overrides.composition` only and no `overrides.layout`. This is what the builder writes, and every child then sits in its slot (test UIBS-40, section 7.3.4). [TEST]
 4. **Write a flex layout and a grid layout.** Write `overrides.layout` on the container, with `type`, `styles`, `items` and `version`.
 5. **Write a column layout.** Write container nodes with `scratchPad`, a grid layout with `fr` units, and `disableAutoReflow`. The runtime needs only the grid layout. The editor needs `scratchPad` for its column controls (test UIBT-102). [TEST]
 6. **Write a responsive override.** Fill `form_factors`, then `layout.queries` and `styles.queries` with the same `queryId`. Use version `3.1.0`. Test one property and one `isHidden` as `CLIENT_RESPONSIVE_QUERY`. Section 7.6.7 shows the exact shapes that the builder writes (test B1-11). [TEST]
@@ -3321,4 +3363,4 @@ Open points that need a write test on the instance:
 - Which `items[].type` a page collection tab has. Closed for the other part: a repeater tab and a related list tab differ only in the child `REPEATER` node (test B1-15). [TEST]
 - Closed: the sys_ids of a deployed custom component are the MD5 values that the package source gives. [TEST]
 - Closed [TEST]: dev435256 has no table `sys_ux_lib_component_slot`. The preview of an update set with three slot rows gave three errors "Could not find a table sys_ux_lib_component_slot" (test UIBT-105). After "Skip remote update" on the three rows the set committed, and the component shows its three slots. UI Builder 30.1.12 reads slots from `root_component_definition.availableSlots` (section 7.2.3).
-- Whether the builder writes `overrides.layout` for a parent with named slots. On a hand-made page it emptied the slots (section 7.3.4). [UNSURE]
+- ANSWERED [TEST] (test UIBS-40): the builder writes no `overrides.layout` for a parent with named slots. It writes it only for a parent whose children go to the default slot (section 7.3.4). On a hand-made page `overrides.layout` emptied the slots.

@@ -957,6 +957,8 @@ In the page form, `source_element_id` is the `elementId` of a node in the compos
 
 In the controller form, the row is not tied to one page. An example in the scope `sn_now_list_common`: name "List Action Bar - New", `source_da`=`create-new-uxf`, `source_component`="Action bar", `controller`="List Controller", `target_event`=`LIST_CTRL#NAV_ITEM_SELECTED`. [PDI]
 
+**A duplicated variant copies its page-form mappings (test UIBT-202).** [TEST] "Duplicate" in UI Builder 30.1.12 copied the 3 mapping rows of the variant "Branding Settings default". Each copy has `parent_macroponent` = the new page. Each keeps `source_element_id`, `source_da`, `target_event` and the payload mapping of its source. The copies got `sys_package` = `global`. The source rows did not change. So a copied variant keeps its action buttons working, and the copies belong to the customer. Chapter 16, section 16.9.3, has the detail. A copy of a scoped mapping was not tested. [UNSURE]
+
 The form of the record makes this hard for authors. **Target event** stays empty until **Parent macroponent** or **Controller** is set. [VID gKSzs4LLdpA 13:14] Choosing a parent macroponent hides other fields. [VID gIePb4VuGaY 19:15] In one video the pair Source component and Controller did not show the page event. The pair Source element ID and Parent macroponent did. [VID gKSzs4LLdpA 13:14]
 
 ### 10.8.3 Source element ids

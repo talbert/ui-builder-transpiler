@@ -478,7 +478,7 @@ We committed a set with an empty `api_name` on a transform data broker and an em
 All three fields were still empty after the commit. `sys_mod_count` was 0. [TEST]
 So these two before-insert business rules did not act on the commit.
 Test UIBT-104 tested two more rules on a commit. [TEST] "Enforce unique URL path" runs before insert. "Update Ux Route ACLs" runs after update. Neither acted. The fill of `required_translations` did not happen either.
-So four of four rules tested do not act on a commit. One field looked like an exception: a read after the commit showed `sys_ux_applicability.api_name`. The commit did not store it. The field is a calculated field (test UIBT-226). [TEST] The other business rules on the UX tables are not tested. [UNSURE] Section 16.4.11 has the detail.
+So four of four rules tested do not act on a commit. One field looked like an exception: a read after the commit showed `sys_ux_applicability.api_name`. The commit did not store it. The field is a calculated field (test UIBT-226). [TEST] Test UIBT-201 tested two more rules: "Disallow >1 page registries per UX App" and "Check base url path depth". Neither acts on a commit. [TEST] So six of six rules tested do not act on a commit. The other business rules on the UX tables are not tested. [UNSURE] Section 16.4.11 has the detail.
 The page rendered with the empty `unique_name` values, and UI Builder opened the experience. [TEST]
 A broker with an empty `api_name` runs (test UIBT-108). [TEST] A page that binds the broker by sys_id gets its output. A call of the broker by API name from a script is not tested. [UNSURE]
 `sys_ux_data_broker.api_name` has a unique index. [TEST] A second broker with the same name is refused: the Table API answers 403, and the form makes no row. The business rule adds no `_2` to the name. Two rows with an empty `api_name` can exist side by side.
@@ -1033,6 +1033,10 @@ Only the two domain fields got a value. `sys_domain_path` got `/` on both tables
 | Business rule "Update Ux Route ACLs" on `sys_ux_app_route` | Does not run. The ACL keeps the old name. A Table API `PATCH` does run it. | [TEST] |
 | Fill of `required_translations` on `sys_ux_macroponent` and `sys_ux_page_property` | Does not happen. The field stays empty. | [TEST] |
 | Fill of `sys_ux_applicability.api_name` | Shown, not stored. A read gives `global.UIBM T104A Audience`. The field is a calculated field (`sys_dictionary.virtual` = `true`), and the stored column is empty (test UIBT-226). | [TEST] |
+| Business rule "Disallow >1 page registries per UX App" on `sys_ux_page_registry` | Does not run (test UIBT-201). A second registry row with the same `admin_panel` is stored. Both paths open the same app config, each with its own title. | [TEST] |
+| Business rule "Check base url path depth" on `sys_ux_page_registry` | Does not run (test UIBT-201). A `path` of 3 parts (`uibm-t201b/x/y`) is stored. The experience then gives "Page not found" on every URL. Keep `path` at 2 parts or fewer. | [TEST] |
+| A raw role name in `sys_ux_applicability.roles` | Stored as written (test UIBT-201). `itil` and `uibm_no_such_role,itil` stay text and do not become sys_ids. The preview shows no problem, also for a name that no role has. `role_names` stays empty. Whether the runtime matches such an audience for a user without `admin` is not tested. | [TEST] [UNSURE for runtime] |
+| A second commit of a row with an empty `<sys_policy/>` | Runs as an update of the other fields, but `sys_ux_macroponent.sys_policy` stays `read` (test UIBT-201, section 16.8.3). | [TEST] |
 
 **The wrapper (test UIBT-105).**
 
@@ -1809,7 +1813,14 @@ More facts from the test: [TEST]
 - The classic form of the shipped row has no **Update** and no **Delete** button, also when the record scope is selected. Its message is: "This item is read-only based on its protection policy."
 - The field `sys_policy` is not on the classic form.
 
-Limits: the test used the Table API and the classic form. It did not open the row "UIBM W03 policy read xml" in UI Builder, so the banner on a custom row was not seen. A second commit of the same row with an empty `sys_policy` was not tried. So we do not know how to remove the value. [UNSURE]
+Limits: the test used the Table API and the classic form. It did not open the row "UIBM W03 policy read xml" in UI Builder.
+
+Test UIBT-201 closes two of these gaps. [TEST]
+
+- A custom Global page whose `sys_ux_macroponent.sys_policy` = `read` opens in UI Builder like a normal page. UI Builder shows NO banner "Read-only. The page definition has a protection policy.". So the banner does not follow `sys_policy` alone. The shipped row with the banner is also in another scope. The page renders at run time. Together with test UIBW-03 this means: the protection follows `sys_ux_macroponent.sys_policy` alone, but the banner does not. A page can be read-only for every write path and still show no banner in UI Builder. [TEST]
+- A second commit of the same row with an empty `<sys_policy/>` runs as an update. It changes `description`, and `sys_update_version` gets a second row. But `sys_policy` stays `read`. The Table API `PATCH` still gets HTTP 403. So a second commit does not remove the value.
+
+No way to remove the value is known. What a UI Builder Save does on such a custom row is not tested. [UNSURE]
 
 **Rule for a generator.** Never write `sys_policy` = `read` or `protected` into generated XML. The customer then cannot change the page, and the Table API cannot remove the value. Leave the element out.
 A ServiceNow employee writes that most shipped pages are read-only and a few are editable. [COMM] (section 16.9.11, point 1)
@@ -1999,6 +2010,7 @@ It also works on a page with `sys_policy` = `read`. The copy then has an empty `
 The copy keeps the `order` of the source. In both tests the two variants had `order` 0, so they tied. Set the `order` of the copy by hand after the step. [TEST]
 The data resources are not copied. The copy points to the same controller and the same data broker rows of the vendor. [TEST] Sections 16.9.14 and 16.9.15 list every row that the step made.
 "Duplicate" copies more than the page and its client scripts. In the second test it also made one `sys_ux_event` row and one `sys_ux_applicability_m2m_screen` row, the audience link of the source. [TEST]
+"Duplicate" also copies the `sys_ux_addon_event_mapping` rows of the variant (test UIBT-202). [TEST] The source page "Branding Settings default" had 3 mapping rows. The step made 26 rows in Global, among them 3 mapping copies. Each copy has `sys_ux_addon_event_mapping.parent_macroponent` = the new macroponent. Each copy keeps `source_element_id`, `source_da`, `target_event` and the payload mapping of its source. The payload mapping is the same JSON with another key order. The copies get `sys_ux_addon_event_mapping.sys_package` = `global`. The source rows had the package of a plugin. The source rows do not change and do not point to the copy. The source was in Global too, so the test does not show which scope a copy of a scoped mapping gets. [UNSURE for that scope]
 
 | Fact | Evidence |
 |---|---|
@@ -2028,7 +2040,7 @@ Reports from the Community and the official documents add five limits to the var
 - The vendor can ship a new variant next to the old one. The new variant can have a lower `sys_ux_screen.order` than the customer's copy. Then the customer's copy stops showing. [DOC] [COMM]
 - For Service Operations Workspace, a ServiceNow employee called a variant of the record page "outside ServiceNow support scope". [COMM] ([thread](https://www.servicenow.com/community/service-operations-workspace/duplicate-variant-record-snc/td-p/3036579)) This does not fit the general advice to use variants. We know no official text that settles it. [UNSURE]
 - A duplicated variant never shows as a skipped record, because it is a new customer record. So the upgrade tools give no sign that the copy is now old. [COMM]
-- Two sources do not agree on what the duplicate step makes. A ServiceNow employee says that it makes client script records only, outside the macroponent. A practitioner shows that it copied `sys_ux_addon_event_mapping` rows too. [COMM] Our tests list the rows for two pages on UI Builder 30.1.12. [TEST] The first page gave one `sys_ux_screen`, one `sys_ux_macroponent`, 5 `sys_ux_client_script` and one `sys_uib_screen_test_values` row (test UIBW-04, section 16.9.14). The second page gave 15 rows: one `sys_ux_macroponent`, one `sys_ux_screen`, 10 `sys_ux_client_script`, one `sys_ux_event`, one `sys_ux_applicability_m2m_screen` and one `sys_uib_screen_test_values` row (test UPGRADE-TEST2, section 16.9.15). All rows went to the session scope, Global. So both sources are too narrow: the step copies the rows that the source page has. The result files name no `sys_ux_addon_event_mapping` row. They do not say if the source pages had such rows. So the scope question of the report stays open for a page with add-on event mappings. [UNSURE]
+- Two sources do not agree on what the duplicate step makes. A ServiceNow employee says that it makes client script records only, outside the macroponent. A practitioner shows that it copied `sys_ux_addon_event_mapping` rows too. [COMM] Our tests list the rows for two pages on UI Builder 30.1.12. [TEST] The first page gave one `sys_ux_screen`, one `sys_ux_macroponent`, 5 `sys_ux_client_script` and one `sys_uib_screen_test_values` row (test UIBW-04, section 16.9.14). The second page gave 15 rows: one `sys_ux_macroponent`, one `sys_ux_screen`, 10 `sys_ux_client_script`, one `sys_ux_event`, one `sys_ux_applicability_m2m_screen` and one `sys_uib_screen_test_values` row (test UPGRADE-TEST2, section 16.9.15). All rows went to the session scope, Global. So both sources are too narrow: the step copies the rows that the source page has. A third page with 3 add-on event mappings settles the main point (test UIBT-202). On UI Builder 30.1.12 the step copies the `sys_ux_addon_event_mapping` rows, so the practitioner is right for this version. [TEST] The copies went to Global with `sys_package` = `global`. The source was in Global too. So the scope of a copy of a scoped mapping stays open. [UNSURE]
 
 ### 16.9.4 Templates: reference or copy
 
@@ -2421,7 +2433,7 @@ The facts of this section come from the official documentation, the ServiceNow S
 |---|---|
 | Keep the customer version | Reviewed and Retained |
 | Merge on the "Resolve Conflicts" form | Reviewed and Merged |
-| "Revert to Base System" | Reviewed and Reverted. "Reapply Changes" brings the customer version back. |
+| "Revert to Base System" | Reviewed and Reverted. The page says that "Reapply Changes" brings the customer version back. Our test shows that it does not (see below). |
 | Look, and do nothing | Reviewed |
 | No review | Not Reviewed |
 
@@ -2430,10 +2442,11 @@ The upgrade detail records do not move to another instance. Export the comments 
 Our tests used three of these actions (sections 16.9.14 and 16.9.15). [TEST]
 
 - "Revert to Base System" gave the resolution "Reviewed and Reverted", and the button "Reapply Changes" took its place. It applies the NEW vendor state. For a file that the vendor deleted, it deleted the record. [TEST]
-- "Save Merge" on the "Resolve Conflicts" form gave "Reviewed and Merged". It wrote only the log row when no field was changed on the form. [TEST]
+- "Save Merge" on the "Resolve Conflicts" form gave "Reviewed and Merged". On a client script row it wrote only the log row when no field was changed on the form. [TEST] On a page row it also wrote the record again (test UIBT-202, section 16.9.18). [TEST]
 - "Reviewed and Retained", set in the field Resolution, changed only the log row. [TEST]
+- "Reapply Changes" does NOT bring the customer version back on dev435256 (UI Builder 30.1.12, test UIBT-202). [TEST] It applies the vendor file again. A script that the vendor deleted stayed deleted. A reverted screen stayed on the vendor version and did not get our value back. Each press writes one more `sys_update_xml` row with the vendor payload, in the current update set of the session. It writes no `sys_update_version` row. The log row goes from `disposition` 5 "Reverted" back to 4 "Skipped". `resolution_status` stays `reviewed_reverted`. Section 16.9.18 has the detail. The documentation page above may describe an older release, or another meaning of "changes".
 
-"Reapply Changes" and the plain value "Reviewed" are not tested. [UNSURE]
+The plain value "Reviewed" is not tested. [UNSURE]
 
 **4. No shipped skipped-record rule covers a `sys_ux_*` table.** [DOC]
 
@@ -2601,7 +2614,7 @@ The facts of this section are reports. They are not our tests. [COMM] marks a po
 - The writer saw the defect on Utah Patch 7a and Tokyo Patch 10. A new Vancouver Patch 2 instance wrote the right scope.
 - The fix by hand: filter `sys_ux_addon_event_mapping` by `sys_ux_addon_event_mapping.parent_macroponent` = the page definition. Add the application column. Make the rows in the wrong application again in the right scope.
 - This explains one risk of section 16.9.3: on Tokyo a duplicate lost event mappings.
-- It also shows that the duplicate step copies `sys_ux_addon_event_mapping` rows. The employee statement of point 2 names client script records only. The two sources do not agree. Test UIBW-04 lists the records that one duplicate made on UI Builder 30.1.12 (section 16.9.14). [TEST] All new rows were in the session scope. The list holds no `sys_ux_addon_event_mapping` row, and the result file does not say if the source page had one. [UNSURE]
+- It also shows that the duplicate step copies `sys_ux_addon_event_mapping` rows. The employee statement of point 2 names client script records only. The two sources do not agree. Test UIBW-04 lists the records that one duplicate made on UI Builder 30.1.12 (section 16.9.14). [TEST] Test UIBT-202 duplicated a page with 3 mapping rows. The step made 3 `sys_ux_addon_event_mapping` copies that point to the new page (section 16.9.3). [TEST] So the practitioner is right for UI Builder 30.1.12. The copies got `sys_package` = `global`, in Global. The source rows were in Global too. So the old scope defect is not tested for a scoped source mapping. [UNSURE]
 
 **6. Custom form actions are lost after an upgrade to Xanadu or Yokohama.** [COMM]
 
@@ -2689,7 +2702,8 @@ The list follows from sections 16.9.2 to 16.9.11 and from our own updates (secti
 | 16 | Do not wait for a notice in UI Builder. Read the log. | After our Store update, UI Builder showed no notice about the skipped page. | [TEST] (16.9.14) |
 | 17 | After "Revert to Base System", read the "Default" update set of Global. To edit on the "Resolve Conflicts" form, switch to the application of the record first. | The revert wrote a `sys_update_xml` row in Global. From Global, the form said "Not authorized to update this record" and had no buttons. | [TEST] (16.9.14, 16.9.15) |
 | 18 | On the "Resolve Conflicts" form, read the row "Action" before you choose. "DELETE" on the left side means that the vendor removed the file. | "Revert to Base System" applies the new vendor state. For a deleted file it deletes the record, with no confirm dialog. If you keep the record, it stays as a row that no page uses. | [TEST] (16.9.15) |
-| 19 | After "Save Merge", open the record and check that it holds the merged content. Merge a long text field, such as `sys_ux_client_script.script`, on the record itself. Take the vendor text from `sys_upgrade_history_log.payload`. | "Save Merge" wrote only the log row. The two long text fields were read-only on the form. | [TEST] (16.9.15) |
+| 19 | After "Save Merge", open the record and check that it holds the merged content. Merge a long text field, such as `sys_ux_client_script.script`, on the record itself. Take the vendor text from `sys_upgrade_history_log.payload`. | On a client script, "Save Merge" wrote only the log row. On a page, it wrote the record again with no field change. The two long text fields of a client script were read-only on the form, also with the session in the app scope. | [TEST] (16.9.15, 16.9.18) |
+| 27 | Never press "Reapply Changes" to get a customization back. Keep your own copy of the customer version. Take it from the old `sys_update_xml` row or from `sys_update_version`. | "Reapply Changes" applies the vendor file again. A deleted record stayed deleted. A reverted screen stayed on the vendor version. | [TEST] (16.9.18) |
 | 20 | Expect rows under "Skipped Changes to Review" that you did not change. Read `disposition`: 10 is "Skipped Manual Merge". | 5 `sys_choice` rows of Admin Center stood there after our update. We had not changed them. | [TEST] (16.9.15) |
 | 21 | Read every `application` row of the app in `sys_upgrade_history`, not only the newest. Read `plugin` on the log rows. | One update wrote two `application` rows for one app. The second row showed every skipped record as "not different". The first row also held log rows of the other app of the batch. | [TEST] (16.9.15) [UNSURE cause] |
 | 22 | After an update of an app that ships presets, open the pages that use them. Check the values that you did not override. | Preset values that are not overridden follow the update. The update changed 6 presets and deleted 1. | [TEST] (16.9.15) |
@@ -2710,10 +2724,10 @@ Tests UPGRADE-TEST and UPGRADE-TEST2 ran on 2026-11-28 and settled some of these
 | Does an update skip a shipped editable page that the customer changed? Which `disposition` does the row get? Does the form offer "Resolve conflicts"? | UIBW-02 | DONE [TEST]: yes. `disposition` 4 (Skipped). The form has "Resolve Conflicts" and "Revert to Base System" (16.9.14). |
 | What does the log show when the vendor ALSO changed the customized record ("skipped and different")? Which `resolution_status` does the row get? Does it show under "Skipped Changes to Review"? | UPGRADE-TEST2 (U2) | DONE [TEST] for two `sys_ux_client_script` rows: `disposition` 4, `changed` true, `change_type` `no_code`, `resolution_status` `not_reviewed`, list "Skipped Changes to Review", counter `skipped_and_different` 2 (16.9.15). |
 | The same for a PAGE (`sys_ux_macroponent`) that the customer and the vendor both changed. What does the "Resolve Conflicts" form show for `composition`? | None yet | NOT REACHED [UNSURE]. The pages that the vendor changed (32 macroponents of `sn_cmdb_ws`) are read-only. The 5 editable pages that we changed (`sn_admin_center`) were not changed by the vendor (16.9.15). |
-| What does each resolution write? | UPGRADE-TEST2 | DONE [TEST] for "Save Merge", "Reviewed and Retained" and "Revert to Base System" (16.9.15). "Reapply Changes" is not tested. [UNSURE] |
-| Can a long text field be merged on the "Resolve Conflicts" form? | UPGRADE-TEST2 | PARTLY [TEST]: `script` and `required_translations` of a `sys_ux_client_script` row were read-only there. The first test saw a code editor for a JSON field of a `sys_ux_macroponent` row. No merge was saved from the form. [UNSURE] |
-| Which field makes UI Builder show a shipped page as read-only? | UIBW-03 | ANSWERED [TEST]: `sys_ux_macroponent.sys_policy` = `read`, and this field alone. A Global test row that got the value by an update set commit is refused by the Table API with the same text as a shipped row (16.8.3). UI Builder shows "Read-only. The page definition has a protection policy." on a shipped row (16.9.15). The banner on the test row was not looked at. |
-| Which records does "Duplicate" make on UI Builder 30.1.12? Are `sys_ux_addon_event_mapping` rows among them, and in which scope? | UIBW-04 | DONE [TEST] for two pages. Page 1: a screen, a macroponent, 5 client scripts and a test values row (16.9.14). Page 2: 15 rows, with one `sys_ux_event` row and one `sys_ux_applicability_m2m_screen` row (16.9.15). All in the session scope. A source page with add-on event mappings was not tested. [UNSURE] |
+| What does each resolution write? | UPGRADE-TEST2, UIBT-202 | DONE [TEST] for "Save Merge", "Reviewed and Retained" and "Revert to Base System" (16.9.15). DONE [TEST] for "Reapply Changes" (test UIBT-202, 16.9.18): it applies the vendor file again and does not bring the customer version back. "Reviewed and Retained" set on the form, and the plain value "Reviewed", are not tested. [UNSURE] |
+| Can a long text field be merged on the "Resolve Conflicts" form? | UPGRADE-TEST2, UIBT-202 | ANSWERED [TEST] for `sys_ux_client_script`: no. `script` and `required_translations` are read-only on both sides, also with the session in the app scope (test UIBT-202). The middle cell has no move control. For a JSON field of a `sys_ux_macroponent` row, the first test saw a code editor, but no merged value was saved. [UNSURE for a macroponent] |
+| Which field makes UI Builder show a shipped page as read-only? | UIBW-03 | ANSWERED [TEST]: `sys_ux_macroponent.sys_policy` = `read`, and this field alone. A Global test row that got the value by an update set commit is refused by the Table API with the same text as a shipped row (16.8.3). UI Builder shows "Read-only. The page definition has a protection policy." on a shipped row (16.9.15). The custom Global test row with `sys_policy` = `read` shows NO banner in UI Builder (test UIBT-201, 16.8.3). [TEST] So the banner does not follow `sys_policy` alone. What a Save does on that row is not tested. [UNSURE] |
+| Which records does "Duplicate" make on UI Builder 30.1.12? Are `sys_ux_addon_event_mapping` rows among them, and in which scope? | UIBW-04 | DONE [TEST] for two pages. Page 1: a screen, a macroponent, 5 client scripts and a test values row (16.9.14). Page 2: 15 rows, with one `sys_ux_event` row and one `sys_ux_applicability_m2m_screen` row (16.9.15). All in the session scope. DONE [TEST] for a page with add-on event mappings (test UIBT-202, 16.9.3): 26 rows, among them 3 `sys_ux_addon_event_mapping` copies with `sys_package` = `global`. The scope of a copy of a scoped mapping is not tested. [UNSURE] |
 | Does a page store all preset values or only the overrides? | UIBW-05 | DONE [TEST]: only the reference and the overrides (16.9.4). The second test read 6 more presets and their pages (16.9.15). |
 | Do preset values that the customer did not override follow a Store update? | UIBW-06 | DONE [TEST] at the storage level and in UI Builder: yes (16.9.15). Not opened at run time. No page overrode a value that the vendor changed. [UNSURE] |
 | Why did one update write two `application` history rows for one app, and log rows with the `plugin` of another app? How does the platform set `change_type`? | None yet | Open [UNSURE] (16.9.15) |
@@ -2843,7 +2857,7 @@ The form of a skipped log row has the title "Upgrade Details".
 - The title was "Resolve Conflicts[sys_ux_macroponent]Assign SDM role".
 - The page has the columns "Base System" and "Customized", with one row per field. A JSON field gets a code editor.
 - With the session in Global the page said: "Not authorized to update this record". It added that the record is in the application "Service Operations Workspace ITSM Admin Center", but Global is the current application. A link there switches the application.
-- We saved nothing on this page. So a merge is not tested. [UNSURE]
+- We saved nothing on this page in this test. Test UIBT-202 later pressed "Save Merge" here, with the session in the app scope and no field changed. [TEST] The macroponent was written again with no field change: `sys_mod_count` went from 80 to 81. The customer `sys_update_xml` row was updated in place. No `sys_update_version` row and no `sys_update_xml` row for the log row were made. The log row got `reviewed_merged` and kept `disposition` 4 (section 16.9.18). A merge with a changed value in the code editor is still not tested. [UNSURE]
 
 ![The classic list "Upgrade Details" with the filter `plugin=sn_sow_itsm_admin^disposition=4` (2026-11-28). It has 3 rows: `sys_ux_macroponent_586fbcad...` "Learning Page default", `sys_ux_macroponent_65336609...` "Assign SDM role" and `sys_ux_screen_b9336609...` "Assign SDM role default". All have Priority 5 and an empty Resolution. The image is from before "Revert to Base System" was used on the first row.](../images/req-ch16-21.jpg)
 
@@ -3055,14 +3069,14 @@ So the form gave no merge help for a client script. We merged on the record itse
 
 | Resolution | What we did | What it wrote |
 |---|---|---|
-| "Save Merge" (Reviewed and Merged) | Pressed the button on the form, with no field changed | Only the log row: `resolution_status` = `reviewed_merged`. `disposition` stays 4. The record did not change. One new `sys_update_xml` row for the LOG row, in the "Default" update set of the app scope. So the resolution can travel in an update set. |
+| "Save Merge" (Reviewed and Merged) | Pressed the button on the form, with no field changed | Only the log row: `resolution_status` = `reviewed_merged`. `disposition` stays 4. The record did not change. One new `sys_update_xml` row for the LOG row, in the "Default" update set of the app scope. So the resolution can travel in an update set. This is not general: on a page row "Save Merge" also rewrote the record and made no row for the log row (test UIBT-202, section 16.9.18). |
 | The merge itself, by hand | Wrote the record with the Table API: our comment line + the vendor script from `sys_upgrade_history_log.payload`, and the vendor value of `required_translations` | The record. The same customer `sys_update_xml` row in the app's "Default" update set. A new `current` row in `sys_update_version` with `source_table` = `sys_update_set`. The log row did not change. |
 | "Reviewed and Retained" | Set `resolution_status` = `reviewed_retained` on the log row with the Table API | Only the log row. `disposition` stays 4. The record and the version tables did not change. The form of the log row still has "Resolve Conflicts" and "Revert to Base System". |
 | "Revert to Base System" on the row that the vendor deleted | Pressed the button on the log row form, session in Global. No confirm dialog came. | The record was DELETED. That is the vendor state of 9.7.1, not the old shipped version. Log row: `disposition` 5 (Reverted), `resolution_status` = `reviewed_reverted`. One new `sys_update_xml` row with `action` DELETE in the "Default" update set of Global. One new `sys_update_version` row: `current`, `action` DELETE, `source_table` = `sys_store_app`. |
 | "Revert to Base System" on 20 "not different" rows | Pressed the button on one row per record | Each record is equal to its row from before the test in every field, also `sys_mod_count` and `sys_updated_on`. Per record: one more `sys_update_xml` row in the Global "Default" update set, and one `current` row in `sys_update_version` from `sys_store_app`. |
 
 - So "Revert to Base System" applies the NEW vendor state. It does not restore the row from before the customer change. The two are equal only when the vendor did not change the file. This corrects the reading of the first test (section 16.9.14).
-- After a revert the buttons are Update, "Reapply Changes" and Delete. We did not press "Reapply Changes". [UNSURE]
+- After a revert the buttons are Update, "Reapply Changes" and Delete. Test UIBT-202 pressed "Reapply Changes" on this log row later. The deleted record did not come back (section 16.9.18). [TEST]
 - A reverted "not different" row leaves the list "Customizations Unchanged". It then stands under "Skipped Changes Reviewed".
 - A revert in one history row does not change the row of the same record in the other history row.
 - The Table API write of "Reviewed and Retained" made no `sys_update_xml` row. The form may make one, as "Save Merge" did. We did not test it. [UNSURE]
@@ -3206,6 +3220,29 @@ This section is about our own third store update, of 2026-11-28 on dev435256. Th
 A likely reason for the gap is the install order. `sn_ui_int_modals` was installed about 90 seconds before `sn_diagram_builder`. The Diagram Builder tables did not exist yet. `sys_store_app.dependencies` of `sn_ui_int_modals` is empty. The order is a fact, and the reason is a deduction. [UNSURE]
 
 Not tried: an uninstall and a new install of the app, and a ServiceNow support case. So the UI interaction builder cannot draw its canvas on dev435256. [PDI]
+
+"Reapply Changes" is no repair either. It applies the vendor file again and does not bring a customization back (section 16.9.18). [TEST]
+
+### 16.9.18 What the review buttons really do (test UIBT-202)
+
+Test UIBT-202 ran on 2026-11-28 on dev435256, UI Builder 30.1.12, as `admin`. [TEST] It used the log rows of the two upgrade tests (sections 16.9.14 and 16.9.15). The detail is in `tests/uibt/UIBT-202/result.md`.
+
+| Button | What it writes | What happens to the record |
+|---|---|---|
+| "Revert to Base System" | One `sys_update_xml` row with the vendor payload, in the current update set of the session. One `current` row in `sys_update_version`, from `sys_store_app`. Log row: `disposition` 5, `resolution_status` `reviewed_reverted`. | It gets the NEW vendor state. A screen got the vendor values back, also `sys_mod_count` and `sys_updated_on`. A file that the vendor deleted is deleted. |
+| "Reapply Changes" (after a revert) | One more `sys_update_xml` row with the VENDOR payload, in the current update set (here "Default [Global]"). For a deleted file it is a second DELETE row. No `sys_update_version` row. Log row: `disposition` 5 back to 4 "Skipped"; `resolution_status` stays `reviewed_reverted`. | No change. A deleted script stayed deleted. A reverted screen stayed on the vendor version; our value "[]" in `event_mappings` did not come back. |
+| "Save Merge" on a client script row, no field changed (upgrade test 2) | One new `sys_update_xml` row for the LOG row. Log row: `reviewed_merged`, `disposition` 4. | No change. |
+| "Save Merge" on a page row, no field changed, session in the app scope | No new `sys_update_xml` row. The customer `sys_update_xml` row of the record is updated in place. No `sys_update_version` row. No row for the log row. Log row: `reviewed_merged`, `disposition` 4. | Written again with no field change. `sys_mod_count` 80 to 81, new `sys_updated_on`. It stays customized. |
+
+So the two "Save Merge" runs did not write the same rows. We do not know why. [UNSURE] The name "Reapply Changes" means "apply the upgrade changes again", not "apply the customer changes again". After a revert the customer version lives only in its old `sys_update_xml` row and in `sys_update_version` with state `previous`. [TEST]
+
+**Long text fields.** With the session in the CMDB Workspace scope, the "Resolve Conflicts" form of a `sys_ux_client_script` row still showed `script` and `required_translations` read-only on both sides. [TEST] The middle cell had only the hidden text "Nothing to move". So the form cannot merge these fields, also in the app scope. For a JSON field of a macroponent, no merged value was saved. [UNSURE]
+
+**"Duplicate" with add-on event mappings.** The same test duplicated a variant with 3 `sys_ux_addon_event_mapping` rows. The copies point to the new page (section 16.9.3). [TEST]
+
+**Rule.** Never rely on "Reapply Changes" to restore a customization. Before you revert, export the customer version, or note the `sys_update_version` row that holds it. [TEST]
+
+Not tested: "Reviewed and Retained" set on the form, the plain value "Reviewed", and whether the next update sees a reverted record as customized again. [UNSURE]
 
 ## 16.10 Saving, concurrent editing and versions
 
@@ -4873,6 +4910,9 @@ These rules follow from the evidence in this chapter.
 68. Never leave `sys_ux_screen.macroponent` or `sys_ux_screen.screen_type` empty. The Table API accepts it, and the page then shows "Page not found" (tests UIBW-15 and UIBW-16). [TEST]
 69. When you write a `sys_ux_screen_attrs` row, write `required_translations` as `[]`. Do not copy the text `org.mozilla.javascript.NativeArray@…` that the builder writes (test UIBS-19). [TEST]
 70. Ignore `sys_user_preference` rows such as `uib.recents` in a comparison test. Every page open rewrites them (test UIBS-23). [TEST]
+71. Keep `sys_ux_page_registry.path` at 2 parts or fewer, and write one registry per app config. A commit does not run "Check base url path depth" or "Disallow >1 page registries per UX App" (test UIBT-201, section 16.4.11). A 3-part path gives "Page not found". [TEST]
+72. Never rely on "Reapply Changes" to restore a customization. It applies the vendor file again (test UIBT-202, section 16.9.18). [TEST]
+73. Expect a variant copy made by "Duplicate" to own copies of the `sys_ux_addon_event_mapping` rows of its source, with `sys_package` = `global` (test UIBT-202, section 16.9.3). [TEST]
 
 ## 16.21 Open questions
 
@@ -4917,10 +4957,10 @@ These rules follow from the evidence in this chapter.
 | 37 | What does a family upgrade write to `sys_upgrade_history_log` for UX tables? | No data. dev435256 has no family upgrade in its history (16.9). [UNSURE] |
 | 38 | What does the "Resolve Conflicts" form show for a page (`sys_ux_macroponent`) that the customer and the vendor both changed? | Not reached (16.9.15). [UNSURE] |
 | 39 | Why did one Store update write two `application` history rows for one app, and log rows with the `plugin` of the other app? How does the platform set `change_type`? | Seen, not explained (16.9.15). [UNSURE] |
-| 40 | Does "Reapply Changes" bring back a record that "Revert to Base System" deleted? Does the next update see a reverted record as customized again? | Not tested (16.9.15). [UNSURE] |
+| 40 | Does "Reapply Changes" bring back a record that "Revert to Base System" deleted? Does the next update see a reverted record as customized again? | ANSWERED [TEST] for the first part (test UIBT-202, 16.9.18): no. The record stays deleted, and the press writes a second DELETE row to `sys_update_xml`. "Reapply Changes" applies the vendor file again; it never brings the customer version back. The second part is not tested. [UNSURE] |
 | 41 | Why did a commit store `sys_security_acl.decision_type` = `allow` and `sys_app.license_model` = `none`, which the payloads lack, when test UIBT-104 found that a commit applies no dictionary default? | ANSWERED [TEST] for `sys_security_acl.decision_type` (test UIBT-F2): the commit stores it empty. The script action "Update ACL default decision_type" (event `loader.tables.processed`) sets `allow` about 10 seconds later with `GlideMultipleUpdate`. Open for `sys_app.license_model`: not looked into. [UNSURE] |
 | 42 | Does an old event mapping to a "[Deprecated]" event row still fire? What does a UI Builder Save do to it? | Not tested (16.9.16). [UNSURE] |
-| 43 | Can an update set XML with `<sys_policy>read</sys_policy>` make a custom page read-only in UI Builder? | ANSWERED [TEST] for the Table API and the classic form (test UIBW-03): the commit stores `read`, and a later Table API write gets HTTP 403. The row was not opened in UI Builder. Open: how to remove the value again. [UNSURE] |
+| 43 | Can an update set XML with `<sys_policy>read</sys_policy>` make a custom page read-only in UI Builder? | ANSWERED [TEST] for the Table API and the classic form (test UIBW-03): the commit stores `read`, and a later Table API write gets HTTP 403. Test UIBT-201 opened such a row in UI Builder: no read-only banner shows (16.8.3). [TEST] A second commit with an empty `sys_policy` does not remove the value. [TEST] Open: any way to remove the value, and what a UI Builder Save does on the row. [UNSURE] |
 | 44 | Why did the Workspaces menu of a running session stay stale for hours in test UIBT-11 and refresh after one reload in test UIBT-143? | Cause not known. [UNSURE] |
 | 33 | What do `glide.uxf.minimum_content_client_cache.enabled`, `glide.uxf.lib._restricted_.ux_scripts.allow_compat_mode` and `glide.uxr.prefetch.limit.max` control? | Names and values only. [UNSURE] |
 

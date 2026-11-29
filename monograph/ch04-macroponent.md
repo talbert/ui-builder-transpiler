@@ -177,6 +177,7 @@ The tests showed these facts about the editor of UI Builder 30.1.12. [TEST]
 - Opening a generated page writes nothing. We checked more than 35 pages.
 - Save is disabled on a page that was only opened. Selecting a component enables Save. A delete followed by Undo enables it too.
 - An issues badge sits next to Preview. One error is "Buttons need at least one event to work." One warning, in the category Performance, is about early evaluation of a data resource. An issue does not stop a Save.
+- A new Button gave a badge count of 1. The count cleared when the Button got its first event handler (test UIBS-41). The badge text was not read again. [TEST]
 - Dismissing an issue card counts as an edit.
 - Section 4.15.2 lists what a Save writes.
 
@@ -1026,6 +1027,8 @@ The key `slot` on a child node names the slot of its parent. [GH]
 A wrong slot makes the component vanish, or the whole page. [VID T4s4rCz5iVw 20:50]
 A component copied from another page keeps its old slot. Set it to `null` when the new parent has no slots. [VID T4s4rCz5iVw 31:55]
 
+**What the builder writes for slots (test UIBS-40).** [TEST] UI Builder 30.1.12 was used by clicks on four parents with named slots: the custom Drawer, the custom Clickable Wrapper, stock Resizable panes and the stock Card base header. For each it wrote `overrides.composition` only, with `slot:"<name>"` on each child, and no `overrides.layout`. At runtime every child sat in its slot. For a default-slot parent, the Card base container, it wrote `overrides.composition` and `overrides.layout`, and the child got `slot: null`. Every node carries the key `slot`. Chapter 7, section 7.3.4, shows the table and the layout JSON. Two headings in the Card base header slots rendered with a height of 0. The cause is not known. [UNSURE]
+
 On old pages, root nodes use `"slot":"Main"` and the page layout lists slots. [GH]
 On new pages, root nodes use `"slot":null` and the page layout lists element ids. [GH]
 Section 4.7 shows both layout shapes.
@@ -1580,7 +1583,7 @@ One row is "List actions" (`1ab0d265fff003107410ffffffffffc9`). The example shor
 "interaction":{"controllerDependencyMap":{"list":"list_controller"},"inputValues":{ ... }}
 ```
 
-Test B1-07 found the editor step. [TEST] The builder writes an `INTERACTION` target when the author picks a UI interaction in the handler list. A UI interaction is a row of `sys_ui_interaction`. The builder wrote `"interaction":{"controllerDependencyMap":{},"inputValues":{"type":"JSON_LITERAL","value":{}},"sysId":"<sys_ui_interaction sys_id>"}`. The test did not run the target. So what it does at runtime is still not studied, and a generator should not write it. [UNSURE] Chapter 6, section 6.11.13, lists every handler with its target.
+Test B1-07 found the editor step. [TEST] The builder writes an `INTERACTION` target when the author picks a UI interaction in the handler list. A UI interaction is a row of `sys_ui_interaction`. The builder wrote `"interaction":{"controllerDependencyMap":{},"inputValues":{"type":"JSON_LITERAL","value":{}},"sysId":"<sys_ui_interaction sys_id>"}`. The test did not run the target. Test UIBT-204 ran two such targets. [TEST] The runtime loads the interaction by `interaction.sysId` from an "interaction response registry". For one test interaction the load failed with three console errors, and nothing happened. For the shipped "DEMO Create new record" there was no error, and the click called `POST /api/now/uxf/databroker/exec`. Nothing visible opened on that page. In both cases the next target of the same mapping still ran. What a working interaction shows was not seen, so a generator should not write it. [UNSURE] Chapter 6, section 6.11.13, lists every handler with its target.
 
 Counts of `type`: [GH] [SHARE] [PDI]
 
@@ -1700,8 +1703,22 @@ Test UIBT-101 checked `event.sysId` = `null`. [TEST]
 - UI Builder reports one error issue for each `EVENT` target with `sysId` = `null`. The text is "Your macroponent is referencing a sys_ux_event record with ID null, that no longer exists in this instance."
 - A Save keeps the `null`. It does not fill the id.
 
-So a generator should write the real `sysId`. Only two events were tested, so "`null` always works" is not proven. [UNSURE]
-The ids `eventMappingId` and `targetId` are free texts. Short ids such as `m3` and `t4` worked at runtime, in the editor and through a Save. [TEST]
+Test UIBT-204 checked `null` for ten more platform events. [TEST] Each worked at runtime with `"sysId": null`, with no console error:
+
+- `sn_uxf_page.NOW_UXF_PAGE#REMOVE_NOTIFICATIONS` and `sn_uxf_page.NOW_UXF_PAGE#CLEAR_NOTIFICATIONS`;
+- `sn_uxf.MACROPONENT_FOCUS_ELEMENT_REQUESTED` (payload `{"elementId":"b_add"}`; the focus moved);
+- `sn_uxf.SEISMIC_ARIA_LIVE_REGION_UPDATE_REQUESTED` (the message went into a live region);
+- `sn_uxf.MACROPONENT_VIEWPORT_LOAD_REQUESTED` (the sub page showed in the viewport);
+- the relay `MODAL_SELECTED_RELAY_<page sys_id>`, and the screen target `sn_canvas_core.MODAL_SELECTED`, both with `null` (the modal opened and closed);
+- `sn_uxf_page.NOW_UXF_PAGE#SET_LOADING_STATE` (on and off);
+- `sn_canvas_core.CONTENT_UPDATED` (the URL got `/params/word/null1`);
+- `sn_canvas_core.NAV_ITEM_SELECTED` (the page `p2` opened).
+
+With test UIBT-101 that makes 12 events with no failure. So `null` works at runtime for the events a generator uses. [TEST] Not every event of the instance was tried. UI Builder still shows one error issue for each page-level `null` target: 12 targets gave 12 errors. A `null` in `sys_ux_screen.event_mappings` gives no error. A relay target with `sysId` `null` shows "This handler is not valid" in the Events tab. [TEST] So a generator should still write the real `sysId`.
+
+The payload `{"items":[{"id":"<alert id>"}]}` on "Remove alert notifications" removes the alert with that id (test UIBT-204). [TEST] A direct `EVENT` target to `sn_canvas_core.CONTENT_UPDATED` or `sn_canvas_core.NAV_ITEM_SELECTED` on the page works too. The builder writes these handlers as relay events. [TEST]
+
+The ids `eventMappingId` and `targetId` are free texts. Short ids such as `m3` and `t4` worked at runtime, in the editor and through a Save. [TEST] Test UIBT-204 repeated ids inside one node. [TEST] Two mappings with one `eventMappingId` both run. Two targets with one `targetId` both run. A Save keeps all of them. The Events tab shows only the first of two mappings with one id, but shows both targets with one id. Editing one of them in the editor was not tried. [UNSURE]
 
 A page also targets its own relay events. Section 4.11 explains them.
 
@@ -1783,7 +1800,7 @@ Treat that as a fault in one record. [UNSURE]
 | `elementId` | The id of the data resource on this page. Scripts read it as `api.data.<elementId>`. | All entries [PDI] [GH] [SHARE] |
 | `elementLabel` | The label in UI Builder. | All entries |
 | `definition` | An object `{"id","type"}`. See 4.6.2. | All entries |
-| `inputValues` | An object. Each key is an input name. Each value is a typed value. | All entries |
+| `inputValues` | An object. Each key is an input name. Each value is a typed value. The builder writes every input of the data broker with its default as `JSON_LITERAL`; it writes `{}` only for a broker with no inputs (test UIBS-07, chapter 5, section 5.7.4). [TEST] | All entries |
 | `eventMappings` | An array of event mappings, as in 4.5. | All entries |
 | `readEvaluationMode` | `EAGER` or `EXPLICIT`. See 4.6.3. | [PDI] 125 `EAGER`, 89 `EXPLICIT` of 216. [GH] 77 and 45. [SHARE] 73 and 42 |
 | `dependencies` | An object. It names other data resources that a controller needs. See 4.6.5. | [SHARE] 60 of 115, mostly `{}` |
@@ -1851,7 +1868,8 @@ Two values occur, `EAGER` and `EXPLICIT`. [PDI] [GH] [SHARE]
 
 The examples show how each value behaves.
 
-- The Update Record and Create Record entries are `EXPLICIT`. The inputs arrive with an `EXECUTE` operation. [SHARE] [GH] [TEST]
+- The Update Record and Create Record entries are `EXPLICIT`. The inputs arrive with an `EXECUTE` operation. [SHARE] [GH] [TEST] `EXECUTE` uses only the operation payload and ignores the stored `inputValues` (test UIBT-208). [TEST]
+- The builder writes Create, Update, Delete, Update Multiple and Delete Multiple as `EXPLICIT`, and every other stock data resource as `EAGER` (test UIBS-07, chapter 5, section 5.7.4). [TEST]
 - A Create Record entry is not without `inputValues`. Real rows on the instance carry three keys: `table`, `templateFields` and `useSetDisplayValue`. The values are empty. [PDI] Test UIBT-26 wrote these three keys with `table` and `templateFields` = `""` and `useSetDisplayValue` = `null`. The entry worked. The test did not try an entry with empty `inputValues`. [TEST]
 - A Look Up Records entry is `EAGER` and has all its inputs on the entry. [SHARE]
 - In one Share app, an `EAGER` transform has two inputs bound to client state. When the state changes, the transform runs again. [SHARE]
@@ -1876,6 +1894,15 @@ An entry that waits for an operation: [GH]
 {"definition":{"id":"9b4b978353211010cbc2ddeeff7b1245","type":"GRAPHQL"},
  "elementId":"update_record_1","elementLabel":"Update Record 1",
  "eventMappings":[],"inputValues":{},"readEvaluationMode":"EXPLICIT"}
+```
+
+UI Builder 30.1.12 does not write `inputValues` `{}` here. It writes the four inputs with defaults (test UIBS-07): [TEST]
+
+```json
+"inputValues":{"recordId":{"type":"JSON_LITERAL","value":""},
+  "table":{"type":"JSON_LITERAL","value":""},
+  "templateFields":{"type":"JSON_LITERAL","value":""},
+  "useSetDisplayValue":{"type":"JSON_LITERAL","value":null}}
 ```
 
 A full Look Up Records entry with literal inputs: [SHARE]
@@ -1984,7 +2011,7 @@ One shipped entry has a cache rule. [PDI]
  "eventMappings":[],"inputValues":{},"readEvaluationMode":"EAGER"}
 ```
 
-`CACHE_ONLY` is the only `policy` value seen. [PDI] It works. Test UIBT-134 gave one look-up `"cachePolicy": {"active":true,"policy":"CACHE_ONLY","ttl":300000}`. A `REFRESH` inside the `ttl` sent no server call for that entry. The other two look-ups of the same click were asked again. [TEST] The unit of `ttl` was not measured. It is 5 minutes if the unit is milliseconds. [UNSURE]
+`CACHE_ONLY` is the only `policy` value seen. [PDI] It works. Test UIBT-134 gave one look-up `"cachePolicy": {"active":true,"policy":"CACHE_ONLY","ttl":300000}`. A `REFRESH` inside the `ttl` sent no server call for that entry. The other two look-ups of the same click were asked again. [TEST] Test UIBT-208 measured the unit: `ttl` is in milliseconds. [TEST] 1000 was about 1 s, 5000 about 5 s and 300000 about 300 s. So 300000 is 5 minutes. The cache survived a page reload in the same tab. `DATA_FETCH_SUCCEEDED` fires for a cache hit too. One odd result: an entry with `ttl` 5 also came from the cache after 3 s. Treat very small values as unreliable. [UNSURE]
 
 Test UIBS-19 found the editor steps in UI Builder 30.1.12. [TEST] Open the editor menu > **Manage performance settings** > tab **Cache and headers**. For each data resource the tab has **Activate data policy**, **Policy** (Cache or Network), **TTL (time-to-live)** and **+ Add header** (Name, Value). **Apply** turns Save on. With Policy = Cache and TTL = 60, and one header, the builder wrote these two keys on the `data[]` entry:
 
@@ -1993,7 +2020,16 @@ Test UIBS-19 found the editor steps in UI Builder 30.1.12. [TEST] Open the edito
 "headers": {"X-UIBM-T2": {"type": "JSON_LITERAL", "value": "one"}}
 ```
 
-The builder stores the typed number as it is. It does not convert a unit. The policy "Network" was in the list; it was not saved, so its stored word is not known. [UNSURE] The key `headers` is new in this book. No runtime check ran for the header.
+The builder stores the typed number as it is. It does not convert a unit. The key `headers` is new in this book. No runtime check ran for the header.
+
+Test UIBS-41 saved the policy "Network" with Delay = 45. [TEST] The builder wrote:
+
+```json
+"cachePolicy": {"active": true, "delay": 45, "policy": "NETWORK_ONLY"},
+"headers": {}
+```
+
+So Network stores `delay`, not `ttl`. The dialog writes `headers` `{}` with both policies, even when no header is added. The runtime effect of `delay` is not known. The look-up call started about 1.3 s after the page started to load, so 45 is not seconds. [UNSURE]
 
 ### 4.6.7 Data resource events
 
@@ -3205,7 +3241,7 @@ The instance note counts 52 nested routes. It does not say how it counted. [PDI]
 Five of these routes seemed to have no parent macroponent, and they still name an element id. The ids are `contextual_sidebar` and `modalContainerViewport`. [PDI]
 A later read corrects this for two of them. [PDI] The routes `collaborate` and `requestor-info` do not have an empty parent. Their rows and their screens store the parent sys_id `fc319b36537030102d05ddeeff7b12bd`. No `sys_ux_macroponent` row on dev435256 has that sys_id.
 Test UIBT-117 tested what such a route does. [TEST] It made two routes for the viewport `contextual_sidebar` of a record page. One had an empty parent. One had a parent sys_id that no row has. Neither added a tab. The route of test UIBT-64, which names the page, does add a tab.
-So there is no app-level rule that resolves a route with no parent. The route must name the page. [TEST] This holds for `contextual_sidebar`. The viewport `modalContainerViewport` was not tested. [UNSURE]
+So there is no app-level rule that resolves a route with no parent. The route must name the page. [TEST] This holds for `contextual_sidebar`. Test UIBT-205 found the same for `modalContainerViewport`. [TEST] A route with an empty or dangling parent did not open in the modal. With two routes of one `route_type`, the modal used the route that names the page, and the URL used the plain route (chapter 3, section 3.8).
 
 ### 4.14.2 Viewport node kinds
 
@@ -3258,7 +3294,7 @@ So two kinds of modal exist. [PDI] [SHARE]
 | Kind | Content | Opened with |
 |---|---|---|
 | Custom modal (definition "Custom", 4.4.11) | Child nodes inside the same page. | A payload with `modalId` set to a selector. |
-| Viewport modal (definition "Viewport Modal") | Another page, through a nested route. | A payload with `viewportRoute` and its fields. [UNSURE for the exact keys needed] |
+| Viewport modal (definition "Viewport Modal") | Another page, through a nested route. | A payload with `viewportRoute` and its fields. [UNSURE for the exact keys needed] Test UIBT-205 opened `modalContainerViewport` of a copied Record page with three node properties: `bare` = true, `displayOptions` = `{size:'md'}`, `contents` = `{route, fields:{}, params:{}}`. [TEST] |
 
 ### 4.14.3 Tab viewports and items
 
@@ -3978,7 +4014,7 @@ Each rule names its evidence. A rule with [UNSURE] is a safe default, not a prov
 40. Each such client script row should set `sys_ux_client_script.macroponent` to this page. [SHARE]
 41. A `scriptSysId` must point to a client script whose `type` is `transform`. [SHARE]
 42. Every id in `handled_events` and `dispatched_events` must be the `sys_id` of a `sys_ux_event` row. [GH]
-43. Every `event.sysId` should be the `sys_id` of the `sys_ux_event` row with that `apiName`. Use the known platform ids in 4.5.2. [SHARE] A `null` id works at runtime for the two events tested. But UI Builder then shows one error issue for each such target (test UIBT-101). [TEST] Whether `null` works for every event is not proven. [UNSURE] Two forum posts report the same editor issue for ids that are not `null` and whose `sys_ux_event` row exists. [COMM] One post saw it after an upgrade to Zurich; plugin repair did not help ([thread](https://www.servicenow.com/community/app-engine-forum/after-zurich-upgrade-my-ui-builder-page-is-not-working-error-is/m-p/3455264)). The other saw it after the author added and removed events in the component builder ([thread](https://www.servicenow.com/community/developer-forum/ui-builder-component-error-quot-your-macroponent-is-referencing/m-p/3431240)). There one event id stood 5 times in the page definition, while the editor showed 2 events. So this issue does not always mean a missing row. Test UIBW-08 did not reproduce the left-over id on UI Builder 30.1.12. [TEST] We added a dispatched event in the component editor, mapped it and deleted it there. After the Save the builder had removed the id from `dispatched_events`, removed the mapping that used it, and deleted the `sys_ux_event` row. A search of all fields of the macroponent row gave 0 hits. The error text of the forum post did not show, also not with a stale id that we wrote by hand. The issues badge said only: "Buttons need at least one event to work." So for 30.1.12 the builder cleans up on this path. The forum report may be out of date. Limit: an event that an outer page maps from outside was not tested. [UNSURE] The component editor also accepted a hand-made `EVENT` target on the component's own dispatched event, with `event.apiName` `global.<EVENT_NAME>` and `event.sysId`. [TEST] One more case came from a Share page of 2023 (rule 136): a mapping to an event that is no longer in `dispatched_events` of the component is hidden in the Events tab, and the editor raises no issue. [TEST]
+43. Every `event.sysId` should be the `sys_id` of the `sys_ux_event` row with that `apiName`. Use the known platform ids in 4.5.2. [SHARE] A `null` id works at runtime for 12 events tested (tests UIBT-101 and UIBT-204, list in 4.5.2). [TEST] But UI Builder then shows one error issue for each such target, and a relay target with `null` shows "This handler is not valid". [TEST] Other events are not tried. [UNSURE] Two forum posts report the same editor issue for ids that are not `null` and whose `sys_ux_event` row exists. [COMM] One post saw it after an upgrade to Zurich; plugin repair did not help ([thread](https://www.servicenow.com/community/app-engine-forum/after-zurich-upgrade-my-ui-builder-page-is-not-working-error-is/m-p/3455264)). The other saw it after the author added and removed events in the component builder ([thread](https://www.servicenow.com/community/developer-forum/ui-builder-component-error-quot-your-macroponent-is-referencing/m-p/3431240)). There one event id stood 5 times in the page definition, while the editor showed 2 events. So this issue does not always mean a missing row. Test UIBW-08 did not reproduce the left-over id on UI Builder 30.1.12. [TEST] We added a dispatched event in the component editor, mapped it and deleted it there. After the Save the builder had removed the id from `dispatched_events`, removed the mapping that used it, and deleted the `sys_ux_event` row. A search of all fields of the macroponent row gave 0 hits. The error text of the forum post did not show, also not with a stale id that we wrote by hand. The issues badge said only: "Buttons need at least one event to work." So for 30.1.12 the builder cleans up on this path. The forum report may be out of date. Limit: an event that an outer page maps from outside was not tested. [UNSURE] The component editor also accepted a hand-made `EVENT` target on the component's own dispatched event, with `event.apiName` `global.<EVENT_NAME>` and `event.sysId`. [TEST] One more case came from a Share page of 2023 (rule 136): a mapping to an event that is no longer in `dispatched_events` of the component is hidden in the Events tab, and the editor raises no issue. [TEST]
 44. For a relay event, write the `sys_ux_event` row, add its id to `dispatched_events`, and add a mapping to `sys_ux_screen.event_mappings`. The API name ends with the page `sys_id`. [GH] [PDI]
 45. A node `preset.id` must be a `sys_ux_component_preset` `sys_id`. A data `preset.id` must be a `sys_ux_controller_preset` `sys_id`. [PDI]
 46. A `bundles[].definitionId` must be a `sys_ux_macroponent` `sys_id` with category `bundle` or `modeless_dialog_bundle`. [PDI]
@@ -4127,11 +4163,11 @@ The backlog batches K and L of 2026-11-28 add these rules. All are [TEST].
 127. For a page of a page collection, `sys_ux_app_route.extension_point` is the field that the runtime needs. Still write both fields, as the builder does. This makes rule 104 exact (test UIBT-117).
 128. In `form_factors`, write `max-width` and a `reference`. `macroponent` measures the page element. `page` measures the browser window. `min-width` and an entry with no `reference` never match (test UIBT-118).
 129. `root_component_config` of the page wins over `sys_ux_screen.macroponent_config`, key by key. Do not write the same key with two values (test UIBT-122).
-130. In a nested repeater, write the inner `repeatWith` as a `REPEATER_ITEM_BINDING` with the category `value`. Read the outer item with the category `parent` and an address that starts with `value` (test UIBT-124).
+130. In a nested repeater, write the inner `repeatWith` as a `REPEATER_ITEM_BINDING` with the category `value`. Read the outer item with the category `parent` and an address that starts with `value` (test UIBT-124). The builder writes the same: inner `{category:"value", address:["items"]}`, outer item `{category:"parent", address:["value","name"]}`, and no `overrides.layout` on either repeater (test UIBS-40). [TEST]
 131. For a sub-page, the route must name the parent page and the viewport. `sys_ux_screen.parent_macroponent` can hold the parent page or the app shell. Write the parent page, as the builder does (test UIBT-117).
 132. To keep a client state parameter in the URL, write a `state_persistence_config` entry with `persistTo` = `URL`. The page then writes the URL parameter `__state__` (test UIBT-134).
 133. `stopPropagation` and `deferred` can be left out. No effect was found for either (test UIBT-134).
-134. For a parent with named slots, write the children in `overrides.composition` with a `slot` on each child, and write no `overrides.layout`. [TEST] With `overrides.layout` the run time puts all children into one `sn-layout` element. That element is the only child of the component and has no `slot` attribute. The children keep their `slot` attribute inside `sn-layout`, where the component cannot see them. Every slot stays empty. After a PATCH that removed `overrides.layout`, every slot filled. Seen on two custom components (Drawer with three slots, Clickable Wrapper with one) on a hand-made page of 2026-11-28. What the builder itself writes for such a parent is not tested. Stock components with named slots are not tested. [UNSURE] The stock Custom popover node of the builder has one child with `slot` "content" and no `overrides.layout` (chapter 7, section 7.14), which fits this rule. [TEST]
+134. For a parent with named slots, write the children in `overrides.composition` with a `slot` on each child, and write no `overrides.layout`. [TEST] This is exactly what UI Builder 30.1.12 writes for such a parent, custom or stock, and at runtime every child sat in its slot (test UIBS-40). [TEST] For a default-slot parent the builder does write `overrides.layout`, with children `slot: null`. With `overrides.layout` the run time puts all children into one `sn-layout` element. That element is the only child of the component and has no `slot` attribute. The children keep their `slot` attribute inside `sn-layout`, where the component cannot see them. Every slot stays empty. After a PATCH that removed `overrides.layout`, every slot filled. Seen on two custom components (Drawer with three slots, Clickable Wrapper with one) on a hand-made page of 2026-11-28. Test UIBS-40 later read what the builder writes, for custom and stock parents (see the first sentences of this rule). The stock Custom popover node of the builder has one child with `slot` "content" and no `overrides.layout` (chapter 7, section 7.14), which fits this rule. [TEST]
 135. **Compatibility: a reader must accept the old page shapes.** A Share page exported in 2023 was committed unchanged on UI Builder 30.1.12 on 2026-11-28. It rendered, and it opened in UI Builder with no repair prompt. [TEST] It has all of these old shapes:
     - composition nodes with 13 keys (rule 70), with `overrides` `null` and `styles` `null`;
     - no `form_factors`, `keyboard_shortcuts` or `style_config` column in the payload; all three are stored empty (rules 8 and 63);
@@ -4165,7 +4201,8 @@ Section 4.19 applies these rules to one page. Section 4.20 gives the grammar tha
 - How the relay events of a copied template page reach the app shell when `sys_ux_screen.event_mappings` is empty. [GH] ANSWERED [TEST] UIBT-34: the relay is not needed. A target that names `sn_canvas_core.NAV_ITEM_SELECTED` directly reaches the shell with an empty field (test UIBT-34). Chapter 6, section 6.12.6, has the forms.
 - ANSWERED [TEST]: the page of section 4.19 imports and opens as written (test UIBT-100). It works by Table API and by update set. It runs, and UI Builder opens it with no repair prompt.
 - Closed: a deployed custom component gets the md5 `sys_id` of 4.1.3. The deploy test showed it for one tag. [NPM] [TEST]
-- Whether `event.sysId` can always be `null` when `event.apiName` is set. PARTLY ANSWERED [TEST]: it works at runtime for the two events tested, but UI Builder shows one error issue for each such target (test UIBT-101). Other events are not tested. [UNSURE]
+- Whether `event.sysId` can always be `null` when `event.apiName` is set. ANSWERED [TEST] for the events a generator uses: it works at runtime for 12 events (tests UIBT-101 and UIBT-204, section 4.5.2). UI Builder shows one error issue for each such target. Other events of the instance are not tried. [UNSURE]
+- What an `INTERACTION` target does at runtime. PARTLY ANSWERED [TEST] (test UIBT-204): the runtime loads the interaction from a registry by `interaction.sysId`, and the next target still runs. What a working interaction shows was not seen. [UNSURE]
 - What `isHero`, `isNonDestructive`, `isConfiguration`, `offRowStorageId`, `sourceEventCorrelationId`, `shape`, `selectable`, `children`, `root` and `isInline` do. [UNSURE]
 - ANSWERED [PDI]: a field of type `translated_text` or `translated_html` on the table or an ancestor decides the trailing `sys_translated_text` element (read-only case UIBT-130, section 4.2.1). Why older shared files lack it is not proven. [UNSURE]
 - ANSWERED [TEST]: a page made only by a generator, with no UI Builder save, opens in UI Builder without a repair step. We proved this for a page with one Heading (section 4.15.2). A later test proved it for set C of section 18.6.3, a page with a button, a data resource and a client script. [TEST] Test UIBT-100 proved it for the page of section 4.19. [TEST]
@@ -4969,6 +5006,7 @@ DATA_ENTRY = { "elementId"!:    string, unique in data
                "readEvaluationMode"?: "EAGER" | "EXPLICIT"
                "dependencies"?: { <controller name>: dataElementId, ... }
                "cachePolicy"?:  null | { "active"!: boolean, "policy"!: "CACHE_ONLY", "ttl"!: number }
+                                      | { "active"!: boolean, "policy"!: "NETWORK_ONLY", "delay"!: number }
                "preset"?:       null | { "id"!: sys_id, "controllerElementId"?: string, "disabledEventTargetIds"?: [ ... ] }
                "bundleLinks"?:  [ { "bundleInstanceId"!: string, "elementType"!: "controller", "originalElementId"?: string }, ... ]
                "def"?:          { "sysId"!: sys_id, "type"!: string }

@@ -619,7 +619,7 @@ A GitLab export shows one more kind of route. [GH] The route has an empty `app_c
 An older text here said that some routes have an empty `parent_macroponent` and a set element id. It named `collaborate` and `requestor-info` with the element `contextual_sidebar`. That was not exact. [PDI]
 These two Service Operations Workspace routes do name a parent. Their rows and their screens store the sys_id `fc319b36537030102d05ddeeff7b12bd`. No `sys_ux_macroponent` row on dev435256 has that sys_id. [PDI]
 The notes read such rows as app-level additions to a named viewport. Test UIBT-117 disproved that reading. [TEST] Two test routes named the viewport `contextual_sidebar` of a record page. One had an empty parent, and one had a parent sys_id that no row has. Neither added a tab. The route of test UIBT-64 names the page, and it adds a tab.
-So there is no app-level rule. A nested route must name its parent page. [TEST] The viewport `modalContainerViewport` was not tested. [UNSURE]
+So there is no app-level rule. A nested route must name its parent page. [TEST] The same holds for the viewport `modalContainerViewport`: a route into it must name the page that holds the viewport (test UIBT-205). [TEST]
 
 **The `/sub/` URL is not a viewport load.** The URL `/<parent route>/sub/<child route>` opens the child as its own full-size screen, a sub-tab of the shell. The shell hides the parent. An older reading of test UIBT-12 said that this URL loads the child into the viewport of the parent. Test UIBT-117 proved that reading wrong. [TEST] A child shows inside a viewport only after a load handler (chapter 7, section 7.12.1).
 For a sub-page, `sys_ux_screen.parent_macroponent` can hold the parent page or the app shell. Both work. The route decides (test UIBT-117). [TEST]

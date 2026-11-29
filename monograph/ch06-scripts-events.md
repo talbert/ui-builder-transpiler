@@ -1772,7 +1772,13 @@ Test UIBT-101 checked a target with `sysId` = `null`. [TEST]
 - UI Builder reports one error issue for each `EVENT` target with `sysId` = `null`. The issue counter next to Preview showed 2 errors for 2 such targets.
 - A Save keeps the `null`. It does not fill the id.
 
-The issue comes from the editor rule "Remove orphaned page event handlers" (`sys_ux_macroponent_rule` `b9411a0efff82210763dffffffffff70`). It looks up each `EVENT` target by `event.sysId` (test UIBT-102). [TEST] So write the real `sysId`. Whether `null` works for every platform event is not proven. [UNSURE]
+The issue comes from the editor rule "Remove orphaned page event handlers" (`sys_ux_macroponent_rule` `b9411a0efff82210763dffffffffff70`). It looks up each `EVENT` target by `event.sysId` (test UIBT-102). [TEST] So write the real `sysId`.
+
+Test UIBT-204 checked `"sysId": null` for ten more platform events. [TEST] All ran at runtime with no console error: remove alert notifications, clear alert notifications, focus element, ARIA live region update, viewport load, the modal relay and its screen target `sn_canvas_core.MODAL_SELECTED`, set loading state, add parameters to URL (`sn_canvas_core.CONTENT_UPDATED`) and open page (`sn_canvas_core.NAV_ITEM_SELECTED`). Chapter 4, section 4.5.2, lists the payloads. With test UIBT-101 that is 12 events and no failure. Other events of the instance are not tried. [UNSURE]
+
+- UI Builder showed 12 error issues for 12 page-level `null` targets. A `null` in `sys_ux_screen.event_mappings` gives no error. [TEST]
+- A relay target with `sysId` `null` shows "This handler is not valid" in the Events tab. So for a relay event the editor needs the `sysId`. [TEST]
+- Two mappings with one `eventMappingId` in one node both run. Two targets with one `targetId` both run. The Events tab shows only the first of the two mappings, but both targets. A Save keeps all of them. [TEST]
 
 The payload has three forms:
 
@@ -2338,7 +2344,7 @@ Payload keys: `screenKey`, `status`, `title`, `icon`, `message`, `isDirty` ("Scr
 
 The description of `closeIfCleanNotifications` names one more status value: `attempt_close_if_clean`. [PDI] The docs name the status values `inserted`, `deleted`, `saved` and `closed`. [DOC]
 
-The docs describe a handler "Screen status changed to dirty" with a check box "Screen is dirty". [DOC] On UI Builder 30.1.12 the entry is "Screen Status Changed". Test B1-07: its form writes these 15 keys through a relay. [TEST] The test did not set the check box.
+The docs describe a handler "Screen status changed to dirty" with a check box "Screen is dirty". [DOC] On UI Builder 30.1.12 the entry is "Screen Status Changed". Test B1-07: its form writes these 15 keys through a relay. [TEST] Test UIBS-41 ticked **Advanced > Screen is dirty**. The builder writes `"isDirty": true` in the payload of `SCREEN_STATUS_CHANGED_RELAY_<mp>`. The other 14 keys stay `null`. [TEST]
 
 ### 6.11.10 Add event tracking and Measure interaction time
 
@@ -2427,7 +2433,7 @@ Three payload details:
 
 - In form mode the builder writes every payload key of the event. An unset key is `null`, or the default of its `sys_ux_event.props` entry.
 - "Add alert notifications" writes the text as a `TRANSLATION_LITERAL`. The text also goes to `required_translations`.
-- "Open page or URL" with a page of the experience writes `route`, such as `"b108"`. With an external URL it writes `external` = `{"url":"..."}` and `route` = `null`. The tick box "Open in new tab" was on by default. No payload key shows it. Where the builder stores it is not known. [UNSURE]
+- "Open page or URL" with a page of the experience writes `route`, such as `"b108"`. With an external URL it writes `external` = `{"url":"..."}` and `route` = `null`. The tick box "Open in new tab" was on by default. With the box ticked, no payload key shows it. Test UIBS-41 unticked it. [TEST] The builder then writes `external` = `{"target":"_self","url":"..."}`. So "Open in new tab" unticked is `external.target` = `"_self"`, and ticked is no `target` key. The handler dialog in Advanced mode shows only `route`, `fields` and `params` for this handler. The URL and the tick box are on the form view only. [TEST]
 
 #### Which events go direct and which go through a relay
 
@@ -2494,6 +2500,8 @@ The handler form has the choice "When to trigger". With "Always" the builder wri
 ```
 
 `interaction.sysId` is the `sys_ui_interaction.sys_id`. The test did not fill `inputValues` or `controllerDependencyMap`.
+
+Test UIBT-204 ran two such targets with `inputValues` `{}`. [TEST] The runtime loads the interaction from an "interaction response registry" by `interaction.sysId`. For the test row above the load failed with three console errors, such as "Registry did not populate", and nothing happened. For "DEMO Create new record" there was no error. The click sent `POST /api/now/uxf/databroker/exec` and `POST /api/now/v1/batch`, but nothing visible opened. In both cases the next target of the mapping still ran. What a working interaction shows was not seen. [UNSURE]
 
 #### Scripted values (test B1-13)
 
@@ -3082,7 +3090,21 @@ function handler({api, event, helpers, imports}) {
 ```
 [GH]
 
-The script runs on the data resource's `sn_uxf.DATA_OP_SUCCEEDED` event. Test UIBT-111 confirms the link for a transform. [TEST] `EXECUTE` on a mutating transform fires `DATA_OP_SUCCEEDED`, and the payload has the result at `data.output`. The test did not use Create Record. So the deeper path `data.output.data.GlideRecord_Mutation` was not seen. [UNSURE]
+The script runs on the data resource's `sn_uxf.DATA_OP_SUCCEEDED` event. Test UIBT-111 confirms the link for a transform. [TEST] `EXECUTE` on a mutating transform fires `DATA_OP_SUCCEEDED`, and the payload has the result at `data.output`.
+
+Test UIBT-208 confirms the path for Create Record. [TEST] After the create, the new sys_id is at `event.payload.data.output.data.GlideRecord_Mutation.insert_<table>.sys_id.value`. Each field is `{value, displayValue}`. For `incident` the key is `insert_incident`:
+
+```js
+{dataElemId: "create_record_1", operation: "EXECUTE",
+ data: {output: {data: {GlideRecord_Mutation: {insert_incident: {
+   sys_id: {value: "…"}, short_description: {value, displayValue}}}}}},
+ __uxfCompositionElId: "<screen sys_id>"}
+```
+
+Two more facts from the same test: [TEST]
+
+- `EXECUTE` uses only the operation payload. It ignores the `inputValues` stored on the `data[]` entry. With an empty payload `{}` the call returned `GlideRecord_Mutation: {insert_table_not_defined: null}`. `DATA_OP_SUCCEEDED` still fired, not `DATA_OP_FAILED`, and no record was made. So send `table` and `templateFields` in the payload.
+- The look-ups on the page were not refreshed after the create. Call `refresh()` yourself, as the script above does.
 
 ### 6.19.5 Set state when a fetch succeeds
 

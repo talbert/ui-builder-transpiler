@@ -3629,7 +3629,7 @@ Two Share components were committed and run on that day. [TEST] CLICK is a build
 
 Each name in `root_component_definition.availableSlots` is a place where an author can put other components. [SHARE]
 CLICK has one slot, `content`. DRAWER has three: `header`, `content`, `footer`. [SHARE]
-Both components were committed on dev435256 on 2026-11-28. [TEST] UI Builder 30.1.12 shows the slot of CLICK and the three slots of DRAWER in the content tree. The run time fills them. One rule came out of the test page: a parent node with named slots must have no `overrides.layout`. With it, every slot stayed empty (chapter 4, section 4.17, rule 134). [TEST]
+Both components were committed on dev435256 on 2026-11-28. [TEST] UI Builder 30.1.12 shows the slot of CLICK and the three slots of DRAWER in the content tree. The run time fills them. One rule came out of the test page: a parent node with named slots must have no `overrides.layout`. With it, every slot stayed empty (chapter 4, section 4.17, rule 134). [TEST] Test UIBS-40 then placed children into both components by clicks in UI Builder. The builder wrote `overrides.composition` only, with `slot:"<name>"` on each child, and no `overrides.layout`. At runtime each child was a direct child of the component and sat in its slot. So the builder follows the same rule (chapter 7, section 7.3.4). [TEST]
 
 One Share file has a real slot bug. [SHARE]
 The record declares the slot `content`. The live code renders `<slot name="content">`.

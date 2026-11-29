@@ -1164,7 +1164,7 @@ The script shows the shape of the metadata. It has a `datasources` array. Each d
 
 A proxy data broker points at a macroponent that runs in the browser. Ten of the 13 macroponents have the category `client_state_data_broker`, with the label "Data Broker Proxy". The other three have the category `component`. [PDI]
 
-On a page, the type token of a proxy data broker is `CLIENT_STATE`. [PDI]
+On a page, the type token of a proxy data broker is `CLIENT_STATE`. [PDI] The builder writes this token for Service Catalog Glide Form, AMB Watcher and Record Watcher (test UIBS-07). [TEST] The proxy "Client Information" was not added in that test. [UNSURE] The builder still writes every input of these entries, for example 11 keys for Service Catalog Glide Form, although `props` is empty on the proxy row. Where it reads them is open (5.17, point 12). [TEST]
 
 `operations` is a JSON array. Each entry maps one operation name to an event that the macroponent handles. [PDI]
 
@@ -1516,7 +1516,7 @@ api.data.sys_user_lookup.results   // rows: row._row_data.uniqueValue, row.name.
 
 A field must be in **Return fields** before you can bind to it. `sys_id` is not there unless you add it. [VID Y8gfGxmj-zM 70:36]
 
-Two videos say that dot-walked return fields work in newer releases, for example `user.name`, and that they did not work in the Quebec and Rome releases. [VID Aaiz37jKGDM 5:02] [VID mxQ0GZDhIWA 37:40] Test UIBT-129 did not see this on UI Builder 30.1.12. A hand-written `returnFields` value with `caller_id.name` gave no key for that field. [TEST] The test wrote the value by hand in one form only. The field picker of the builder may store another form. [UNSURE]
+Two videos say that dot-walked return fields work in newer releases, for example `user.name`, and that they did not work in the Quebec and Rome releases. [VID Aaiz37jKGDM 5:02] [VID mxQ0GZDhIWA 37:40] Test UIBT-129 did not see this on UI Builder 30.1.12. A hand-written `returnFields` value with `caller_id.name` gave no key for that field. [TEST] Tests UIBS-07 and UIBS-41 used the field picker: **Choose fields** > Caller, then Caller > Email. The builder wrote `returnFields` = `"caller_id,caller_id.email"`. [TEST] So the picker writes the same dot form as the hand-written value. Whether the dot-walked key comes back at runtime with the picker value was not checked. [UNSURE]
 
 A look-up with no conditions returns all rows up to the limit. In one demo it returned 2011 rows, and the filtered look-up returned 3. [VID 8N9ciNzzrwc 14:43]
 
@@ -1610,7 +1610,13 @@ api.data.create_record_1.execute({ table, templateFields: fields, useSetDisplayV
 
 The character `^` joins the pairs in `templateFields`, like `sysparm_query` in the classic interface. [VID bv0gbgIizDc 37:25]
 
-Test UIBT-26 wrote a Create Record entry by hand on UI Builder 30.1.12. [TEST] The entry had `readEvaluationMode` `EXPLICIT` and three `inputValues` keys: `table` and `templateFields` = `""`, and `useSetDisplayValue` = `null`. Real entries on the instance carry the same three keys. [PDI] A button ran a `DATABROKER_OP` target with `EXECUTE`. The payload was a `MAP_CONTAINER` with `table`, `templateFields` and `useSetDisplayValue`. One click made one `incident` row. Nothing was written on page load. Nothing was written when UI Builder showed the page. [TEST] The test did not try an entry with empty `inputValues`.
+Test UIBT-26 wrote a Create Record entry by hand on UI Builder 30.1.12. [TEST] The entry had `readEvaluationMode` `EXPLICIT` and three `inputValues` keys: `table` and `templateFields` = `""`, and `useSetDisplayValue` = `null`. Real entries on the instance carry the same three keys. [PDI] A button ran a `DATABROKER_OP` target with `EXECUTE`. The payload was a `MAP_CONTAINER` with `table`, `templateFields` and `useSetDisplayValue`. One click made one `incident` row. Nothing was written on page load. Nothing was written when UI Builder showed the page. [TEST]
+
+The builder writes the same three keys with defaults: `table` "", `templateFields` "", `useSetDisplayValue` null (test UIBS-07). [TEST]
+
+**`EXECUTE` ignores the stored `inputValues` (test UIBT-208).** [TEST] The page entry stored `table` "incident" and a `templateFields` text. A button sent `EXECUTE` with the payload `{}`. The call returned `GlideRecord_Mutation: {insert_table_not_defined: null}` with status 200. `DATA_OP_SUCCEEDED` fired, not `DATA_OP_FAILED`. No record was made. A second button sent the inputs in the payload, and the incident was made. So always send `table` and `templateFields` in the operation payload. The success event alone does not prove that a record was made.
+
+After the create, the new sys_id is at `event.payload.data.output.data.GlideRecord_Mutation.insert_<table>.sys_id.value` (test UIBT-208, section 5.8.3). [TEST]
 
 Two teams had trouble with date values. One wrote a custom data resource in place of Create Record. The other used a scripted Execute handler, because a value in milliseconds did not bind into a date and time field. [VID hzLjmo577Ro 14:49] [VID p6mWrFEmpC0 48:32]
 
@@ -1631,7 +1637,7 @@ All rows are [PDI].
 
 The input is `recordId`, not `sysId`. One live demo failed for that reason. [VID cXkMWtMmHL8 32:45]
 
-On a stored page, an "Update Record" instance has no input values and the mode `EXPLICIT`. [GH]
+On a stored page from a repository, an "Update Record" instance has no input values and the mode `EXPLICIT`. [GH] UI Builder 30.1.12 does not write this form. It writes all four inputs with defaults: `recordId` "", `table` "", `templateFields` "", `useSetDisplayValue` null, mode `EXPLICIT` (test UIBS-07). [TEST] The `{}` below may come from a hand-made or older page.
 
 ```json
 {"definition":{"id":"9b4b978353211010cbc2ddeeff7b1245","type":"GRAPHQL"},"elementId":"update_record_1","elementLabel":"Update Record 1","eventMappings":[],"inputValues":{},"readEvaluationMode":"EXPLICIT"}
@@ -1673,6 +1679,8 @@ A stored event handler that deletes the row of a repeater item. [GH]
 | Delete Multiple Records | `query` | Conditions | `condition_string` | yes |
 
 All rows are [PDI].
+
+The builder writes all inputs with defaults, as `GRAPHQL` and `EXPLICIT` (test UIBS-07). [TEST] Update Multiple Records: `query` "", `table` "", `templateFields` "". Delete Multiple Records: `query` null, `table` "".
 
 The query text of "Delete Multiple Records". [PDI]
 
@@ -1881,6 +1889,8 @@ The picker also has data resources for data visualizations. One speaker names fo
 
 All rows are [PDI].
 
+Test UIBS-07 added "Data Visualization API for table data source" from the picker. [TEST] The builder wrote `definition.type` `REST`, mode `EAGER`, and 17 inputs with real defaults. Examples: `table` "incident", `filterQuery` "active=true", `groupBy` ["assigned_to.active"], `aggregateFunction` "COUNT(DISTINCT", `aggregateField` "sys_id", `cacheExpirationTime` "86400". It is the only stock entry in our sweep with the type `REST`. The other three kinds were not added. [UNSURE]
+
 The speaker sets these inputs on the table kind: table, condition, aggregation, trend-by, trend interval and group-by. The condition is an encoded query. The default output is a time series. [VID D_1qP3bbP34 12:05]
 
 A table source gives live data. An indicator source gives data from the last data collection job. [VID 3mgjeiMUiCQ 1:43] [VID UbaWWaRoFz8 39:33] [VID 5KX_W8jMy2E 49:22]
@@ -1946,7 +1956,20 @@ This setting writes `cachePolicy` on the `data[]` entry (test UIBS-19). [TEST] W
 "cachePolicy": {"active": true, "policy": "CACHE_ONLY", "ttl": 60}
 ```
 
-`ttl` holds the number typed in the field. The editor does not convert a unit. The same tab has **+ Add header** (Name, Value). It writes the key `headers` on the same entry: `{"<name>":{"type":"JSON_LITERAL","value":"<value>"}}`. [TEST] The policy "Network" was in the list and was not saved, so its stored word is not known. [UNSURE] No runtime check ran in this test; test UIBT-134 covers the runtime effect of `CACHE_ONLY` (chapter 4, section 4.6.6).
+`ttl` holds the number typed in the field. The editor does not convert a unit. The same tab has **+ Add header** (Name, Value). It writes the key `headers` on the same entry: `{"<name>":{"type":"JSON_LITERAL","value":"<value>"}}`. [TEST]
+
+**`ttl` is in milliseconds (test UIBT-208).** [TEST] Three look-ups had `ttl` 5000, 300000 and 1000. The entry with 5000 came from the cache 3 s and 4.2 s after its last fetch, and was fetched again after 5.7 s. The entry with 300000 came from the cache after 263 s and was fetched again after 434 s. The entry with 1000 came from the cache after 0.6 s and was fetched again after 1.5 s. So 1000 is about 1 s, 5000 about 5 s and 300000 about 300 s. The cache also survived a page reload in the same tab. `DATA_FETCH_SUCCEEDED` fires for a cache hit too. One result is odd: an entry with `ttl` 5 also came from the cache after 3 s, together with the 5000 entry. A second run with `ttl` 20 behaved as expected. Treat very small values as unreliable. [UNSURE]
+
+**The Network form (test UIBS-41).** [TEST] Policy = Network, Delay = 45 wrote:
+
+```json
+"cachePolicy": {"active": true, "delay": 45, "policy": "NETWORK_ONLY"},
+"headers": {}
+```
+
+- The Network form stores `delay`, not `ttl`. The dialog shows **Delay** and **Initial Value** in place of TTL. The default Initial Value `null` was not written.
+- The dialog writes `headers` `{}` with both policies, also when no header is added.
+- The look-up call started about 1.3 s after the navigation start. So Delay 45 is not seconds. Its unit and runtime effect are not known. [UNSURE]
 
 ### 5.7.2 Real entries
 
@@ -2070,8 +2093,67 @@ None of the five data brokers is in the application. A page in an application sc
 | The keys of `inputValues` are the `name` values in the `props` of the data broker. | [PDI] [SHARE] |
 | Every value in `inputValues` is a typed value (see 5.9.3). | [PDI] |
 | In stored pages, Create Record and Update Record have `readEvaluationMode` `EXPLICIT`. Our file notes say `inputValues` is empty. Real Create Record entries on the instance carry three keys with empty values: `table`, `templateFields` and `useSetDisplayValue`. Test UIBT-26 wrote these three keys and the entry worked. | [GH] [SHARE] [PDI] [TEST] |
+| Write every input of the data broker with its default, as the builder does. Write the five mutating resources as `EXPLICIT` and all others as `EAGER` (test UIBS-07, section 5.7.4). | [TEST] |
 
 We found no other field of the page that lists its data brokers. `sys_ux_macroponent.macroponent_dependencies` and `component_dependencies` point at macroponents and components, not at data brokers. [PDI]
+
+### 5.7.4 What the builder writes for each stock data resource (test UIBS-07)
+
+Test UIBS-07 added 31 stock data resources to one page by clicks in UI Builder 30.1.12 (**Add data resource**, pick, **Add**). It then saved and read the `data[]` entries back. [TEST] The full table with every default value is in `tests/uibt/UIBS-07/result.md`.
+
+Every entry has the same shape: `definition {id, type}`, `elementId`, `elementLabel`, `eventMappings: []`, `inputValues` and `readEvaluationMode`. [TEST]
+
+- The builder writes EVERY input of the data broker with its default, as `{"type":"JSON_LITERAL","value":<default>}`. It never writes `inputValues` `{}` for a data broker that has inputs.
+- Only Look Up Scope and Look Up Regex get `inputValues` `{}`. They have no inputs.
+- `elementId` is the label in snake case plus `_1`. `elementLabel` is "<data broker name> 1".
+- Create, Update, Delete, Update Multiple and Delete Multiple are `EXPLICIT`. All other resources are `EAGER`.
+- There is no `cachePolicy` or `headers` key until the performance dialog is used (5.7.1).
+
+| Label in the picker | `definition.type` | `readEvaluationMode` |
+|---|---|---|
+| Look up a single record | `COMPOSITE` | `EAGER` |
+| Look up multiple records | `COMPOSITE` | `EAGER` |
+| Aggregation Query | `GRAPHQL` | `EAGER` |
+| Create Record | `GRAPHQL` | `EXPLICIT` |
+| Update Record | `GRAPHQL` | `EXPLICIT` |
+| Delete Record | `GRAPHQL` | `EXPLICIT` |
+| Update Multiple Records | `GRAPHQL` | `EXPLICIT` |
+| Delete Multiple Records | `GRAPHQL` | `EXPLICIT` |
+| Record Watcher | `CLIENT_STATE` | `EAGER` |
+| Service Catalog Glide Form | `CLIENT_STATE` | `EAGER` |
+| AMB Watcher | `CLIENT_STATE` | `EAGER` |
+| EVAM Data Resource | `COMPOSITE` | `EAGER` |
+| Look Up Properties | `COMPOSITE` | `EAGER` |
+| Look Up Regex | `COMPOSITE` | `EAGER` |
+| Look Up User Preferences | `COMPOSITE` | `EAGER` |
+| Fetch EVAM Metadata | `GRAPHQL` | `EAGER` |
+| Fetch EVAM Data | `GRAPHQL` | `EAGER` |
+| Multi-table data | `GRAPHQL` | `EAGER` |
+| Table route map | `GRAPHQL` | `EAGER` |
+| Canvas_User_Session_DB_GQL | `GRAPHQL` | `EAGER` |
+| Bind data to component prop | `TRANSFORM` | `EAGER` |
+| Look Up Scope | `TRANSFORM` | `EAGER` |
+| Look Up Table Extensions | `TRANSFORM` | `EAGER` |
+| Now DateTime | `TRANSFORM` | `EAGER` |
+| DateConverter | `TRANSFORM` | `EAGER` |
+| Data Driven Items | `TRANSFORM` | `EAGER` |
+| Data Driven Tabs Transform | `TRANSFORM` | `EAGER` |
+| Update User Preferences | `TRANSFORM` | `EAGER` |
+| Build route map | `SCRIPTLET` | `EAGER` |
+| Client state watcher | `SCRIPTLET` | `EAGER` |
+| Data Visualization API for table data source | `REST` | `EAGER` |
+
+Some details from the same test: [TEST]
+
+- The EVAM Data Resource writes `pageNumber` "0" and `pageSize` "20" as strings. Fetch EVAM Data and Multi-table data write them as numbers.
+- Look up multiple records writes `limit` "1000" as a string.
+- Data Driven Items writes `dependentValue` as one space, " ".
+- Multi-table data writes `dataSources` `[]` and `sort_order` "descend".
+- Table route map and Build route map are both in the picker.
+- Client Information and a Now Assist skill resource were not found in the part of the picker list that loaded. The list loads as you scroll, so this does not prove that they are absent. [UNSURE]
+- Three more data resources of the app shell controller showed in the event handler dialog under "Added by controller": Look Up User Preferences 1, Save User Preference 1 and UXR App Shell Data Source 1. They are not in the page `data[]`.
+
+Not done: an input bound to a page parameter or to client state, made by clicks. [UNSURE]
 
 ## 5.8 When a data resource runs
 
@@ -2085,6 +2167,8 @@ The builder asks **When to evaluate this data resource**. [DOC]
 | Only when invoked | `EXPLICIT` | The data resource runs only when a handler or a script calls it. |
 
 Videos use the word "eager" for the first choice and "explicit" for the second. One video shows the first choice as "Immediately (eager)". [VID 6hPuZMy-xJE 8:14] [VID EkVXnbJxhko 28:04]
+
+The builder picks the mode by the kind of data resource. In test UIBS-07 it wrote Create, Update, Delete, Update Multiple and Delete Multiple as `EXPLICIT`, and all 26 others as `EAGER` (section 5.7.4). [TEST]
 
 The counts on 65 workspace pages are 125 `EAGER` and 89 `EXPLICIT`. That is 214 of 216 entries. An entry can have no `readEvaluationMode` key (see 5.7.1). [PDI]
 
@@ -2192,7 +2276,8 @@ The payloads of the two success events differ. [TEST]
 - `DATA_OP_SUCCEEDED` carries the result at `event.payload.data.output`.
 - After `EXECUTE`, the output of a mutating transform is NOT in a `DATA_OUTPUT_BINDING`. The binding `["mu","output","text"]` stayed empty on the page. The result comes only in the event payload. [TEST]
 - Several data calls of one click go out together as one `POST /api/now/v1/batch`. [TEST]
-- The test used transform data brokers. Create Record was not tested, so the deeper path `data.output.data.GlideRecord_Mutation` was not seen. [UNSURE]
+- The test used transform data brokers. Test UIBT-208 then ran Create Record. [TEST] The new sys_id is at `event.payload.data.output.data.GlideRecord_Mutation.insert_<table>.sys_id.value`. Each field is `{value, displayValue}`. With an empty payload `EXECUTE` still fired `DATA_OP_SUCCEEDED` and made nothing (5.6.4).
+- A `REFRESH` fires `DATA_FETCH_SUCCEEDED` also when the entry comes from the cache and no server call is made (test UIBT-208). [TEST]
 
 **Use the success event to read the data.** When the page is ready, a data resource has not always returned. A script on the page-ready event found an empty result. [VID qZfch57NrbY 56:33]
 
@@ -2257,7 +2342,7 @@ Here `dataBrokerId` is the sys_id of the `sys_ux_controller` row "Form Controlle
 
 The event mapping of that target has the ID `srp_related_list_tab_selected`. Its target has the ID `srp_related_list_tab_selected_target_id`. [GH]
 
-So `eventMappingId` and `targetId` are free texts. They do not need the generated form of the other examples. [GH] Test UIBT-101 proved it: the short ids `m3` and `t4` worked at runtime, in the editor and through a Save. [TEST] The ids did not even need to be unique across nodes. Two buttons with the same mapping id and the same target id both worked and gave no issue. [TEST] The same id two times inside one node is not tested. Editing one of two such handlers in the editor is not tested. [UNSURE] A generator should still write unique ids.
+So `eventMappingId` and `targetId` are free texts. They do not need the generated form of the other examples. [GH] Test UIBT-101 proved it: the short ids `m3` and `t4` worked at runtime, in the editor and through a Save. [TEST] The ids did not even need to be unique across nodes. Two buttons with the same mapping id and the same target id both worked and gave no issue. [TEST] Test UIBT-204 tested the same id two times inside one node. [TEST] Two mappings with one `eventMappingId` both ran, and two targets with one `targetId` both ran. A Save kept all of them. The Events tab showed only the first of the two mappings, but both targets. Editing one of two such handlers in the editor is not tested. [UNSURE] A generator should still write unique ids, so that the editor shows every handler.
 
 **Inputs of an Execute handler.** The handler form shows the inputs of the data broker. For Create Record they are Table, the field values and Use display values. [VID cHo_uWPeoec 34:06]
 
@@ -2326,7 +2411,7 @@ Test UIBT-111 tested the first three rows. [TEST] All three statements hold.
 | 2 | Client state inside a `CONCAT` formula in `encodedQuery` | The look-up did NOT run again (2 tries). Add a Refresh handler. |
 | 3 | The whole `encodedQuery` from one `STATE_BINDING` | The look-up ran again by itself: 17, then 6, then 17 rows. |
 
-Rows 4 to 7 are not tested: a sub-page with new route parameters, the cache after a hard reload and the live demo. [UNSURE]
+Rows 4 to 7 are not tested: a sub-page with new route parameters, the cache after a hard reload and the live demo. [UNSURE] One related fact: a `CACHE_ONLY` entry survived a normal page reload in the same tab (test UIBT-208). [TEST] A hard reload that skips the cache was not tested. [UNSURE]
 
 The stored `REFRESH` target in 5.8.4 shows that the platform itself refreshes a look-up on `MACROPONENT_PROPERTY_CHANGED`. [PDI]
 
@@ -3553,7 +3638,7 @@ Each row is one thing that a transpiler test can write and check. The "Check" co
 | 20 | Add an EVAM Data Resource. | `data[]` entry with `definition.id` `e6af35d9…` and the input `evamDefinitionId`. Passed as test UIBT-65 (section 5.13.11). | [SHARE] [TEST] |
 | 21 | Make an EVAM definition with one data source, one bundle, one view config and one template. | The rows in 5.13. Passed as test UIBT-65 with seven rows. | [GH] [PDI] [TEST] |
 | 22 | Add "Multi-table data" with two sources. | `dataSources` with two items. | [PDI] |
-| 23 | Set a cache policy on a data resource. | `cachePolicy` on the `data[]` entry: `{"active":true,"policy":"CACHE_ONLY","ttl":<number typed>}` (test UIBS-19). A header goes to `headers` on the same entry. | [PDI] [TEST] |
+| 23 | Set a cache policy on a data resource. | `cachePolicy` on the `data[]` entry: `{"active":true,"policy":"CACHE_ONLY","ttl":<number typed>}` (test UIBS-19). `ttl` is in milliseconds (test UIBT-208). Network writes `{"active":true,"delay":<number>,"policy":"NETWORK_ONLY"}` (test UIBS-41). The dialog writes `headers` `{}` even with no header. | [PDI] [TEST] |
 | 24 | Add an Aggregation Query for a count. | `data[]` entry with `definition.id` `546cccd2…`, type `GRAPHQL`. | [SHARE] |
 | 25 | Call an operation of "Glide Form" from a handler, for example `SAVE`. | A `DATABROKER_OP` target with `operationName` `SAVE` and `dataBrokerId` `dc6e87a5…`. | [GH] [PDI] |
 | 26 | Bind a condition value to `@context.session.user.sys_id`. | A `CONTEXT_BINDING` with category `session` inside the `encodedQuery` input. A hand-written form works: a `CLIENT_TRANSFORM` `CONCAT` of the literal `sys_id=` and a `CONTEXT_BINDING` with the address `user.sys_id` (test UIBT-129). What the condition builder itself stores was not read. | [VID cdXXnohwDyY 19:44] [TEST] [UNSURE] |
@@ -3580,12 +3665,12 @@ Each row is one thing that a transpiler test can write and check. The "Check" co
 | 6 | ANSWERED [TEST] (test UIBT-108): an empty `api_name` does not break a data broker that a page binds by sys_id. A call by API name from a script is not tested. |
 | 7 | The exact cases in which an eager data resource runs again by itself. |
 | 8 | The stored names of `PICK`, `RANGE`, `SUM`, `TRANSLATE` and the array operators. |
-| 9 | What the `data[]` keys `requireExplicitEventMapping` and `deferred` do, and which builder setting writes `headers`. |
-| 10 | The full output shape of Create Record, Update Record, Delete Record and Aggregation Query. |
+| 9 | What the `data[]` keys `requireExplicitEventMapping` and `deferred` do. PARTLY ANSWERED [TEST]: **Manage performance settings** > **Cache and headers** writes `headers` (tests UIBS-19 and UIBS-41). |
+| 10 | The full output shape of Create Record, Update Record, Delete Record and Aggregation Query. PARTLY ANSWERED [TEST] for Create Record (test UIBT-208): `data.output.data.GlideRecord_Mutation.insert_<table>.<field>` = `{value, displayValue}`. |
 | 11 | ANSWERED [TEST] (test UIBT-27): a generated update set with three transform data brokers, two ACLs and their role rows loaded and committed with 0 problems. |
 | 12 | Where the builder reads the inputs of a proxy data broker that has an empty `props` field. |
 | 13 | Why three proxy data brokers point at a macroponent with the category `component`. |
-| 14 | The exact names and inputs of the data resources for data visualizations. |
+| 14 | The exact names and inputs of the data resources for data visualizations. PARTLY ANSWERED: the four names are read (5.6.13). [PDI] The table kind is `REST` with 17 inputs (test UIBS-07). [TEST] |
 | 15 | Whether `sys_security_acl.security_attribute` alone, with no role, lets a user run a data broker. |
 | 16 | What adds `_2` to `_5` to `sys_ux_data_broker.api_name` when rows in one scope share a name (see 5.3.3). Still open. Test UIBT-108 ruled out the business rule, the Table API, the form and a commit. The field has a unique index. |
 | 17 | ANSWERED [TEST] (test UIBT-118): a typed value inside `CLIENT_RESPONSIVE_QUERY` can be a formula with a binding. |
