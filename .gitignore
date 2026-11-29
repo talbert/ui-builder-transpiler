@@ -1,0 +1,6 @@
+.DS_Store
+.guard-private-terms
+__pycache__/
+*.pyc
+UI-Builder-Monograph.html
+node_modules/
