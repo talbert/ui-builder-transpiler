@@ -2335,7 +2335,42 @@ So the UI interaction builder depends on Diagram Builder data: the instance row,
 These things are not the cause: the HTTP 400 on `nap_enabled`, the custom shapes, a property or plugin or licence check, the 8 "Skipped Error" rows of the UI Builder update, and an old UI Builder store app. [PDI] The missing data is not part of the UI Builder app. That is why the update to 30.1.12 did not help.
 
 Four store apps of the chain are behind: `sn_interaction_bui` (30.0.3, latest 30.0.6), `sn_diagram_builder` (30.1.0, latest 31.0.1), `sn_ui_interaction` (30.0.5, latest 30.0.7) and `sn_ui_int_modals` (30.0.5, latest 30.0.7). [PDI]
-The proposed fix is to update these four apps and then to repair them if the row is still missing. The fix is not done. We asked the owner first. Which app ships the row is not known. [UNSURE] Chapter 10, section 10.5.6, has the full chain of evidence.
+The proposed fix was to update these four apps and then to repair them if the row was still missing. Chapter 10, section 10.5.6, has the full chain of evidence.
+
+**The final state: update and repair did not fix it.** [PDI] The owner agreed, and both steps ran on 2026-11-28. The notes are in `notes/instance/interaction-builder-fix-2026-11-28.md`. The evidence is in `tests/uibt/INTERACTION-FIX/result.md`.
+
+1. One call, `POST /api/sn_cicd/app/batch/install`, updated the four apps. It took about one minute and pulled in no other app. [TEST]
+
+| `sys_store_app.scope` | Version before | Version after |
+|---|---|---|
+| `sn_interaction_bui` | 30.0.3 | 30.0.6 |
+| `sn_diagram_builder` | 30.1.0 | 31.0.1 |
+| `sn_ui_interaction` | 30.0.5 | 30.0.7 |
+| `sn_ui_int_modals` | 30.0.5 | 30.0.7 |
+
+2. The row `9e5cf921436352109d3da2e285b8f22c` was still missing. The canvas was still empty, and `canvasReady` was still false. [TEST]
+3. The upgrade log showed which app ships the missing records. It is `sn_ui_int_modals`, not `sn_interaction_bui` and not `sn_diagram_builder`. [TEST] The app holds 36 Diagram Builder files.
+
+| Table of the file | Files |
+|---|---|
+| `sn_diagram_builder_instance` (the row `9e5cf921436352109d3da2e285b8f22c`) | 1 |
+| `sn_diagram_builder_configuration` | 1 |
+| `sn_diagram_builder_diagram_template` | 1 |
+| `sn_diagram_builder_diagram_action` | 11 |
+| `sn_diagram_builder_node_type` | 11 |
+| `sn_diagram_builder_shape_template` | 11 |
+
+4. The update logged all 36 files as "Unchanged" in `sys_upgrade_history_log`. But none of the 36 records exists on the instance. [TEST] The installer compares the new package file with the old package file. It does not check that the record is in the database.
+5. The owner then ran "Repair Application" on the store app record of `sn_ui_int_modals`. The repair wrote a new `sys_upgrade_history` row with 48 log rows: 4 "Inserted", 43 "Updated" and 1 "Unchanged". None of the 36 Diagram Builder files is in that log. [PDI]
+6. Nine minutes after the repair the row was still missing. `sn_diagram_builder_instance` still had 9 rows, none for the UI interaction builder. [PDI]
+
+So neither an update nor a repair loads the 36 records on this instance. The UI interaction builder cannot draw its canvas on dev435256. [PDI]
+
+- A likely reason for the missing records: `sn_ui_int_modals` was installed about 90 seconds before `sn_diagram_builder`. The Diagram Builder tables did not exist yet. `sys_store_app.dependencies` of `sn_ui_int_modals` is empty, so nothing forced the right order. The install order is a fact. The reason is a deduction. [UNSURE]
+- Not tried: an uninstall and a new install of the app. It deletes the data of the app, and it is not easy to undo.
+- Not tried: a ServiceNow support case.
+- A second instance or a later release is the practical way to see the builder.
+- Chapter 16, section 16.9.17, gives the general lesson: an update is not a repair.
 
 We found these facts about the entry points. [PDI]
 
@@ -2347,7 +2382,7 @@ We found these facts about the entry points. [PDI]
 
 ![The UI interaction builder with "Assign to me" open. Only the "Test values" panel shows. The canvas stays empty on dev435256: no step diagram and no toolbox.](../images/req-ch08-07.jpg)
 
-The figure is from UI Builder 30.0.31. The canvas is also empty on 30.1.12. [PDI]
+The figure is from UI Builder 30.0.31. The canvas is also empty on 30.1.12, and after the update and the repair of 2026-11-28. [PDI]
 
 The link to this chapter is the controller. The documents give three types. **Generic** works with any component. **Form** needs a form controller. **List** needs a list controller. [DOC]
 

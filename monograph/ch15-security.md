@@ -32,12 +32,12 @@ A video speaker lists four of these layers: experience roles, audiences on varia
 The same speaker says: "UI Builder never bypasses ACLs". [VID MM24xvPPTD8 0:50]
 The speaker adds that a data resource without read access "will simply return nothing". [VID MM24xvPPTD8 3:45]
 
-Six tests of 2026-11-28 with real logins of test users settle most rules of layers 1 to 3 (batch N: tests UIBT-106, 109, 112, 115, 128 and 142). [TEST] The short form is this.
+Six tests of 2026-11-28 with real logins of test users settle most rules of layers 1 to 3 (batch N: tests UIBT-106, 109, 112, 115, 128 and 142). [TEST] Three more tests of the same evening complete them (tests UIBT-200, UIBT-206 and UIBT-207). [TEST] The short form is this.
 
 - **Layer 1.** One rule holds for every scope case. The user needs a role of the experience's own route ACL. With no own route ACL, the user needs a role of the `*` ACL, for example `canvas_user` (section 15.4.11).
-- **Layer 1 protects the view, not the data.** A refused page still runs its data resources. Table ACLs, field ACLs and data broker ACLs must protect the data (section 15.4.11).
-- **Layer 2.** The platform drops inactive variants and variants whose audience the user is not in. Then it takes the lowest `sys_ux_screen.order`, then the lowest `sys_ux_screen.sys_id` (section 15.6.8).
-- **Layer 3.** An `execute` ACL with no role is open to every user. GraphQL and composite data brokers need no ACL (section 15.4.12).
+- **Layer 1 protects the view, not the data.** A refused page still runs its data resources. The refusal is in the HTML document of the page URL, not in an API call. Table ACLs, field ACLs and data broker ACLs must protect the data (section 15.4.11).
+- **Layer 2.** The platform drops inactive variants and variants whose audience the user is not in. Variants with a fitting `sys_ux_screen.screen_condition` come first. Then it takes the lowest `sys_ux_screen.order`, then the lowest `sys_ux_screen.sys_id` (section 15.6.8).
+- **Layer 3.** An `execute` ACL with no role is open to every logged-in user. A guest gets 403. GraphQL and composite data brokers need no ACL (section 15.4.12).
 
 The official documents describe security in a different way.
 They say that security in UI Builder is "controlled through your application scope, domain separation, and protection policy settings". [DOC]
@@ -132,7 +132,7 @@ The Create experience dialog has a **Roles** field.
 
 - The roles decide which users can open the experience. [VID jPsoEgePh_I 4:52] [VID Y8gfGxmj-zM 2:25]
 - "Only users with these assigned roles can access the experience"; an admin can open it anyway. [VID O9wzfnGujvY 8:05] Test UIBT-09 saw both parts on dev435256 (15.4.9). [TEST]
-- An experience with no route ACL of its own is not open to every user. The user needs a role of the two `*` ACLs, for example `canvas_user`. Test UIBT-09 proved it on UI Builder 30.1.12 on dev435256 (15.4.9). [TEST] One video says that every user can open an experience with an empty Roles field. It may describe an older version or a slip. [VID -pQM1DT5sV8 0:31] The test did not use the dialog with an empty Roles field. Test UIBS-11 ran the dialog with an empty Roles field three times, in Global. [TEST] The dialog still made the ACL `now.<path>.*` each time, with no `sys_security_acl_role` row. So an empty Roles field does not mean "no ACL". On one of the three ACLs (Portal App Shell) the platform then set `advanced` = `true`, with this script: `answer = gs.getSession().isLoggedIn(); if (!answer) { answer = gs.getProperty('glide.security.allow_unauth_roleless_acl', false); }`. The two other ACLs stayed plain, also 6 minutes later. Why only one changed is not known. [UNSURE] No user without the admin role opened these pages. So who can open them is not tested. [UNSURE]
+- An experience with no route ACL of its own is not open to every user. The user needs a role of the two `*` ACLs, for example `canvas_user`. Test UIBT-09 proved it on UI Builder 30.1.12 on dev435256 (15.4.9). [TEST] One video says that every user can open an experience with an empty Roles field. It may describe an older version or a slip. [VID -pQM1DT5sV8 0:31] The test did not use the dialog with an empty Roles field. Test UIBS-11 ran the dialog with an empty Roles field three times, in Global. [TEST] The dialog still made the ACL `now.<path>.*` each time, with no `sys_security_acl_role` row. So an empty Roles field does not mean "no ACL". On one of the three ACLs (Portal App Shell) the platform then set `advanced` = `true`, with this script: `answer = gs.getSession().isLoggedIn(); if (!answer) { answer = gs.getProperty('glide.security.allow_unauth_roleless_acl', false); }`. The two other ACLs stayed plain, also 6 minutes later. Why only one changed is not known. [UNSURE] Test UIBT-200 opened four such experiences with real logins. [TEST] A logged-in user with no role passed the route check. The screen showed a "Page not found" text, not "Access Denied". These experiences have no `home` page. A user with `canvas_user` got the same result. A guest went to `/session_timeout.do`, the way to the login page. So an experience that Create made with an empty Roles field is open to every logged-in user, also to one with no role. The scripted `isLoggedIn()` ACL explains it.
 - The dialog offers `canvas_user` as the default role. [TEST] [VID TyFm1DI_8qE 0:05]
 - A builder-made experience gets its route ACL from this dialog. Test B1-16 pressed **Create** in UI Builder 30.1.12 for a Global experience with the path `uibm-s16`. [TEST] The user `system` wrote one `sys_security_acl` row `now.uibm-s16.*` (`type` = `ux_route`, `operation` = `read`) 9 seconds later, and one `sys_security_acl_role` row for `canvas_user`. In the Experience settings, Roles is read-only. The link "Open access controls" opens the ACL list with the query `name=now.uibm-s16.*`.
 - The create page dialog writes no ACL (test UIBS-03, section 15.9). [TEST]
@@ -449,7 +449,7 @@ Examples are `x.759224.menu-builder.*`, `x.447499.911workspace.*` and `x.1183263
 | `now.sow.teams` | `sn_sow` | `sn_sow.sow_user` | `new GlidePluginManager().isActive("com.snc.on_call_rotation");` | [PDI] |
 | `now.sow.schedules` | `sn_sow` | `sn_sow.sow_user` | `new GlidePluginManager().isActive("com.snc.on_call_rotation");` | [PDI] |
 
-The wide ACL and a route ACL do not combine. Test UIBT-112 proved it. [TEST] The most specific name decides alone: `now.<path>.<route>` beats `now.<path>.*`, and that beats `*`. A user with only the role of the route ACL opens that route. A user with only the role of the wide ACL is refused there. Other routes use the wide ACL (section 15.4.11). The test used plain roles. The scripted form of `now.sow.teams` was not tested. [UNSURE]
+The wide ACL and a route ACL do not combine. Test UIBT-112 proved it. [TEST] The most specific name decides alone: `now.<path>.<route>` beats `now.<path>.*`, and that beats `*`. A user with only the role of the route ACL opens that route. A user with only the role of the wide ACL is refused there. Other routes use the wide ACL (section 15.4.11). The test used plain roles. Test UIBT-207 then tested the scripted form. [TEST] A scripted route ACL follows the same name rule. Its role row and its script must both pass. A script with no `answer =`, as on `now.sow.teams`, counts by the value of its last expression. A script-only route ACL opened its route for a user without `canvas_user`. The other routes of that experience still need the wide ACL or `*`. Section 15.4.11 has the table.
 
 **Decision type and scripts.** Of the 190 shipped rows, 175 have `decision_type` = `allow` and 15 have `deny`. [PDI]
 Our two test rows are `allow` rows. [TEST]
@@ -596,7 +596,7 @@ The role `sn_sow.sow_user` has 30 rows. [PDI]
 160 data broker ACLs have no role row. [PDI]
 Of these 160, 130 use a security attribute only, 26 use a script only, and 3 use both. [PDI]
 One row has no role, no security attribute, no script and no condition. Its name is `6136492453e36210db4321e230e5e67a`. [PDI]
-Test UIBT-128 shows how the platform decides for such a row. [TEST] An `execute` ACL with no role, no script and no condition passes for every logged-in user (section 15.4.12).
+Test UIBT-128 shows how the platform decides for such a row. [TEST] An `execute` ACL with no role, no script and no condition passes for every logged-in user (section 15.4.12). It does not pass for a guest: a guest on a public page got 403 (test UIBT-207).
 The Share projects use `canvas_user`, `itil`, `snc_internal`, `sn_customerservice_agent` and application roles. [SHARE]
 
 **Scope.** The ACL takes the scope of the data broker's application: `sn_cmdb_ws` 242, `global` 166, `sn_nowassist_admin` 124, and more. [PDI]
@@ -627,7 +627,7 @@ Other facts from the videos:
 - A link on the data broker record opens the list of its ACLs. [VID 4IXL7Ki2oxI 7:25]
 - UI Builder needed no refresh after the ACL was made. [VID 4IXL7Ki2oxI 7:25]
 - To make the next ACL, copy the first one with Insert. [VID C22oSsk5kNw 3:36]
-- The ACL needs no role. One presenter added none. [VID KhySvnQ0j28 19:12] Test UIBT-128 confirms it: with no role the data broker is open to all users who reach the page (section 15.4.12). [TEST] So add a role when the data must be limited.
+- The ACL needs no role. One presenter added none. [VID KhySvnQ0j28 19:12] Test UIBT-128 confirms it: with no role the data broker is open to all logged-in users who reach the page (section 15.4.12). [TEST] A guest on a public page gets 403 (test UIBT-207). [TEST] So add a role when the data must be limited.
 - The Fluent build warns when nothing limits an ACL. The text is: "ACLs must have at least one of the following: roles, security_attribute, condition, or script". [SDK]
 
 ### 15.4.6 What happens without the ACL
@@ -818,7 +818,7 @@ The page `/now/uibm-t23x/home` has a route ACL for `canvas_user` (test UIBT-23-X
 
 So a tester must read the title or the page text. The HTTP status does not show a refusal. [TEST]
 
-**Limits of this test.** It ran on one PDI, with impersonation. Test UIBT-106 repeated the cases with real logins, and it opened the Fluent page `/x/906694/uibm-t80/home` as users without the role `admin` (section 15.4.11). [TEST] The empty **Roles** field of the Create experience dialog is not tested. [UNSURE]
+**Limits of this test.** It ran on one PDI, with impersonation. Test UIBT-106 repeated the cases with real logins, and it opened the Fluent page `/x/906694/uibm-t80/home` as users without the role `admin` (section 15.4.11). [TEST] Test UIBT-200 tested the empty **Roles** field of the Create experience dialog: such an experience is open to every logged-in user (section 15.3.1). [TEST]
 
 ### 15.4.10 Three transform data brokers: the test of the execute ACL
 
@@ -935,12 +935,71 @@ Do not trust the Roles label for an `x_` scope experience. Read `sys_security_ac
 - On a refused page the shell and the page data still load. All calls answer HTTP 200.
 - The user `uibm.t1.ab` has `itil`, and has no role of the route ACL of `/now/uibm-t09/home`. The screen showed "Access Denied".
 - The answer of `POST /api/now/uxf/databroker/exec/macroponent` in that browser still held the incident rows of the page's look-up data resource.
-- The refusal is drawn in the content area afterwards. We did not find the call that carries the decision. [UNSURE]
+- The refusal is drawn in the content area afterwards. Test UIBT-200 found where the decision is carried (below). [TEST]
 
 So the route ACL protects the view, not the data. Table ACLs, field ACLs and data broker ACLs must protect the data. [TEST]
 A generator must not treat a route ACL as the guard of a table. Give each transform data broker an `execute` ACL with a role. Check the table ACLs for each table that a page reads.
 
-**Not tested.** The scripted form of a route ACL (`advanced` = true). Which call carries the access decision. [UNSURE]
+**Where the refusal is carried (test UIBT-200).** [TEST] No API call carries it. The HTML document of `GET /now/<path>/<route>` carries it.
+
+- The document holds `uxGlobals.experienceConfigs['now/<path>'].appRouteConfiguration`.
+- For a refused route, the key `forwardedRoutes` maps the route to `custom403`. The route is missing in the key `routes`.
+- The browser then calls `POST /api/now/uxframework/macroponent_drivers`. The answer names the page macroponent "custom403" (`af143fff775330105d57a2059f5a99b3`, scope `polaris_app_shell`).
+- `custom403` and `custom404` are routes of the parent app `now/nav/ui`.
+- Every call is HTTP 200. No answer holds a 403 for the route, and no answer holds the text "Security constraints".
+
+The value for the refused page `/now/uibm-t09/home`, shortened:
+
+```json
+{
+  "authRoutes": {"custom404": "custom404", "custom403": "custom403"},
+  "errorPages": {},
+  "forwardedRoutes": {"home": "custom403"},
+  "landingPath": "home",
+  "routes": {}
+}
+```
+
+For each allowed route, the document lists only the one variant that the server chose for this user. It lists several variants when the browser must check `sys_ux_screen.screen_condition` strings (section 15.6.8).
+
+**Why the data still runs (test UIBT-200).** [TEST] The same document holds an early data request for the real page. The request has `forOffDocumentEvaluation` = true, and its `macroponentSysId` is the real page macroponent. The document also holds a script tag for the page bundle. So `POST /api/now/uxf/databroker/exec/macroponent` runs for a refused user.
+
+**What protects the data on a refused page (tests UIBT-200 and UIBT-207).** [TEST]
+
+| Guard | Tested fact | Protects the data? |
+|---|---|---|
+| Table ACL | Three refused users with no access to `incident` got `{"results":[]}` from the look-up of `/now/uibm-t09/home`. The GraphQL data brokers of `/now/uibm-t128/home` returned no rows. | Yes |
+| Data broker `execute` ACL with a role that the user lacks | A refused user with no role got 403 from data broker A: "ACL failed for data_broker with no defined failure result." All three data brokers of `/now/uibm-t27/home` answered 403. | Yes |
+| Route ACL, user holds the data broker role | The user `uibm.t2.aonly` has the role `uibm_t1_a` and lacks `canvas_user`. The screen showed "Access Denied". Data broker A still ran and returned its output. | No |
+| Route ACL, data broker ACL with no role | Data broker D ran for a refused user with no role. | No |
+| Route ACL, data brokers of another scope | The cross-scope data brokers of test UIBT-120 ran for a refused user with no role, also the one with `private` = true. | No |
+
+So the route ACL gives the data no protection of its own. The rule stays: the route ACL protects the view; table ACLs, field ACLs and data broker ACLs must protect the data. [TEST]
+
+**The same access rule on 11 more pages (test UIBT-200).** [TEST] A user with `canvas_user` and a user with no role opened the pages of tests UIBT-120, UIBT-126, UIBT-137 and UIBT-107. The rule of this section held on each page. Three results show the next layer.
+
+- The record page of test UIBT-126 opened for the `canvas_user` user with the text "Record not found". The user has no access to the `incident` table.
+- An imported dashboard showed "You do not have permission to access this dashboard at the moment". The dashboard has no share for other users.
+- The list pages showed "0 ... records" for the same reason.
+
+**A scripted route ACL (test UIBT-207).** [TEST] Each row is a `ux_route` ACL with the operation `read`, `advanced` = true and the name `now.uibm-t207.<route>`. The user "a only" has the role `uibm_t1_a` and lacks `canvas_user`.
+
+| Route | `sys_security_acl.script` | Role row | `canvas_user` only | role a | roles a and b | a only |
+|---|---|---|---|---|---|---|
+| `scr1` | `answer = gs.hasRole('uibm_t1_a');` | none | denied | page | page | page |
+| `scr2` | `answer = false;` | `canvas_user` | denied | denied | denied | not run |
+| `scr3` | `answer = true;` | `uibm_t1_b` | denied | denied | page | not run |
+| `scr4` | `gs.hasRole('uibm_t1_a');` (no `answer =`) | none | denied | page | not run | not run |
+| `scr5` | `answer = (gs.getUserName() == 'uibm.t1.a');`, `admin_overrides` = false | none | denied | page | denied | not run |
+| `scr6` | the same, `admin_overrides` = true | none | denied | page | not run | not run |
+| `home` | no own ACL | | page | page | not run | denied |
+
+- The name rule is the same for a scripted ACL. The route ACL decides alone for its route. The `*` ACL with `canvas_user` is not asked.
+- The role row and the script are joined with AND. Both must pass.
+- A script with no `answer =` counts by the value of its last expression.
+- With no role row, the script alone decides. It can open a page for a user without `canvas_user`.
+
+**Still not tested.** `admin` on a scripted route ACL with `admin_overrides` = false. The button clicks on the pages of tests UIBT-120 and UIBT-126 as a user without the role `admin`. [UNSURE]
 
 ### 15.4.12 Data broker ACL variants: test UIBT-128
 
@@ -963,6 +1022,8 @@ A user with both test roles and `itil` got incident rows from G and G2. [TEST]
 **What the test proves.** [TEST]
 
 - An `execute` ACL with no role, no script and no condition lets every logged-in user run the data broker.
+- "Every logged-in user" is the limit. Test UIBT-207 opened the same page as a public page for a guest. Data broker D then answered 403 (section 15.10.3). [TEST]
+- Such an ACL also lets a user run the data broker who is refused by the route ACL (test UIBT-200, section 15.4.11). [TEST]
 - `sys_ux_data_broker_transform.acl_failure_result` replaces the 403. The status is 200, with no error. The JSON is the `executionResult` itself. A normal answer has the shape `{"output":{...}}`. So a binding to `output.text` stays empty for the failure result.
 - With no ACL at all, the failure result comes back for everyone, also for `admin`.
 - GraphQL and composite data brokers need no `ux_data_broker` ACL. An ACL on them is not enforced.
@@ -1195,7 +1256,7 @@ The rules that the sources state:
 
 1. The engine checks variants from the lowest `sys_ux_screen.order` to the highest. [VID VEwmfs3HHwI 42:50] Test UIBT-07 confirms it: the variant with `order` -10 came before the variant with `order` 0. [TEST]
 2. For each variant it checks the audience and the conditions. A variant fits when the audience and the conditions both pass. [VID VEwmfs3HHwI 42:20] [VID jPsoEgePh_I 17:50]
-3. The first variant that fits is shown. A user outside the audience of the first variant falls through to the next variant (test UIBT-07). [TEST] Tests UIBT-109 and UIBT-115 give the complete rule, with the tie rule (section 15.6.8). [TEST]
+3. The first variant that fits is shown. A user outside the audience of the first variant falls through to the next variant (test UIBT-07). [TEST] Tests UIBT-109, UIBT-115 and UIBT-206 give the complete rule, with the condition step and the tie rule (section 15.6.8). [TEST]
 4. The official documents say that each audience has an Order: "The lower the number the higher the priority". [DOC] In test UIBT-115 the field `sys_ux_applicability_m2m_screen.order` played no part in the choice. [TEST]
 5. **Open URL path** "checks the audience, conditions, and condition order, and then opens the appropriate variant". [DOC]
 
@@ -1328,9 +1389,13 @@ Test UIBT-109 used 20 routes of the experience `uibm-t109`. Each variant shows a
 **The rule.** [TEST]
 
 1. Drop inactive screens (`sys_ux_screen.active` = false).
-2. Drop screens whose audience the user is not in. A screen with no audience row fits everyone.
-3. Take the lowest `sys_ux_screen.order`.
-4. In a tie, take the lowest `sys_ux_screen.sys_id`.
+2. Drop screens whose audience the user is not in. A screen with no audience row fits everyone. If no screen is left, the user gets "Access Denied".
+3. Look at `sys_ux_screen.screen_condition`. Screens whose condition fits the route parameters come first. Drop screens whose condition does not fit. Screens with no condition come after all fitting ones. If only non-fitting screens are left, the user gets "Page not found".
+4. Inside the group, take the lowest `sys_ux_screen.order`.
+5. In a tie, take the lowest `sys_ux_screen.sys_id`.
+
+Test UIBT-109 proved steps 1, 2, 4 and 5. Test UIBT-206 added step 3 and tested all steps together (below). [TEST]
+The server does the audience step. The HTML document of the page lists only the screens that are left for this user (test UIBT-206). [TEST]
 
 - An audience gives no priority. A user in the audience of a variant with `order` 10 still gets the default variant with `order` 0.
 - The name, the creation order and the sys_id of the macroponent do not matter.
@@ -1357,7 +1422,40 @@ Test UIBT-109 used 20 routes of the experience `uibm-t109`. Each variant shows a
 - The Table API refuses such a row. The business rule "Disallow scripted conditions for screens" answers: "Scripted conditions are supported only for viewports and not for top level screen variants".
 - An update set commit lets the rows in. The run time then ignores them.
 
-The test did not try a condition inside a viewport, where the business rule allows the rows. [UNSURE] It did not mix in the string `sys_ux_screen.screen_condition` (section 15.7.1).
+Test UIBT-109 did not try a condition inside a viewport, where the business rule allows the rows. It did not mix in the string `sys_ux_screen.screen_condition` (section 15.7.1). Test UIBT-206 did both.
+
+**The rule with conditions (test UIBT-206).** [TEST] The experience `uibm-t206` has routes with the required route field `kind`. The condition is `kind=x`. The URL `/now/uibm-t206/<route>/x` fits it, and `/y` does not. Audience A holds the role `uibm_t1_a`, and audience B holds `uibm_t1_b`. "Low" and "high" mean the `sys_ux_screen.sys_id`.
+
+| Route | Variants | `canvas_user` only | role a | roles a and b |
+|---|---|---|---|---|
+| `five/x` | F1 condition + A, order 5; F2 condition, order 10; F3 audience B, order -10; F4 and F5 plain, order 0 | F2 | F1 | F1 (not F3 at -10) |
+| `five/y` | the same; the condition does not fit | F4 (low) | F4 | not run |
+| `m1/x` | condition, order 10; plain, order -10 | condition | condition | not run |
+| `m2/x` | condition + A, order 0, high; plain, order 0, low | plain | condition | condition |
+| `m3/x` | condition, order 0; audience A plain, order -10 | condition | condition | condition |
+| `m4/x` | two conditions, equal order | low sys_id | low sys_id | not run |
+| `m5/x` | condition `kind=y`, order -10; default, order 0 | default | default | not run |
+| `m6/x` | condition, order 10; condition, order 5 | order 5 | order 5 | not run |
+| `m7/x` | condition + A, low; condition + B, high; both order 10; default | default | A | A (low sys_id) |
+| `m8/x` | condition + A, order 10; audience B plain, order -10; default 0 | default | condition | condition |
+| `m9/x` | only condition + A | Access Denied | page | page |
+| `m9/y` | the same; the condition does not fit | Access Denied | "Page not found" | not run |
+
+- A fitting condition ranks above `order`. It also ranks above an audience variant with a lower order.
+- The audience filter comes first. A user outside the audience never gets the condition variant.
+- A user in the audience, with a condition that does not fit and no default variant, gets "Page not found". A user outside the audience gets "Access Denied".
+
+**Scripted conditions inside a viewport changed nothing by URL (test UIBT-206).** [TEST]
+
+- The Table API accepted all 13 `sys_ux_screen_condition` rows. The business rule lets them in for a viewport route.
+- The nested pages were opened by URL, `/now/uibm-t206/vp/sub/<route>`.
+- A script that returns false did not hide the variant.
+- A script that returns true gave the variant no priority.
+- A script `gs.hasRole('uibm_t1_a')` did not keep a user without that role away.
+- Only `sys_ux_screen.order` and the audience decided. An audience on the same variant did filter.
+- The document named the chosen variant with `"applicable":true,"condition":""`. The route had `"hasRouteConditionScript":false`.
+
+So how two script rows of one screen are joined is still not known. [UNSURE] The test opened the nested page by URL only. A viewport that is loaded by an event handler or by tabs was not tested. The field `conditions_params_mapping` was not tested. [UNSURE]
 
 **The audience fields (test UIBT-115).** [TEST] Each route has an audience variant with `order` -10 and a default variant with `order` 0.
 
@@ -1400,6 +1498,7 @@ The field holds a condition in encoded query style. [PDI]
 | Script data | `__script_data__.record.variantToLoad=CatalogItemPageSNC` | [PDI] |
 
 In UI Builder, you set conditions with drop-down lists or with an encoded query string. [DOC]
+A variant with a fitting condition comes before every variant with no condition, at any `sys_ux_screen.order` (test UIBT-206, section 15.6.8). [TEST]
 
 ### 15.7.2 `sys_ux_screen_condition`: a server script on one variant
 
@@ -1530,9 +1629,32 @@ The route of these rows is not a normal page route. [GH]
 - Its `sys_ux_app_route.route_type` is a generated id, `cl39iuq7k0024396zn5k49gm7`. [GH]
 
 So the rows look like the share list of a dashboard that a user made. The owner has `write`. [GH]
-This reading comes from the names only. [UNSURE] Test UIBS-21 narrowed it. [TEST] For the current Platform Analytics dashboards the share list is `par_dashboard_permission`: one owner row with all rights, and one row for each user, group or role. A share writes no `sys_ux_route_permission` row. The reading stays untested for the older component "Dashboard viewport".
-The files do not show if an empty `read` row means all users or no user. [UNSURE]
-Test UIBT-142 tried the table on a normal page route. [TEST] It wrote four rows by Table API: an empty `read` row, a `read` row with one user, a `write` row with one user and a `read` row with one role. The rows changed nothing. They did not open a route for a user with no role, and they did not close a route for other users. Only the `ux_route` ACL decided. So route permission rows do nothing on a normal page route. A dashboard viewport route was not tested. [UNSURE]
+This reading comes from the names only. [UNSURE] Test UIBS-21 narrowed it. [TEST] For the current Platform Analytics dashboards the share list is `par_dashboard_permission`: one owner row with all rights, and one row for each user, group or role. A share writes no `sys_ux_route_permission` row. Test UIBT-207 then tested the rows on routes under "Dashboard viewport" (below). [TEST]
+The files do not show if an empty `read` row means all users or no user. Test UIBT-207 shows it: an empty `read` row means no user. [TEST]
+Test UIBT-142 tried the table on a normal page route. [TEST] It wrote four rows by Table API: an empty `read` row, a `read` row with one user, a `write` row with one user and a `read` row with one role. The rows changed nothing. They did not open a route for a user with no role, and they did not close a route for other users. Only the `ux_route` ACL decided. So route permission rows do nothing on a normal page route.
+
+**What the rows do: test UIBT-207.** [TEST] The rows are the share list for route records. They do not decide who can open a page.
+
+- The record ACLs of `sys_ux_app_route` (read, write, delete) and of `sys_ux_route_permission` (read, write) read the rows.
+- These ACLs call `UxFrameworkScriptables.evaluateRoutePermission(<route>, <parent_macroponent>, "read")`, or the same with `"write"`.
+- The rows act only for routes whose `sys_ux_app_route.parent_macroponent` is "Dashboard viewport".
+- The test wrote six such routes with an empty `sys_ux_app_route.app_config`. The Table API accepted them for `admin`.
+- Each test user then sent a `GET` and a `PATCH` for the route row through the Table API.
+
+| Permission rows of the route | User named in the row | Other users |
+|---|---|---|
+| No row | (none) | read 200, write 403 |
+| One `read` row, all fields empty | (none) | 404: nobody reads the route |
+| One `read` row with a user or a role | read 200, write 403 | 404 |
+| One `write` row with a user | read 200, write 200 | 404 |
+
+- An empty `read` row also closes a route that was readable with no row at all.
+- `write` includes read. A role in `sys_ux_route_permission.roles` works.
+- A user sees a permission row only when that row gives the user access.
+- A normal page route answered 404 for every test user, with or without a permission row.
+- The "other users" all had `canvas_user`. A user with no role was not tried.
+
+Not tested: a page that is rendered through the "Dashboard viewport" component, and groups in a row. [UNSURE]
 
 The single row on the PDI has `type` = `write` and two users. Its `groups` and `roles` are empty. [PDI]
 Its `route` holds `ab96c83377403010dd0359033f5a99ef`. No `sys_ux_app_route` row with that sys_id exists on the PDI. [PDI]
@@ -1572,7 +1694,7 @@ The official documents state the split in one line: experience access is by the 
 
 One speaker describes the SOW chain as: redirection, then role, then audience. [VID gIw06ID_1KY 13:47]
 The tests UIBT-09 and UIBT-07 show the two checks one after the other. [TEST] The route ACL decides first if the user gets the page at all. Then the audience decides which variant the user gets. Both test users of UIBT-07 needed `canvas_user` to pass the first check.
-The two checks give two different refusals. [TEST] A user who fails the route ACL gets "Access Denied". A user who passes it, and fits no variant, also gets "Access Denied". A route with no active variant gives "Page not found" (test UIBT-109, section 15.6.8).
+The two checks give two different refusals. [TEST] A user who fails the route ACL gets "Access Denied". A user who passes it, and fits no variant, also gets "Access Denied". A route with no active variant gives "Page not found" (test UIBT-109, section 15.6.8). A user in the audience gets "Page not found" too, when every variant left has a condition that does not fit (test UIBT-206).
 
 The create page dialog of UI Builder 30.1.12 has no access control option, and it writes no ACL. Test UIBS-03 made two pages in that dialog. [TEST] The dialog steps are: template, page details, URL parameters, variant with audiences and conditions, and the responsive choice. No `sys_security_acl` row was written for a page. So a builder-made experience has one route ACL only: the ACL `now.<path>.*` from Create > Experience (15.3.1).
 Two videos show an option for page access controls in that dialog. [VID qZfch57NrbY 7:31] [VID z27BOcWKqQM 1:32] They may show another release; the test did not find the option.
@@ -1624,7 +1746,22 @@ Its help text is "JSON Data for Authentication/Authorization public routes". [PD
 | `feature-flag` | `admin` (not JSON) | [PDI] |
 
 Three keys appear: `custom404`, `custom403` and `login`. [PDI]
-Each value looks like a route name of the same experience. No source confirms that. Our test did not confirm it either. [TEST] Test UIBT-142 set `{"custom404":"notfound","custom403":"denied"}` and later `"login":"signin"` on an experience with the Workspace App Shell. Routes with these names exist there and have pages. An unknown URL still showed the standard "Page not found". A refused route still showed the standard "Access Denied". A logged-out browser still went to `/session_timeout.do`. So the three keys did not swap any page on that shell. The only change was the extra text "Log in" on the public page after the `login` key was set. A portal shell was not tested. [UNSURE]
+Each value is a route name of the same experience. Test UIBT-207 proved it on the Portal App Shell (below). [TEST] On the Workspace App Shell the field does nothing. Test UIBT-142 set `{"custom404":"notfound","custom403":"denied"}` and later `"login":"signin"` on an experience with the Workspace App Shell. Routes with these names exist there and have pages. An unknown URL still showed the standard "Page not found". A refused route still showed the standard "Access Denied". A logged-out browser still went to `/session_timeout.do`. So the three keys did not swap any page on that shell. The only change was the extra text "Log in" on the public page after the `login` key was set.
+
+**The three keys work on the Portal App Shell (test UIBT-207).** [TEST] The experience `uibm-t207p` uses the Portal App Shell (`1e3d29d9ff9c321033b2ffffffffffa2`). Its `auth_routes` value is this.
+
+```json
+{"custom404": "notfound", "custom403": "denied", "login": "signin"}
+```
+
+| Key | What it does on the Portal App Shell | Seen in the test |
+|---|---|---|
+| `custom404` | Names the route whose page shows for an unknown URL. | `/now/uibm-t207p/nope` showed the page of the route `notfound`. |
+| `custom403` | Names the route whose page shows for a refused route. The URL stays. | `/now/uibm-t207p/secret` showed the page of the route `denied` for users without the ACL role. |
+| `login` | Names the route where a guest lands. | A guest on any route that is not public landed on `/now/uibm-t207p/signin`. |
+
+- The route `signin` was not public in the test. So the guest saw the title of the experience and no content.
+- The Workspace App Shell ignores the registry field. The HTML document there always names `custom403` and `custom404` of the parent app (tests UIBT-142 and UIBT-207).
 The experience `documents` leaves `auth_routes` empty and is still public by its ACL and audience. [PDI]
 Test UIBT-142 shows which rows make a route public (section 15.10.3). [TEST] `auth_routes` is not part of it.
 
@@ -1675,7 +1812,22 @@ Test UIBT-142 ran on 2026-11-28 on dev435256. [TEST] It opened two routes of the
 - Logged-in users with `canvas_user` open both routes.
 - The stock page `/now/documents/x` answers a logged-out browser with "Document Permalink | ServiceNow".
 
-The test page is switched off again. Its two ACLs are inactive, and their role rows point to a test role. Chapter 0 lists the rows. A public page with data resources was not tested. [UNSURE]
+The test page is switched off again. Its two ACLs are inactive, and their role rows point to a test role. Chapter 0 lists the rows.
+
+**A public page with data resources (test UIBT-207).** [TEST] A guest opened three public pages. The table ACLs and the data broker ACLs held for the guest.
+
+| Public page | The guest sees | Data calls of the guest |
+|---|---|---|
+| `/now/uibm-t207/pub`, with a look-up on `incident` | the heading and the text "Log in" | The look-up answers status 200 with `{"results":[]}`. The table ACL holds. |
+| `/now/uibm-t207/pubb`, the page of test UIBT-128 with 9 data brokers | the shell and "Log in"; the headings are empty | A answers 403. D, whose ACL has no role, answers 403. G and G2 return no rows. H and H3 answer 500. |
+| `/now/uibm-t207p/pub`, on the Portal App Shell | the heading | The look-up returns `{"results":[]}`. `portal_appshell_menu_provider` answers 403. |
+
+- A data broker `execute` ACL with no role is open to logged-in users only. A guest gets 403.
+- So a public page that must show data needs the role `public` in the table ACLs and in the `execute` ACL of each transform data broker.
+
+**Caution: a public page tells a guest the route names.** [TEST] The HTML document of a public page lists only the public routes in the key `routes`. But its key `forwardedRoutes` names every other route of the experience, for example `"scr1":"custom403"`. So a guest can read the names of all routes. Do not put a secret in a route name.
+
+The three public test pages are switched off again. The links to the audience "Public" are deleted, and the three ACLs are inactive. Chapter 0 lists the rows.
 
 ## 15.11 The data broker flag `private`
 
@@ -1759,11 +1911,13 @@ The official documents name three more controls. [DOC]
 
 **Custom component deploy.** A custom component reaches the instance through a command line tool, not through UI Builder.
 The tool is the npm package `@servicenow/cli`. The command `snc ui-component` runs the same package as an extension. [NPM]
-Chapter 12 covers the tool. Eight facts matter for security.
+Chapter 12 covers the tool. These facts matter for security.
 
 - All deploy calls are plain REST calls: the Table API, the attachment API and `/api/now/appcreator`. [NPM] So the rights of the deploying user decide what the deploy can write.
 - No source names the role that a deploy needs. The calls need write access to the `sys_ux_*` tables and to the app creator. A test deploy worked with `admin`. [TEST]
 - The role `ui_builder_admin` is enough for the record writes only. [TEST] It passes the ACLs of the component tables, and a user with no role got 403 on each write. [TEST] It is not enough for a full deploy. [TEST] A user with only this role got 403 on `POST /api/now/appcreator` and 403 on a query of `sys_app` by `sys_app.scope`. [TEST] The second 403 is a query ACL failure, not a plain read failure (section 15.5.1). [PDI] The same user got an empty result for the property `glide.appcreator.company.code`. [TEST] The tool makes these three calls before it writes. [NPM] A real `snc` deploy with only that role fails at the `sys_app` read, also into a scope that exists (section 12.7.18). [TEST] The process exit code is still 0. [TEST] Round 6 of the test found the fix. Two read rules for the role, on `sys_app` and on `sys_app.scope`, let the deploy into an existing scope pass. A `query_match` rule alone did not help. (section 12.7.19) [TEST]
+- **Fault 1: the run passes, the result is broken (test UIBT-156).** [TEST] The role-only user deployed into a scope that `admin` had made. The run printed "Finished deploying!". But all 21 `sys_ux_lib_component_attr` rows were written empty: `element`, `label`, `internal_type`, `model` and `default_value` held nothing. The row ACLs of the table carry `ui_builder_admin`. The field ACLs come from the parent tables, `var_dictionary.*` and `sys_dictionary.*`, and the user holds none of their roles. So the Table API saves the row and drops the field values, with an HTTP success. The same user wrote good rows in a scope that the user had created. A deploy by `admin` with `--force` repaired the rows. So "a non-admin user can deploy into an existing scope" is true for the end message only.
+- **Fault 2: one tag in two scopes (test UIBT-155).** [TEST] A second project deployed the same tag from another scope. Six inserts failed with 403, and the run still ended with "Finished deploying!". The tool wrote its own bundle and one `sys_ux_lib_component_m2m_asset` row for the component of the first scope. At run time the tag then ran the code of the second project. So a user who can deploy into any scope can replace the code of a component of another scope. Never reuse a component tag across scopes (section 12.7.19).
 - A fourth test round added one candidate role at a time to that user. [TEST] `POST /api/now/appcreator` returned 201 with `sn_g_app_creator.app_creator`, `sn_app_eng_studio.user` or `app_engine_admin`. [TEST] It returned 403 with `delegated_developer`. [TEST] No `REST_Endpoint` ACL names the endpoint, so the check is in platform code. [TEST] After a create, the instance granted the creator `delegated_developer` and about 17 `sn_dd_<app name>_<permission>` roles. [TEST] With `sn_g_app_creator.app_creator` or `app_engine_admin`, the user still got 403 on the `sys_app` query by scope and no company code. [TEST] Later rounds settled the full deploy for such a user. [TEST] Into an existing scope it works with the two read rules of the bullet above. A new scope fails: `POST /api/now/appcreator` answers 400 "Application could not be created" for a non-admin user in a REST session. The same user gets 201 in a browser session. So the session type decides, and the `snc` tool is not at fault. An administrator must create the scope first. Why the platform refuses the REST session is not known. [UNSURE] Round 4 used impersonation in a browser session, not a Basic login by `snc`. [TEST] Chapter 12, sections 12.7.17 and 12.7.19, give the detail.
 - One grant of `ui_builder_admin` gives many roles. [TEST] `sys_user_has_role` then lists `ui_builder_admin`, `workspace_admin`, `ui_interaction_admin`, `canvas_user`, `workspace_user`, `workspace_list_admin` and `agent_workspace_user`. [TEST] It also lists `uxframework_user`, `uxframework_designer`, `form_admin`, `ui_action_admin`, `personalize_form` and `template_read_global`. [TEST] The last ones are `interaction_admin`, `interaction_agent`, `chat_admin`, `ui_notification_admin`, `sn_uib_collab.user` and `snc_required_script_writer_permission`. [TEST]
 - An instance can restrict Basic login to REST. Then the login user also needs the role `snc_basic_auth_api_access`. [TEST] Without it, `snc` reports "invalid username or password". [TEST]
@@ -1842,18 +1996,25 @@ This section turns the chapter into rules for a tool that writes UI Builder reco
 20. A refusal is not an HTTP error. A check must read the title "Access Denied" or the text "Security constraints prevent access to requested page". [TEST]
 21. A transform data broker needs an ACL with the operation `execute`, also for `admin`. No ACL and a `read` ACL both fail for every user (test UIBT-27, 15.4.10). [TEST]
 22. For an audience, write `role_names` and one `sys_ux_applicability_m2m_screen` row. Give the audience variant a lower `sys_ux_screen.order` than the default variant (test UIBT-07, 15.6.7). [TEST]
-23. **The route ACL protects the view, not the data.** A refused page still runs its data resources, and the answer reaches the browser of the refused user (tests UIBT-106 and UIBT-112, 15.4.11). [TEST] Protect the data with table ACLs, field ACLs and data broker ACLs.
+23. **The route ACL protects the view, not the data.** A refused page still runs its data resources, and the answer reaches the browser of the refused user (tests UIBT-106 and UIBT-112, 15.4.11). [TEST] Protect the data with table ACLs, field ACLs and data broker ACLs. The refusal is in the HTML document of the page URL. The same document holds an early data request for the real page (test UIBT-200). [TEST]
 24. The most specific route ACL name decides alone: `now.<path>.<route>`, then `now.<path>.*`, then `*`. The ACLs do not combine. A route ACL must name every role that may open the route (test UIBT-112). [TEST]
 25. Do not check a route ACL of an `x_` scope page by the Roles label of UI Builder. UI Builder looks up `now.<path>.*` in every scope, so the label is wrong there in both directions (test UIBT-112). [TEST]
-26. Give every `execute` ACL a role, a script or a security attribute. An `execute` ACL with none of them opens the data broker to every logged-in user (test UIBT-128, 15.4.12). [TEST]
+26. Give every `execute` ACL a role, a script or a security attribute. An `execute` ACL with none of them opens the data broker to every logged-in user (test UIBT-128, 15.4.12). [TEST] That includes a user whom the route ACL refuses (test UIBT-200). A guest gets 403 (test UIBT-207). [TEST]
 27. Write no `ux_data_broker` ACL for a GraphQL or a composite data broker. The platform does not enforce it. The table ACLs cut the data of a GraphQL data broker. A composite data broker fails with status 500 when an inner transform data broker refuses (test UIBT-128). [TEST]
 28. When you fill `sys_ux_data_broker_transform.acl_failure_result`, the refused user gets status 200 and that JSON as the `executionResult`. It has no `output` key. Bind to it with that in mind (test UIBT-128). [TEST]
-29. The variant choice is: drop inactive screens, drop screens whose audience the user is not in, lowest `sys_ux_screen.order`, lowest `sys_ux_screen.sys_id`. Never write two variants that can tie for one user. Give each its own `order` (test UIBT-109, 15.6.8). [TEST]
+29. The variant choice is: drop inactive screens, drop screens whose audience the user is not in, put screens with a fitting `sys_ux_screen.screen_condition` first and drop screens with a non-fitting one, lowest `sys_ux_screen.order`, lowest `sys_ux_screen.sys_id` (test UIBT-206). [TEST] Never write two variants that can tie for one user. Give each its own `order` (test UIBT-109, 15.6.8). [TEST]
 30. Write a default variant with no audience for every page. With no fitting variant the user gets "Access Denied" (test UIBT-109). [TEST]
-31. Do not write a scripted `sys_ux_screen_condition` row for a top-level variant. The Table API refuses it, and the run time ignores it (test UIBT-109). [TEST]
+31. Do not write a scripted `sys_ux_screen_condition` row for a top-level variant. The Table API refuses it, and the run time ignores it (test UIBT-109). [TEST] Inside a viewport the Table API accepts the rows, but they changed nothing when the nested page was opened by URL (test UIBT-206). [TEST]
 32. To switch an audience off, set the link row `sys_ux_applicability_m2m_screen.active` to false, or delete it. `sys_ux_applicability.active` = false does not switch it off. Do not write an audience with no role: it fits everyone (test UIBT-115). [TEST]
 33. Write one `sys_ux_applicability_m2m_list` row for every `sys_ux_list` row. A list with no link row is hidden from users without `admin` (test UIBT-115). [TEST]
 34. A public page needs two rows: a `ux_route` ACL with the role `public` and a variant audience with the role `public`. Do not write `auth_routes` for this (test UIBT-142, 15.10.3). [TEST]
+35. A public page that shows data needs more. Give the role `public` to the table ACLs and to the `execute` ACL of each transform data broker. An `execute` ACL with no role is closed for a guest (test UIBT-207, 15.10.3). [TEST]
+36. Do not put a secret in a route name. The document of a public page names every route of the experience (test UIBT-207, 15.10.3). [TEST]
+37. Write `sys_ux_page_registry.auth_routes` only for an experience on the Portal App Shell. The keys `custom404`, `custom403` and `login` each name a route of the same experience. The Workspace App Shell ignores the field (test UIBT-207, 15.10.2). [TEST]
+38. A scripted route ACL follows the same name rule. Its role row and its script are joined with AND. Write `answer =` in the script (test UIBT-207, 15.4.11). [TEST]
+39. An empty Roles field in Create > Experience opens the experience to every logged-in user. Always name a role (test UIBT-200, 15.3.1). [TEST]
+40. Write no `sys_ux_route_permission` row for a page route. The rows share route records under "Dashboard viewport" only. An empty `read` row there means nobody (test UIBT-207, 15.8.1). [TEST]
+41. A custom component deploy by a user without the role `admin` can end with "Finished deploying!" and write empty `sys_ux_lib_component_attr` rows. Never reuse a component tag across scopes (tests UIBT-155 and UIBT-156, 15.14). [TEST]
 
 ### 15.16.3 Test cases
 
@@ -1868,9 +2029,9 @@ This section turns the chapter into rules for a tool that writes UI Builder reco
 | T15-07 | Add two variants. Give the lower order an audience with one role. | A user with the role gets that variant. Other users get the default. DONE in test UIBT-07. `admin` got the audience variant too (15.6.7). |
 | T15-08 | Write an audience with `role_names` and a different `roles`. | The instance follows `role_names`. DONE in test UIBT-115 (15.6.8). |
 | T15-09 | Add a variant with the audience "Public" and a route ACL with the role `public`. | The page opens in a private browser window. DONE in test UIBT-142: both rows are needed (15.10.3). |
-| T15-10 | Import a `package_private` client script include from another scope. | DONE as `admin` (tests UIBT-116 and UIBT-120): the import works. Open: a user without the admin role. |
+| T15-10 | Import a `package_private` client script include from another scope. | DONE as `admin` (tests UIBT-116 and UIBT-120): the import works. Test UIBT-200: the cross-scope pages open for a user with `canvas_user`, and their data brokers run. The include buttons were not clicked. [UNSURE] |
 | T15-11 | Set `sys_ux_data_broker.private` to `true`. | The data resource is absent from the pick list in UI Builder. |
-| T15-12 | Add a `sys_ux_screen_condition` with a script that returns `false`. | The variant does not show. DONE in test UIBT-109 for a top-level variant: the variant DOES show. The row has no effect there (15.6.8). |
+| T15-12 | Add a `sys_ux_screen_condition` with a script that returns `false`. | The variant does not show. DONE in test UIBT-109 for a top-level variant: the variant DOES show. The row has no effect there (15.6.8). Test UIBT-206: no effect inside a viewport either, when the nested page is opened by URL. |
 | T15-13 | Write an audience with `roles` only (role sys_ids) and an empty `role_names`. | A user with the role gets the variant. DONE in test UIBT-115 (15.6.8). |
 | T15-14 | Write a `deny` data broker ACL with one role. Run the data broker as a user without the role. | Record the result. The label "Deny Unless" predicts that the run fails. |
 | T15-15 | Write a route-level ACL `now.<path>.<route>` with a role that the wide ACL does not name. | Record which users can open the route. DONE in test UIBT-112: only users with the role of the route ACL, and `admin` (15.4.11). |
@@ -1886,13 +2047,13 @@ This section turns the chapter into rules for a tool that writes UI Builder reco
 | 1 | What does the runtime do for a transform data broker with no ACL row, for an admin and for a normal user? | ANSWERED [TEST]: in UI Builder, a user with the role `admin` gets "ACL did not allow execution" in the data resource dialog (15.4.6). On a runtime page, `admin` and a normal user both fail (test UIBT-27, 15.4.10). The call returns HTTP 200 with an inner status 403 and the error "ACL failed for data_broker with no defined failure result." The page shows nothing. The ten shipped transform rows with no ACL were not run. |
 | 2 | Does a GraphQL or composite data broker need an execute ACL? | ANSWERED [TEST] by test UIBT-128: no. Such a data broker runs for every user, and an ACL on it is not enforced. Table ACLs cut the data of a GraphQL data broker. Field ACLs were not tested (15.4.12). |
 | 3 | What happens when an experience has no `ux_route` ACL and the user is not an admin? | ANSWERED [TEST] by test UIBT-09 (15.4.9). The two `*` ACLs decide. A user with `canvas_user` gets the page. A user with no role gets "Access Denied". One video says that everyone can open it. It may describe an older version or a slip. |
-| 4 | How do `now.<path>.*` and `now.<path>.<route>` ACLs combine? | ANSWERED [TEST] by test UIBT-112: they do not combine. The route ACL decides alone for its route. Other routes use the wide ACL (15.4.11). The scripted form was not tested. |
+| 4 | How do `now.<path>.*` and `now.<path>.<route>` ACLs combine? | ANSWERED [TEST] by test UIBT-112: they do not combine. The route ACL decides alone for its route. Other routes use the wide ACL (15.4.11). The scripted form follows the same name rule (test UIBT-207). [TEST] |
 | 5 | What do the two `ux_route` ACLs named `*` match? | ANSWERED [TEST] by test UIBT-09: every experience with no route ACL of its own. A specific ACL `now.<path>.*` wins over `*` (15.4.2, 15.4.9). |
 | 6 | When does the platform use `ux_page` and not `ux_route`? | Only 8 rows. Some are on experiences of the older page model. |
 | 7 | Do roles and user criteria on one audience combine, or does one replace the other? | The property text, the form message and the SOW data disagree. |
 | 8 | Do several audiences on one variant combine with OR? | ANSWERED [TEST] by test UIBT-115: yes. One of them is enough (15.6.8). |
 | 9 | What does `sys_ux_applicability_m2m_screen.order` do? | ANSWERED [TEST] by test UIBT-115: nothing in the variant choice (15.6.8). |
-| 10 | What do the keys in `sys_ux_page_registry.auth_routes` do, and which step makes a route public? | PARTLY ANSWERED [TEST] by test UIBT-142. A route is public by a `ux_route` ACL with the role `public` plus a variant audience with the role `public` (15.10.3). The keys `custom404`, `custom403` and `login` did not swap a page on the Workspace App Shell. Their real use is still open. [UNSURE] |
+| 10 | What do the keys in `sys_ux_page_registry.auth_routes` do, and which step makes a route public? | ANSWERED [TEST] by tests UIBT-142 and UIBT-207. A route is public by a `ux_route` ACL with the role `public` plus a variant audience with the role `public` (15.10.3). The keys `custom404`, `custom403` and `login` did not swap a page on the Workspace App Shell. On the Portal App Shell all three work: each names a route of the same experience, for the unknown URL, the refused route and the guest (15.10.2). |
 | 11 | Which records does "page access controls" in the create-page dialog write? | ANSWERED [TEST] for UI Builder 30.1.12: the dialog has no such option and writes no ACL (test UIBS-03). The videos show the option on another release. |
 | 12 | Does the Fluent `Acl()` for `ux_route` need `x.<vendor code>.<path>.*` in an `x_` scope? | UI Builder writes that form. PARTLY ANSWERED by test UIBT-80: an `Acl()` with `name: 'x.906694.uibm-t80.*'` builds and installs. [TEST] ANSWERED [TEST] by tests UIBT-106 and UIBT-112: the form is needed, and it works at run time. A `now.<path>.*` ACL on an `x_` scope experience is ignored. UI Builder shows "Roles: No roles found" because it looks up `now.<path>.*` in every scope (15.4.11). |
 | 13 | What is the difference between `local_or_existing` = `Existing` and `Local`? | Both values appear, also on route ACLs that UI Builder made. No source explains them. |
@@ -1902,11 +2063,11 @@ This section turns the chapter into rules for a tool that writes UI Builder reco
 | 17 | Which technical names do the roles for AI generation, Platform Analytics and UX analytics have? | The videos give only spoken names. |
 | 18 | Which prefix does a route ACL get in an `x_sn_` or `x_snc_` scope on a current release? | The business rule gives `now`. One Share file holds `x.snc.`. No test. |
 | 19 | Which code writes the route ACL on Create experience? | The ACL author is `system` in one repository and in test B1-16 (9 seconds after the create). [GH] [TEST] The business rule "Update Ux Route ACLs" only renames. ANSWERED [PDI] (read-only case UIBT-136): the script include `sn_uibtk_api.Experience` writes it through the event `sn_uibtk_api.create.experience.acl` and the script action "Create Experience ACLs". See section 15.4.2. |
-| 20 | Does an empty `read` row in `sys_ux_route_permission` mean all users or no user? | PARTLY ANSWERED [TEST] by test UIBT-142: on a normal page route the rows have no effect at all, empty or filled (15.8.1). A dashboard viewport route was not tested. [UNSURE] |
+| 20 | Does an empty `read` row in `sys_ux_route_permission` mean all users or no user? | ANSWERED [TEST] by tests UIBT-142 and UIBT-207. On a normal page route the rows have no effect at all, empty or filled. On a route under "Dashboard viewport" an empty `read` row means no user. The rows decide record access to the route row, not page access (15.8.1). |
 | 21 | Which variant wins when two variants have the same order and the user is in both audiences? | ANSWERED [TEST] by test UIBT-109: the variant with the lower `sys_ux_screen.sys_id` (15.6.8). |
-| 22 | Which role does a custom component deploy need? | PARTLY ANSWERED [TEST]: `admin` works. `ui_builder_admin` is enough for the record writes only. It cannot make a scope, filter `sys_app` by `sys_app.scope` or read the company code property, so a real `snc` deploy fails (section 12.7.18). [TEST] The `sys_app` filter fails on a query ACL rule, not on a plain read (section 15.5.1). [PDI] The app creator call passes with `sn_g_app_creator.app_creator`, `sn_app_eng_studio.user` or `app_engine_admin` added, and not with `delegated_developer`. [TEST] That user still gets 403 on the `sys_app` query by scope, and still cannot read the company code property. [TEST] A full deploy into a new scope does not work for that user. `POST /api/now/appcreator` answers 400 in a REST session and 201 in a browser session of the same user (section 12.7.19, round 9). [TEST] So an administrator must create the scope first. The first tests of the added roles used impersonation and Table API calls, not a real `snc` login. A Basic login also needs `snc_basic_auth_api_access` where the restriction is on. Round 6 of the test found the fix. Two read rules for the role, on `sys_app` and on `sys_app.scope`, let the deploy into an existing scope pass. A `query_match` rule alone did not help. (section 12.7.19) [TEST] |
+| 22 | Which role does a custom component deploy need? | PARTLY ANSWERED [TEST]: `admin` works. `ui_builder_admin` is enough for the record writes only. It cannot make a scope, filter `sys_app` by `sys_app.scope` or read the company code property, so a real `snc` deploy fails (section 12.7.18). [TEST] The `sys_app` filter fails on a query ACL rule, not on a plain read (section 15.5.1). [PDI] The app creator call passes with `sn_g_app_creator.app_creator`, `sn_app_eng_studio.user` or `app_engine_admin` added, and not with `delegated_developer`. [TEST] That user still gets 403 on the `sys_app` query by scope, and still cannot read the company code property. [TEST] A full deploy into a new scope does not work for that user. `POST /api/now/appcreator` answers 400 in a REST session and 201 in a browser session of the same user (section 12.7.19, round 9). [TEST] So an administrator must create the scope first. The first tests of the added roles used impersonation and Table API calls, not a real `snc` login. A Basic login also needs `snc_basic_auth_api_access` where the restriction is on. Round 6 of the test found the fix. Two read rules for the role, on `sys_app` and on `sys_app.scope`, let the deploy into an existing scope pass. A `query_match` rule alone did not help. (section 12.7.19) [TEST] Test UIBT-156 narrows this. [TEST] In a scope that `admin` made, the deploy of the role-only user ends with "Finished deploying!" but writes empty `sys_ux_lib_component_attr` rows. The field ACLs come from `var_dictionary.*` and `sys_dictionary.*`. The run passes, and the result is broken until an `admin` deploy repairs it (15.14). |
 | 23 | Does `admin` pass a role audience without the role? | Answered by test UIBT-07 (15.6.7). [TEST] Yes: on UI Builder 30.1.12 on dev435256, `admin` gets the audience variant without the role. Two videos say otherwise. They may describe an older version or a slip (15.6.4). |
-| 24 | What does UI Builder write when the Roles field of the Create experience dialog is empty? | Not tested. The documents say the experience is then open to all logged-in users. Test UIBT-09 shows that a page with no ACL at all needs a `*` role. |
-| 26 | Which call carries the access decision for a refused page? Does a scripted route ACL (`advanced` = true) follow the same name rule? | Not found and not tested (tests UIBT-106 and UIBT-112, 15.4.11). [UNSURE] |
-| 27 | Do field ACLs cut the data of a GraphQL data broker? Does a scripted `sys_ux_screen_condition` row work inside a viewport? Do `sys_ux_list.roles` and `sys_ux_list.groups` filter a list? | Not tested (tests UIBT-128, 109, 115). [UNSURE] |
+| 24 | What does UI Builder write when the Roles field of the Create experience dialog is empty? | ANSWERED [TEST] by tests UIBS-11 and UIBT-200. The dialog still writes the ACL `now.<path>.*`, with no role row. A logged-in user with no role passed the route check on four such experiences. A guest went to the login page. So the documents are right: the experience is open to all logged-in users (15.3.1). Test UIBT-09 shows that a page with no ACL at all needs a `*` role. |
+| 26 | Which call carries the access decision for a refused page? Does a scripted route ACL (`advanced` = true) follow the same name rule? | ANSWERED [TEST] by tests UIBT-200 and UIBT-207. No API call carries it. The HTML document of the page URL maps the refused route to `custom403` in `forwardedRoutes`. A scripted route ACL follows the same name rule, and its role row and script are joined with AND (15.4.11). |
+| 27 | Do field ACLs cut the data of a GraphQL data broker? Does a scripted `sys_ux_screen_condition` row work inside a viewport? Do `sys_ux_list.roles` and `sys_ux_list.groups` filter a list? | PARTLY ANSWERED [TEST] by test UIBT-206: scripted rows inside a viewport are accepted, and they changed nothing when the nested page was opened by URL (15.6.8). A viewport that is loaded by a handler or by tabs is not tested. Field ACLs with a GraphQL data broker and the two `sys_ux_list` fields are not tested. [UNSURE] |
 | 25 | Why did the "Refresh" button of the UIBT-27 page send no request? | ANSWERED [TEST] by test UIBT-111: it does send one, `POST /api/now/v1/batch`. The older observation was wrong. Brokers B and C answer "ACL failed" in that call (15.4.10). |

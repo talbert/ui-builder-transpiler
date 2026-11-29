@@ -551,16 +551,46 @@ Related settings:
 |---|---|---|---|---|
 | `glide.ui.polaris.landing_page_header_collapsed` | user preference, system default | `false` | Stores the collapsed state of the landing page header | [PDI] |
 | `glide.next_experience.user_selected_landing_page_enabled` | system property | `true` | No description on the record. A video says that a property lets users pick a start page in Preferences. | [PDI] [VID FWfn39HqYlg 0:03] |
-| `glide.login.home` | system property | `ui_page.do?sys_id=9463468983e41f10d6401665eeaad3ac` | The home page path after login. A video gives the default landing path as `/now/nav/ui/home`. | [PDI] [VID 5fvAfQ3E8dg 33:58] |
+| `glide.login.home` | system property | `ui_page.do?sys_id=9463468983e41f10d6401665eeaad3ac` | The home page path after login, and the target of `/`, for a user with no start page preference and no fitting homepage destination rule (test UIBT-151, section 11.7.1). A video gives the default landing path as `/now/nav/ui/home`. | [PDI] [TEST] [VID 5fvAfQ3E8dg 33:58] |
 | `glide.banner.image.url` | system property | empty | Description on the record: "URL used when clicking the banner image". A video names it as the target of the logo click. | [PDI] [VID 5fvAfQ3E8dg 46:05] |
 
-The video states that `glide.login.home` must point into `now/nav/ui/`. The last segment can be any page path that you create. [VID 5fvAfQ3E8dg 45:16] The value on the instance is a classic UI page, so the instance does not follow that statement. [PDI] We did not test the effect. [UNSURE]
+The video states that `glide.login.home` must point into `now/nav/ui/`. The last segment can be any page path that you create. [VID 5fvAfQ3E8dg 45:16] The value on the instance is a classic UI page, so the instance does not follow that statement. [PDI] Test UIBT-151 showed that the rule is not needed. [TEST] The platform wraps any value itself: it opens `/now/nav/ui/classic/params/target/<the value, URL-encoded>`. For a value `/now/<path>/<route>` the shell then goes on to that experience.
 
 On an upgraded instance, the old home page stays the landing page until an administrator changes these two properties. [VID 5fvAfQ3E8dg 39:38]
 
 The first login shows an onboarding pop-up on the landing page. [VID FWfn39HqYlg 0:03] The user preference `overview_help.visited.navui` records that the user saw it. Section 11.11 lists the rows. [DOC] [PDI]
 
 With the selector on, a user picks a landing page in Preferences. One video shows it under Display and one under "User experience". [VID FWfn39HqYlg 0:03] [VID 74_UkoNGIfE 8:10]
+
+### 11.7.1 The page after login: test UIBT-151
+
+Test UIBT-151 changed `glide.login.home` on dev435256 for 3 minutes on 2026-11-28, with the owner's agreement. [TEST] Three test users logged in for real at `/login.do`. Then the test set the old value back.
+
+| Value of `glide.login.home` | User | Lands on after login | `/` and `/navpage.do` open |
+|---|---|---|---|
+| `ui_page.do?sys_id=9463468983e41f10d6401665eeaad3ac` (stock) | a user with `canvas_user` only, or with no role | `/now/nav/ui/classic/params/target/ui_page.do%3Fsys_id%3D9463...` | the same |
+| the same | a user with `itil` and the Service Operations Workspace roles | `/now/sow/home` | `/now/sow` |
+| `/now/uibm-t50/home` | a user with `canvas_user` only | `/now/nav/ui/classic/params/target/%2Fnow%2Fuibm-t50%2Fhome`, then the shell goes on to `/now/uibm-t50/home` | `/now/uibm-t50/home` |
+| the same | the user with the Service Operations Workspace roles | `/now/sow/home`, as before | `/now/sow`, as before |
+| the same, and the user has `my_home_navigation_page` = `$pa_dashboard.do` | a user with `canvas_user` only | the Dashboard Library of Platform Analytics | the same |
+
+**The order of the sources after login.** [TEST]
+
+1. A URL that the same browser asked for as a guest, before the login. The platform returns the user to that URL, for this one login. This is the normal deep link behaviour.
+2. The user preference `my_home_navigation_page` (section 11.11). It wins over the property. A row that `admin` wrote for the user worked at the next login of the user.
+3. A homepage destination rule (`sys_homepage_destination_rule`) for the roles of the user. On dev435256 the stock rule "SOW Landing Page" sends a user with the Service Operations Workspace roles to `/now/sow/home`. The property `glide.ui.homepage_destination_rules.enabled` is `true`.
+4. `glide.login.home`.
+
+The test did not set a preference and a destination rule against each other. [UNSURE] `/now/nav/ui/home` did not change for any user. It stays the Unified Navigation home. [TEST]
+
+More facts from the test. [TEST]
+
+- The new value worked at once, with no cache flush by hand.
+- A value with a leading slash, `/now/uibm-t50/home`, works. A classic value with no leading slash, `ui_page.do?...`, works.
+- A value `now/...` with no leading slash gave no result. A script timed out before it read the result. [UNSURE]
+- **Writing the property seems to flush a cache.** The row has `ignore_cache` = false. After each write some `/$uxapp.do` transactions took 12 to 15 seconds, for a few minutes. Change the property at a quiet time.
+
+An earlier access test saw a test user land on a custom portal page after login. The cause was point 1 above: that browser had asked for the page as a guest. No record made the custom page the landing page. So open `/logout.do` first in a landing page test, and do not open a page as a guest before the login.
 
 ## 11.8 How an experience runs inside the shell
 
@@ -998,7 +1028,7 @@ A system property is a `sys_properties` row. This section lists every Next Exper
 | `glide.sp.polaris.theme.allowed.portals` | 4 sys_ids | string | Service Portal - Core | Lists the portals that may use the Polaris light theme [PDI] |
 | `next_experience.dashboard.tab.timeout` | `20` | integer | Glide PAR Seismic Dashboards | Minutes after which a dashboard tab refreshes when the user switches to it [PDI] |
 | `glide.ui.nav.history_length` | `30` | integer | not read | "Initial number of records pulled for condensed history." [PDI] |
-| `glide.login.home` | `ui_page.do?sys_id=9463468983e41f10d6401665eeaad3ac` | string | not read | The home page after login. See section 11.7 [PDI] |
+| `glide.login.home` | `ui_page.do?sys_id=9463468983e41f10d6401665eeaad3ac` | string | not read | The home page after login. `ignore_cache` = false. See section 11.7.1 [PDI] [TEST] |
 | `glide.banner.image.url` | empty | string | not read | "URL used when clicking the banner image" [PDI] |
 | `glide.banner.image.url_target` | `gsft_main` | string | not read | "Target frame used when clicking the banner image (\"gsft_main\" for the main frame, \"_top\" to replace the current browser window, \"_blank\" for a new window/tab)" [PDI] |
 | `glide.banner.image.title` | `ServiceNow Home Page` | string | not read | "Banner mouse-over text." [PDI] |
@@ -1155,6 +1185,8 @@ Test UIBS-22 mapped the Display tab and the start page to preference names. [TES
 | … Use Dashboards | the same 3 names | `my_home_navigation_page` = `$pa_dashboard.do` |
 | … Continue where I last left off | the same 3 names | `glide.next_experience.continue_landing_page` = `true`; `my_home_navigation_page` = the current page |
 | … Use the default | the same 3 names | `my_home_navigation_page` empty; `continue_landing_page` = `false` |
+
+Test UIBT-151 showed that `my_home_navigation_page` wins over `glide.login.home` at the next login. [TEST] A row that `admin` wrote for the user worked too (section 11.7.1).
 
 Date format, time format and time zone are not on the Display page of this release. They are under Language & Region. Not mapped: Accessibility, Notifications, Debugging, Language & Region and the list "Load related lists in classic forms". [UNSURE] Batch H covers the Theme tab.
 
@@ -3251,7 +3283,7 @@ Our own write tests cover seven of these cases. Test UIBT-63 proved T7, and T6 f
 | 7 | Which records does Theme Builder write, field by field? | Needs a write test with Theme Builder on the instance |
 | 8 | What is the exact name of the instance tools property? | The videos give it only by ear |
 | 13 | Which property feeds the header logo and the logo click target? | PARTLY ANSWERED [PDI] (UIBT-148, section 11.15): the logo picture comes from `core_company.banner_image_light`, with the fallback `glide.product.image.light`. The click target is not proven. [UNSURE] |
-| 14 | Does `glide.login.home` have to point into `now/nav/ui/`? | A video says yes. The instance holds a classic UI page path. |
+| 14 | Does `glide.login.home` have to point into `now/nav/ui/`? | ANSWERED [TEST] by test UIBT-151: no. The platform wraps any value as `/now/nav/ui/classic/params/target/<value>`. A user preference and a homepage destination rule win over the property (section 11.7.1). |
 | 9 | How do `custom` rows of `sys_polaris_utility_menu_config` work? | Could add own header buttons. A row with `icon` and `uri` did not show (test UIBT-151). [TEST] `custom_element_name` and `lit_widget` are not tested. |
 | 10 | Why are the theme preference rows missing on the instance? | Decides how to verify T1, T2 and T5 by query. ANSWERED by tests UIBT-60 and UIBT-61: `admin` had made no choice. The Preferences dialog writes both rows on the first choice, and the Table API reads them. [TEST] |
 | 11 | What does `sys_app_module.karuna_route` do? | It is a second link from a module to an experience |

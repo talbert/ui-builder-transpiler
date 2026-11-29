@@ -671,8 +671,7 @@ The deploy records the slots in `sys_ux_macroponent.root_component_definition` (
 Slotted content lives outside the shadow tree of the component. [VID 6MbgVMrB8vo 57:42]
 Whether a slotted component can send an action to the component that holds the slot is not sure. [VID 6MbgVMrB8vo 57:42] [UNSURE]
 The manifest schema in the CLI package has the key `slots` for a component. It is a list of strings. [NPM]
-No manifest in the sources uses the key. So this book has no example of it. [UNSURE]
-Section 12.5.7 lists the schema.
+No manifest in the sources uses the key. [GH] Test UIBT-155 used `"slots": ["header", "footer"]`. [TEST] The deploy wrote `{"availableSlots":["header","footer"]}` and no slot row. UI Builder showed the slot `header` under the component in the content tree. A slot that the code has but the manifest does not list was not shown. Section 12.5.7 lists the schema, and section 12.5.8 the result.
 
 ### 12.4.11 Full examples
 
@@ -879,7 +878,7 @@ The schema in the CLI package allows more keys. Section 12.5.7 lists them. [NPM]
 }
 ```
 
-Sections 12.5.1 to 12.5.6 show what real manifests hold. Section 12.5.7 shows what the CLI accepts.
+Sections 12.5.1 to 12.5.6 show what real manifests hold. Section 12.5.7 shows what the CLI accepts. Section 12.5.8 shows what each key becomes on the instance (test UIBT-155).
 
 ### 12.5.1 Top level
 
@@ -905,7 +904,9 @@ Helper elements that only live inside another component are not keys of `compone
 Real values: `"now-icon"`, `"now-loader"`, `"now-heading"`, `"now-button"`, `"now-toggle"`, `"now-avatar"`, `"now-label-value-stacked"`, `"now-label-value-inline"`, `"now-button-iconic"`, `"example-checklist-item"`, `"menu-editor"`, `"snc-timer"`. [GH]
 The manifest accepts an empty list `[]`. [GH]
 The events demo has `[]` although it renders `now-button`. So the build does not enforce the list. [GH]
-What the list does at run time is not sure. [UNSURE]
+Test UIBT-155 found where the list goes in CLI 30.2.0. [TEST] It becomes `sys_ux_lib_component.inner_components`, a comma list of sys_ids, one md5 for each tag. The tool also writes ids for tags that the code does not import and that do not exist. It checks nothing. A list with a missing package did not stop the render. What the list does at run time beyond that is not sure. [UNSURE]
+
+**Never use the component key `id`.** [TEST] Test UIBT-155 set `"id": "uibm-t155-ka-id"`. The deploy made a `sys_ux_lib_component` row whose `sys_id` is that text, not 32 hex characters. The attribute rows, `sys_ux_macroponent.root_component` and the asset link row all used the text. Without the key, the sys_id is the md5 of the tag (section 12.8.13). Section 12.5.8 lists every key.
 
 The recipe to use a shipped component has three steps. [VID hQB6HalLx0M 13:47]
 
@@ -989,7 +990,7 @@ The CLI drops any other name and prints no message. [NPM]
 So the `sn_ui_builder.*` and `sn_cmpnt_builder.*` values do not work in a manifest for that version.
 The name `global.dashboard` is not among the 23 `api_name` values on dev435256. [PDI]
 The name `global.shared-page` is on dev435256 but not in the CLI list. [PDI] [NPM]
-This project did not read the list for version 30.2.0. [UNSURE]
+Test UIBT-155 checked version 30.2.0. [TEST] It knows the same seven names. It dropped `global.shared-page` and `sn_ui_builder.content` with no message. `global.dashboard` maps to `dc230e47532510102b54ddeeff7b12db`. On dev435256 that is the row `sn_uxf_dashboard.dashboard`. A string in place of a list breaks the build.
 
 The deploy turns `tileIcon` into a `db_image` row. [NPM]
 The field `sys_uib_toolbox_component.image_icon` then points at that row (section 12.8.10). [NPM] [SHARE]
@@ -999,6 +1000,13 @@ The schema of version 30.2.0 still allows `icon` as a string. [NPM]
 Version 24.0.1 has a stricter rule for the toolbox row. [NPM]
 It writes the `sys_uib_toolbox_component` row only when `label` is set and `icon` is a string.
 So with that version, a manifest with no `icon` gives no toolbox row. [NPM]
+Version 30.2.0 does not have this rule. [TEST] In test UIBT-155 a manifest with `tileIcon` and no `icon` got a toolbox row. `sys_uib_toolbox_component.icon` stayed empty. With both keys, both fields are filled.
+
+Test UIBT-155 found three more facts about this block. [TEST]
+
+- `uiBuilder.description` fills `sys_uib_toolbox_component.description` only. `sys_ux_macroponent.description` stays empty.
+- The tool sends `uiBuilder.category` as it is. The instance keeps only a known choice value. `uibm_custom_category` was stored as `component`. `primitives` stayed `primitives`. Without the key the value is `component`.
+- With no `uiBuilder` block the tool still writes `sys_ux_macroponent`, with `name` = the tag and `category` = `component`. It writes no `sys_uib_toolbox_component` row.
 
 ### 12.5.4 The properties list
 
@@ -1032,6 +1040,14 @@ The smallest valid property has only `name` and `label`. [GH]
 
 No source gives a complete list of `fieldType` values. [UNSURE]
 The schema in the CLI package accepts any string for `fieldType`. So the CLI does not limit the list. [NPM]
+Test UIBT-155 confirmed it on the instance. [TEST] The values `uibm_bogus_type`, `reference`, `condition_string`, `icon` and `array` all passed. The tool copies the text into `sys_ux_macroponent.props`. So a full list cannot come from the CLI. The page still rendered with the odd values.
+
+Test UIBT-155 found two traps in this list. [TEST]
+
+- A `defaultValue` that is an array breaks the build: `ERROR in Invalid character in name: 0`. Write an array default as a JSON string. An object default that holds an array is fine.
+- An object `defaultValue` goes into `sys_ux_lib_component_attr.default_value` as Java map text, for example `{width=640, list=[1, 2]}`. `sys_ux_macroponent.props` keeps the JSON type.
+
+Some keys reach `sys_ux_macroponent.props` only: `description`, `selectable`, `typeMetadata`, `interfaceApiName` and `interfacePropName`. The tool drops `disabled` and unknown keys. Section 12.5.8 has the full table.
 
 `typeMetadata` has these keys in the sources. [GH] [SHARE]
 
@@ -1103,9 +1119,17 @@ The CLI package settles which key to use. [NPM]
 - In version 24.0.1, the schema requires `name` and allows no unknown key in an action.
 - So the form `"action": "EVENT_FIRED"` fails the strict check of that version.
 - The code that builds the records still reads `action || name`. So the old key works when the strict check is off.
-- In version 30.2.0, an action can also be a plain string, and the schema allows unknown keys.
+- In version 30.2.0, the schema allows an action as a plain string, and it allows unknown keys.
 
 A new manifest uses `name`. [NPM]
+
+Test UIBT-155 ran these forms with CLI 30.2.0. [TEST]
+
+- **A plain string writes nothing.** `"UIBM_KA#STRING_ACTION"` passed the schema. The tool wrote no `sys_ux_event` row and printed no message. Do not use the form.
+- **`action` in place of `name` fails the strict check in 30.2.0 too.** The deploy stopped with `actions[4].name is required`. With `--strict-validate-now-ui-json=false` the same manifest deployed, and the event row was written.
+- **One event name in two components of one project gives one row.** The last definition wins. Both macroponents point at that row. The tool prints three [WARNING] lines.
+- `label` is optional. Without it `sys_ux_event.sys_name` is empty.
+- No variant wrote a `sys_ux_lib_component_action` row.
 
 A payload field has these keys. [GH]
 
@@ -1188,8 +1212,9 @@ In version 24.0.1, the schema is in the npm package `@servicenow/cli-metadata-tr
 Version 30.2.0 has the same shapes with slightly looser rules. [NPM]
 A second rule set is in `@servicenow/component-schema-validation`. This project did not read it. [UNSURE]
 
-A failed check stops the deploy. [NPM]
-The option `--strict-validate-now-ui-json=false` turns the stop off. [NPM]
+A failed check stops the deploy. [NPM] [TEST]
+The option `--strict-validate-now-ui-json=false` turns the stop off. [NPM] The errors then print as "now-ui schema validation warnings". [TEST]
+`generate-update-set` has no strict option. [TEST] In test UIBT-155 it printed the schema errors and still wrote the file. Of 12 manifests with a schema error, 10 gave a file. Two broke the build with a JavaScript error.
 
 **Top level.** [NPM]
 
@@ -1225,16 +1250,16 @@ The option `--strict-validate-now-ui-json=false` turns the stop off. [NPM]
 The current template also has a `shortcuts` part. [NPM]
 The generator leaves out `shortcuts` and `suspendOnViewChange` when it runs for the public CLI. [NPM]
 
-Three of these keys have a likely match in the table `sys_ux_lib_component` (section 12.8.3).
+Four of these keys match fields of the table `sys_ux_lib_component` (section 12.8.3). Test UIBT-155 proved all four. [TEST]
 
-| Manifest key | Likely field | Evidence |
-|---|---|---|
-| `requiredSysProps` | `sys_ux_lib_component.required_sys_props` | [NPM] [PDI] [UNSURE] |
-| `glideUserPreferences` | `sys_ux_lib_component.required_user_prefs` | [NPM] [PDI] [UNSURE] |
-| `requiredTranslationKeys` | `sys_ux_lib_component.required_translation_keys` | [NPM] [PDI] [UNSURE] |
-| `suspendOnViewChange` | `sys_ux_lib_component.suspend_on_view_change` | [NPM] [PDI] [UNSURE] |
+| Manifest key | Field | Stored form | Evidence |
+|---|---|---|---|
+| `requiredSysProps` | `sys_ux_lib_component.required_sys_props` | One name on each line. `[]` gives an empty field. | [TEST] UIBT-155 |
+| `glideUserPreferences` | `sys_ux_lib_component.required_user_prefs` | One name on each line | [TEST] UIBT-155 |
+| `requiredTranslationKeys` | `sys_ux_lib_component.required_translation_keys` | `[{"message":"..."}]`. Strings only; an object is a schema error. | [TEST] UIBT-155 |
+| `suspendOnViewChange` | `sys_ux_lib_component.suspend_on_view_change` | `true` stays `true` | [TEST] UIBT-155 |
 
-The names match, but no source pair proves the mapping.
+The component keys `description` and `attributes` write nothing. The component object allows unknown keys, and the tool drops them with no message. An unknown key at the top level is a schema error. [TEST]
 
 **One property.** The schema of version 24.0.1 allows only these keys. [NPM]
 
@@ -1271,7 +1296,7 @@ The names match, but no source pair proves the mapping.
 
 The last four keys have the same names as fields of `sys_uib_toolbox_component` (section 12.8.10). [NPM] [PDI]
 The fields are `internal_component`, `config_layout`, `external_configuration_sources` and `scripted_config_policy`.
-No source pair proves the mapping. [UNSURE]
+Test UIBT-155 proved three of the four. [TEST] **`externalConfigSources` does nothing.** The schema has that name, but the record code reads `externalConfigurationSources`. Write `externalConfigurationSources`. Section 12.8.10 gives the detail.
 
 The reference on the developer site lists the same block for the release Brazil. [DOC] ([Configuring your component for UI Builder](https://developer.servicenow.com/dev.do#!/reference/next-experience/brazil/cli/ui-builder), read on 2026-11-28)
 
@@ -1281,6 +1306,93 @@ The reference on the developer site lists the same block for the release Brazil.
 - The page lists these `associatedTypes` values: `global.core`, `global.layout`, `global.visualization` and `global.landing-page`. We saw the last one on the page again. [DOC]
 - The page still tells the reader to click "Add Component" on a workspace landing page. That is text from the Quebec time. Do not read it as a description of UI Builder 30. [DOC]
 - The reference has no page on UI Builder pages, variants, upgrades or Store updates. This one page is its UI Builder content. This is reported by a search summary. [UNSURE]
+
+### 12.5.8 Every manifest key and the field it becomes (test UIBT-155)
+
+Test UIBT-155 ran on 2026-11-28 on dev435256 with `snc` and the extension `ui-component` 30.2.0. [TEST] It ran 11 deploy variants and 20 bad manifests. It read the rows after each deploy. The project is `tests/custom-component/uibm-ka`. The manifests, logs and rows are in `tests/uibt/UIBT-155/variants/`. Every row of these tables is [TEST], unless it says [NPM].
+
+**Top level.**
+
+| Key | Becomes | Notes |
+|---|---|---|
+| `scopeName` | `sys_app.scope`; `sys_scope` and `sys_package` of every row | More than 18 characters is a schema error. `generate-update-set` then cuts the name to 18 characters, with a warning. With no key, the update set file uses `sn_<package name with underscores>`. |
+| `components.<tag>` (the key) | `sys_ux_lib_component.tag` and `.sys_name`; the hash input of most sys_ids | A tag that does not start with the vendor prefix stops the deploy. `generate-update-set` writes the file with no message. A key with no code behind it still gets all its rows. |
+| an unknown key | nothing | Schema error, for example `"uibmTop" is not allowed`. |
+| `name` in `package.json` | `sys_app.name`, `sys_ux_lib_component.source_script_name`; `sys_ux_lib_asset.name` = `<package>/index` and `<package>/index.min.js.map` | |
+
+**`components.<tag>`.**
+
+| Key | Becomes | Notes |
+|---|---|---|
+| `id` | `sys_ux_lib_component.sys_id`, as written | Danger. A text such as `uibm-t155-ka-id` becomes the sys_id, and every link row uses it. Never use the key. |
+| `description` | nothing | Not in the update set file and not in any row. |
+| `attributes` | nothing | Not in the file and not in any row. |
+| `innerComponents` | `sys_ux_lib_component.inner_components`: a comma list of sys_ids, one md5 for each tag | Written also for tags that the code does not import and that do not exist. Nothing is checked. |
+| `slots` (list of strings) | `sys_ux_macroponent.root_component_definition` = `{"availableSlots":["header","footer"]}` | The deploy writes no `sys_ux_lib_component_slot` row. `generate-update-set` puts the slot rows in the file. Objects in the list are a schema error. |
+| `requiredSysProps` | `sys_ux_lib_component.required_sys_props`, one name on each line | `[]` gives an empty field. |
+| `glideUserPreferences` | `sys_ux_lib_component.required_user_prefs`, one name on each line | |
+| `requiredTranslationKeys` | `sys_ux_lib_component.required_translation_keys` = `[{"message":"..."}]` | Strings only. |
+| `suspendOnViewChange` | `sys_ux_lib_component.suspend_on_view_change` | |
+| an unknown key | nothing, with no message | |
+| (no `uiBuilder` block) | `sys_ux_macroponent` with `name` = the tag and `category` = `component`; no `sys_uib_toolbox_component` row | The tool prints that UI Builder cannot use the component. |
+
+**`uiBuilder`.**
+
+| Key | Becomes | Notes |
+|---|---|---|
+| `label` | `sys_ux_macroponent.name` and `.sys_name`; `sys_uib_toolbox_component.label` and `.sys_name` | Required. A new label updates the same rows. |
+| `icon` | `sys_uib_toolbox_component.icon` | Must be a string. |
+| `tileIcon` | one `db_image` row (`name` = `sn_tile_icon/<tag>.svg`) with one `sys_attachment` (`table_name` = `ZZ_YYdb_image`); `sys_uib_toolbox_component.image_icon` = the `db_image` sys_id | A missing file stops the build: "Tile Icon Validation Error". |
+| `description` | `sys_uib_toolbox_component.description` only | |
+| `category` | `sys_ux_macroponent.category` | The instance keeps only a known choice value. Default: `component`. |
+| `associatedTypes` | `sys_ux_macroponent.associated_types` (a sys_id list) | Seven known names (section 12.5.3). Other names are dropped with no message. |
+| `internalComponent` | `sys_uib_toolbox_component.internal_component` | |
+| `searchFacets` (list of strings) | one `sys_uib_search_facet_item_m2m_element` row for each name | The computed `search_facet_item` ids match no row of `sys_uib_search_facet_item` on dev435256. `--force` does not delete a removed facet row. |
+| `externalConfigSources` | nothing | The name in the schema. The record code does not read it. |
+| `externalConfigurationSources` | `sys_uib_toolbox_component.external_configuration_sources` (JSON text) | UI Builder shows each entry as a link under the Configure tab. |
+| `configLayout.layout` | `sys_uib_toolbox_component.config_layout` (JSON text of the list) | UI Builder then shows ONLY the listed properties. A section `title` needs 3 to 18 characters. |
+| `scriptedConfigPolicy` (path of a `.js` file) | `sys_uib_toolbox_component.scripted_config_policy` = the file text | Another file ending stops the build. |
+| `component_config` | `sys_uib_toolbox_component.component_config` (JSON text) | Default `{}`. |
+
+**`properties[]`.** Each property becomes one object in `sys_ux_macroponent.props`, one entry `"<name>":"@context/<name>"` in `sys_ux_macroponent.root_component_config`, and one `sys_ux_lib_component_attr` row.
+
+| Key | In `sys_ux_macroponent.props` | In `sys_ux_lib_component_attr` |
+|---|---|---|
+| `name` | `name` | `element`. Required. A name with hyphens is accepted. The same name twice gives no message. |
+| `label` | `label` | `label` and `column_label` |
+| `description` | `description` | not stored |
+| `fieldType` | `fieldType`, any string | `internal_type` = `boolean` for `boolean`, else `string` |
+| `defaultValue` | `defaultValue`, with its JSON type | `default_value` as text. An array breaks the build. |
+| `required` | `mandatory` | `mandatory` |
+| `readOnly` | `readOnly` | `read_only` |
+| `selectable` | `selectable` | not stored |
+| `typeMetadata` | `typeMetadata`, copied whole | not stored |
+| `interfaceApiName`, `interfacePropName` | copied | not stored |
+| `disabled`, unknown keys | dropped | not stored |
+| (always) | `valueType: "string"` | `max_length` 255, `order` 100, `active` true |
+
+**`actions[]`.**
+
+| Form | Becomes |
+|---|---|
+| an object with `name` | one `sys_ux_event` row: `event_name`, `label`, `description`, `props` (the payload fields), `schema_version` 1.0.0. Its sys_id goes into `sys_ux_macroponent.dispatched_events`. |
+| a `payload[]` field | `name`, `label`, `description`, `fieldType`, `typeMetadata`, `disabled`, plus `valueType: "string"` |
+| a plain string | no row and no message |
+| an object with `action` in place of `name` | schema error; the deploy stops |
+| one event name in two components | one row; the last definition wins |
+
+**Tables that the 30.2.0 deploy never wrote in this test:** `sys_ux_lib_component_slot`, `sys_ux_lib_component_action`, `sys_ux_lib_component_prop`, `sys_ux_lib_component_endpoint`, `sys_ux_lib_source_script`, `sys_ux_component_preset`, `sys_ux_client_script` and `sys_ux_atf_action`. The table `sys_ux_lib_component_slot` is in the `FILTER_RECORDS` list of the bundle. [NPM] The name `sys_ux_lib_component_prop` is not in the bundle at all (test UIBW-12). [TEST]
+
+**Deploy cases of test UIBT-155.** [TEST]
+
+- A redeploy without `--force`, after a property, an action, a slot and a facet were removed or renamed: `sys_ux_macroponent.props`, `root_component_config`, `dispatched_events` and `availableSlots` are clean. The old `sys_ux_lib_component_attr` rows, the old `sys_ux_event` rows and the old facet row stay as orphans. A renamed property gives a new attribute row next to the old one.
+- The same redeploy with `--force` deletes and makes again all attribute, event, macroponent, toolbox and link rows, with the same sys_ids. The orphans are gone. The orphan facet row stays.
+- Two components in one project work: two `sys_ux_lib_component` rows, two macroponents, two toolbox rows and two link rows that share one bundle asset.
+- The same tag from a second scope takes over the code of the first component (section 12.7.19).
+- Both components rendered on the page `/now/uibm-t155/home`, with no console error. UI Builder opened the page with no repair prompt.
+- The update set rows are in the `Default` set of each application. The DELETE rows of a forced deploy are in the Global `Default` set.
+
+**Not run:** `develop`, `now-cli` without `snc`, a move with the `Default` update set, the `shortcuts` key, lifecycle actions and slot children on a page. [UNSURE]
 
 ## 12.6 now-cli.json
 
@@ -1692,10 +1804,12 @@ Flags:
 | `--profile <name>` | `project`, `develop`, `deploy` | Picks the profile | [VID m0IgJA-F8ew 5:18] |
 | `--open` | `deploy` | Opens the browser. Version 30.2.0 ignores it. | [VID 4DcI7rAA3ls 0:58] [NPM] |
 | `--force` | `deploy` | Overwrites the component records. It also deletes other rows in the scope (section 12.7.9). | [VID 4DcI7rAA3ls 0:58] [NPM] |
-| `-fa` | `develop`, `deploy`, `generate-update-set` | Short form of `--fetch-assets-from-instance` (section 12.7.10) | [NPM] |
+| `--fa` | `develop`, `deploy`, `generate-update-set` | Short form of `--fetch-assets-from-instance` (section 12.7.10) | [NPM] [TEST] |
 
-One video has a deploy flag heard as "FA". That fits `-fa`. [VID ih39JwwYzdM 2:27]
-A community guide writes the flag as `--fa`. The package defines the alias as `-fa`. [GH] [NPM]
+One video has a deploy flag heard as "FA". That fits `--fa`. [VID ih39JwwYzdM 2:27]
+A community guide writes the flag as `--fa`. The package source reads like `-fa`. [GH] [NPM] Test UIBT-155 settled it: the help of `snc ui-component` shows `--fa`, with two hyphens. [TEST] The same holds for `--tc`, `--cb` and `--cc`.
+
+Test UIBT-155 read `snc ui-component --help`. [TEST] It lists five commands: `deploy` (second name `gd`), `develop` (`dev`), `generate-update-set` (`gus`, `generateUpdateSet`), `project` (`create`) and `capture-metrics` (`metrics`, `captureMetrics`). `login` answers with an empty help. `sync` is not a command here: the tool prints the main help.
 The developer stops the local server before a deploy. [VID 4DcI7rAA3ls 0:58]
 
 A full command list from one video description: [VID LJRnEvM7JFM 5:56]
@@ -1724,7 +1838,10 @@ The commands are the same under `now-cli` and under `snc ui-component`.
 | `capture-metrics` | `--enable`, `--disable` | [NPM] |
 | `sync` | Internal. It syncs npm dependency versions from the instance. | [NPM] [UNSURE] |
 
-Whether `sync` works through `snc ui-component` is not sure. [UNSURE]
+`sync` does not work through `snc ui-component`. Test UIBT-155 called it, and the tool printed the main help. [TEST]
+The help of `snc ui-component` writes the short options with two hyphens: `--fa`, `--tc`, `--cb` and `--cc`. The table above follows the package source. [TEST]
+`deploy` has the second name `gd`, and `generate-update-set` has the second name `gus`. [TEST]
+`--fa` and `--offline` together give "The options --fetch-assets-from-instance and --offline cannot be used together." [TEST]
 
 Defaults and help texts: [NPM]
 
@@ -1914,6 +2031,7 @@ Its error text names the "Ux Development plugin". It looks like an internal path
 The run then goes on. There is no rollback. [NPM]
 The run ends with "Finished deploying!". [NPM]
 So the end message does not prove that the CLI wrote every row.
+Test UIBT-155 and test UIBT-156 saw this three times. [TEST] Six inserts failed in one run, and empty attribute rows came from two others. All three runs ended with "Finished deploying!" (section 12.7.19).
 Version 30.2.0 adds a hint to open the "Node Log File Browser" on the instance. [NPM]
 
 **What the tool does not do.** [NPM]
@@ -1946,7 +2064,7 @@ Options in version 30.2.0: [NPM]
 
 | Option | Short form | What it does |
 |---|---|---|
-| `--fetch-assets-from-instance` | `-fa` | Takes assets from the instance during the build |
+| `--fetch-assets-from-instance` | `--fa` | Takes assets from the instance during the build |
 | `--offline` | none | "will not connect to the current host during the update set process, skipping validation" |
 | `--type-check` | `-tc` | Type check; default `true` |
 
@@ -1957,10 +2075,18 @@ The DRAWER file from ServiceNow Share has this file name pattern. [SHARE]
 Its file name is `sys_remote_update_set_e43ea3a086fe4062b3b72101ed6d2589.xml`. [SHARE]
 Its description is `Automatically created by the CLI`. Section 12.8.12 describes the file. [SHARE]
 
-**The `-fa` option.** `-fa` is the short form of `--fetch-assets-from-instance`. [NPM]
+**The `--fa` option.** `--fa` is the short form of `--fetch-assets-from-instance`. [NPM] [TEST]
 Three commands of version 30.2.0 have it: `develop`, `deploy` and `generate-update-set`. [NPM]
 Its default is `false`. [NPM]
-The package does not explain the option beyond its name. [UNSURE]
+The help text says: "Fetch the assets of optional dependency packages from the configured instance." [TEST] What it fetches in detail was not seen. [UNSURE] For a project with no `@servicenow/now-*` dependency, `--fa` gave the same file as the plain run (test UIBT-155). [TEST]
+
+**What test UIBT-155 saw of `generate-update-set`.** [TEST]
+
+- It writes `.now-cli/sys_remote_update_set_<id>.xml` and removes the older file.
+- Offline it invents the `sys_app` sys_id. Online it uses the real one.
+- It does not stop on a schema error. It prints the errors and still writes the file.
+- It puts `sys_ux_lib_component_slot` rows in the file. The deploy does not write them (section 12.5.8).
+- `deploy` does not write `.now-cli`.
 A community guide uses it so that the build takes `@servicenow/now-*` components from the instance (section 12.11.3). [GH]
 One speaker named "Fetch from instance" as a plan at an earlier time (section 12.13). [VID 06CGO3sGKBI 21:54]
 
@@ -2705,6 +2831,29 @@ Round 9 proves four points. [TEST]
 
 So a non-admin developer can deploy with `snc`, but an administrator must create the scope first. [TEST] The developer can also create the scope in a browser session, with an app creator role. The tool cannot do it for that developer. The developer needs `ui_builder_admin`, `snc_basic_auth_api_access` and the two read rules above.
 
+**Fault 1: a deploy into an admin-made scope passes, but the rows are empty (test UIBT-156).** [TEST] The sentence above is true for the end message only. The role-only user `uibm.roletest` deployed into `x_906694_uibm_ka`, a scope that `admin` had made.
+
+- Both runs, with and without `--force`, printed "Finished deploying!".
+- After the forced run all 21 `sys_ux_lib_component_attr` rows were empty. `element`, `label`, `column_label`, `internal_type`, `model` and `default_value` held nothing. `name` was `var__m_sys_ux_lib_component_attr_`. The tool printed no error for them.
+- The update of `sys_uib_search_facet_item_m2m_element` failed with 403 in both runs. The delete of the old `sys_attachment` failed with 403. The tile icon then had two attachments.
+- The cause is in the ACL tables. The row rules of `sys_ux_lib_component_attr` carry `ui_builder_admin`. The field rules come from the parent tables: `var_dictionary.*` (create and write) and `sys_dictionary.*` (write). The user holds none of their roles. So the Table API saves the row and drops the field values, with an HTTP success.
+- The same user wrote good rows in `x_906694_uibm_rf`, a scope that the user had made. There the user is a delegated developer. So the result depends on who made the scope.
+- The component still rendered, and UI Builder still showed its properties. Both read `sys_ux_macroponent.props`.
+- An `admin` deploy with `--force` repaired the rows (test UIBT-155, variant 11).
+
+So check the attribute rows after a deploy by a user without the role `admin`. Do not trust the end message.
+
+**Fault 2: one tag in two scopes replaces the code (test UIBT-155).** [TEST] A second project used the tag `x-906694-uibm-kb` of the first project, with the scope `x_906694_uibm_kc`.
+
+- The tool looks for old rows only in its own scope. So it tries to create the rows again.
+- Six inserts fail with "403 Error during insert", because the sys_ids exist. No row of the first scope changes.
+- The tool writes its own two bundle assets. It also writes one `sys_ux_lib_component_m2m_asset` row. That row links the component of the FIRST scope to the NEW bundle.
+- At run time the tag then runs the code of the second project. The test page showed the text of the second project.
+- The run still ends with "Finished deploying!".
+- To repair it, delete that one `sys_ux_lib_component_m2m_asset` row.
+
+So a user who can deploy into any scope can replace the code of a component of another scope. Never reuse a component tag across scopes. Chapter 15, section 15.14, has the security view.
+
 
 ## 12.8 What a deploy creates
 
@@ -2995,6 +3144,7 @@ The DRAWER file was committed on dev435256 on 2026-11-28 (test UIBT-105). [TEST]
 - So UI Builder 30.1.12 reads slots from `sys_ux_macroponent.root_component_definition.availableSlots`. It needs no slot rows.
 - The tables with this name prefix on the instance are `sys_ux_lib_component`, `sys_ux_lib_component_attr`, `sys_ux_lib_component_prop`, `sys_ux_lib_component_action`, `sys_ux_lib_component_endpoint` and `sys_ux_lib_component_m2m_asset`.
 - A component built with a current CLI cannot be installed on this instance as a clean update set. Each slot row needs a skip.
+- Test UIBT-155 confirmed this from the other side. [TEST] The update set file of CLI 30.2.0 holds the slot rows (2 for 2 slots). The deploy of the same version leaves them out: the table is in the `FILTER_RECORDS` list of the bundle. [NPM]
 
 ### 12.8.8 sys_ux_event and sys_ux_lib_component_action
 
@@ -3180,35 +3330,55 @@ sys_attachment   file_name = sn_tile_icon/x-363288-uib-drawer.svg   table_name =
 sys_attachment_doc   data = H4sIAAAA...   (gzip, base64)   position = 0   length = 356
 ```
 
-The image name has the form `sn_tile_icon/<tag>.svg`. [SHARE]
+The image name has the form `sn_tile_icon/<tag>.svg`. [SHARE] Test UIBT-155 saw the same form on dev435256. [TEST]
+
+**The manifest keys of the toolbox row (test UIBT-155).** [TEST]
+
+| `uiBuilder` key | Field |
+|---|---|
+| `internalComponent` | `sys_uib_toolbox_component.internal_component` |
+| `configLayout.layout` | `sys_uib_toolbox_component.config_layout`, as JSON text |
+| `externalConfigurationSources` | `sys_uib_toolbox_component.external_configuration_sources`, as JSON text |
+| `externalConfigSources` | nothing. The schema has this name, but the record code does not read it. |
+| `scriptedConfigPolicy` | `sys_uib_toolbox_component.scripted_config_policy` = the text of the `.js` file |
+| `component_config` | `sys_uib_toolbox_component.component_config`, default `{}` |
+| `searchFacets` | one `sys_uib_search_facet_item_m2m_element` row for each name, with `target_id` = the toolbox row |
+
+- `configLayout` hides every property that it does not list. With three listed properties, the panel showed 3 of 21.
+- UI Builder shows each external source as a link under the Configure tab.
+- The computed `search_facet_item` ids match no `sys_uib_search_facet_item` row on dev435256. So the facet rows point at nothing there.
 
 ### 12.8.11 From now-ui.json to records
 
 The QuizNow repository has the manifest and the deployed records side by side. [GH]
-This table joins the two. Rows with [UNSURE] have no such pair as proof.
+This table joins the two. Test UIBT-155 checked every row with CLI 30.2.0 (section 12.5.8). [TEST]
 
 | `now-ui.json` key | Record field | Evidence |
 |---|---|---|
 | `scopeName` | `sys_app.scope`; `sys_scope` of every record | [GH] [SHARE] |
 | `components` key (the tag) | `sys_ux_lib_component.tag` | [GH] |
-| `innerComponents` | `sys_ux_lib_source_script.inner_components` | [GH] [UNSURE] |
+| `innerComponents` | `sys_ux_lib_component.inner_components`: a list of md5 sys_ids, one for each tag (CLI 30.2.0). The older reading was `sys_ux_lib_source_script.inner_components`. | [GH] [TEST] |
 | `uiBuilder.label` | `sys_ux_macroponent.name`, `sys_uib_toolbox_component.label` | [GH] |
 | `uiBuilder.description` | `sys_uib_toolbox_component.description` | [SHARE] [NPM] |
 | `uiBuilder.icon` | `sys_uib_toolbox_component.icon` | [GH] [NPM] |
 | `uiBuilder.tileIcon` | `db_image` row and `sys_uib_toolbox_component.image_icon` | [SHARE] [NPM] |
-| `uiBuilder.category` | `sys_ux_macroponent.category` | [GH] |
+| `uiBuilder.category` | `sys_ux_macroponent.category`; the instance keeps only a known choice value | [GH] [TEST] |
 | `uiBuilder.associatedTypes` | `sys_ux_macroponent.associated_types` | [GH] [PDI] |
 | `properties[]` | One object in `sys_ux_macroponent.props` (plus `valueType`) | [GH] |
 | `properties[].name` | `sys_ux_lib_component_attr.element`; one `@context/<name>` entry in `root_component_config` | [GH] |
 | `properties[].label` | `sys_ux_lib_component_attr.label` | [GH] |
-| `properties[].required` | `mandatory` in `sys_ux_macroponent.props` | [SHARE] [UNSURE] |
-| `actions[].name` | `sys_ux_event.event_name`; `sys_ux_lib_component_action.name` (older set) | [GH] |
+| `properties[].required` | `mandatory` in `sys_ux_macroponent.props` and `sys_ux_lib_component_attr.mandatory` | [SHARE] [TEST] |
+| `actions[].name` | `sys_ux_event.event_name`; `sys_ux_lib_component_action.name` (older set; CLI 30.2.0 wrote no such row) | [GH] [TEST] |
 | `actions[].label` | `sys_ux_event.label` | [GH] |
 | `actions[].description` | `sys_ux_event.description`; `sys_ux_lib_component_action.description` | [GH] |
 | `actions[].payload[]` | One object in `sys_ux_event.props` (plus `valueType`) | [GH] [NPM] |
 | (all actions) | `sys_ux_macroponent.dispatched_events`, from CLI version 24 | [GH] [NPM] |
 | `properties[].fieldType` | `sys_ux_lib_component_attr.internal_type`: `boolean` or `string` | [NPM] |
-| `slots[]` | `sys_ux_lib_component_slot` rows; also `root_component_definition.availableSlots`. The DRAWER file, a CLI build of 2025, has both (test UIBT-105). | [NPM] [TEST] |
+| `slots[]` | The deploy of 30.2.0 writes `root_component_definition.availableSlots` only (test UIBT-155). `generate-update-set` also puts `sys_ux_lib_component_slot` rows in the file. The DRAWER file, a CLI build of 2025, has both (test UIBT-105). | [NPM] [TEST] |
+| `properties[].readOnly` | `readOnly` in `sys_ux_macroponent.props`; `sys_ux_lib_component_attr.read_only` | [TEST] |
+| `requiredSysProps`, `glideUserPreferences`, `requiredTranslationKeys`, `suspendOnViewChange` | `sys_ux_lib_component.required_sys_props`, `.required_user_prefs`, `.required_translation_keys`, `.suspend_on_view_change` | [TEST] |
+| `uiBuilder.internalComponent`, `configLayout`, `externalConfigurationSources`, `scriptedConfigPolicy` | the fields of `sys_uib_toolbox_component` of the same names (section 12.8.10) | [TEST] |
+| `id` (component level) | `sys_ux_lib_component.sys_id`, as written. Never use it. | [TEST] |
 
 The CLI package confirms the main rows for version 24.0.1 (section 12.7.9). [NPM]
 The md5 rule in section 12.8.13 gives the `sys_id` of the main records.
@@ -3704,7 +3874,7 @@ export default servicenowUiRendererSnabbdom.default || servicenowUiRendererSnabb
 ```
 
 The guide then deploys with `snc ui-component deploy --fa`. [GH]
-The flag is the option `--fetch-assets-from-instance`, short form `-fa` (section 12.7.10). [NPM]
+The flag is the option `--fetch-assets-from-instance`, short form `--fa` (section 12.7.10). [NPM] [TEST]
 The CLI package of version 30.2.0 has the option on `develop`, `deploy` and `generate-update-set`. [NPM]
 So the option is real. The rest of the setup has no ServiceNow source in this book. [UNSURE]
 
@@ -3771,7 +3941,7 @@ The page that uses the component moves through source control. Each repository h
 | 4 | The scope must start with the vendor prefix of the instance for a deploy. | [VID aq5Ww9NPXEc 22:11] |
 | 5 | The scope name has at most 18 characters with the prefix. | [VID 6MbgVMrB8vo 23:28] [NPM] [DOC] |
 | 6 | A tag needs a hyphen and cannot start with a digit. | [VID 57kbG-dRxJ4 4:52] [PDI] |
-| 7 | "A scope can contain only one top-level component." A project deploys as one component made of sub-components. | [VID 57kbG-dRxJ4 17:53] |
+| 7 | A 2020 speaker said: "A scope can contain only one top-level component." This is wrong for CLI 30.2.0. Test UIBT-155 deployed two components from one project into one scope. They share one bundle asset. | [VID 57kbG-dRxJ4 17:53] [TEST] |
 | 8 | Old CLI versions need a certain Node.js version: 12, 14 or 16. The template of 30.2.0 says 22. Node 26 worked with 30.2.0 in the test. | section 12.7.12 [TEST] |
 | 9 | Old CLI versions were tied to one platform release. | [VID ydtlrsFjwBA 6:06] |
 | 10 | The local server does not run UI Builder data resources. | [VID aq5Ww9NPXEc 24:16] |
@@ -3784,15 +3954,18 @@ The page that uses the component moves through source control. Each repository h
 | 17 | `deploy --force` deletes every `sys_ux_macroponent` row of the scope that is not in the build. Pages of that scope are lost. A test deleted a live page variant this way, with no warning. | [NPM] [TEST] (sections 12.7.9 and 12.7.16) |
 | 18 | A deploy has no rollback. The CLI logs a failed record and goes on. | [NPM] |
 | 19 | The tool makes no update set call. The instance records the deploy in a `Default` update set of the new application. A move by file uses `generate-update-set`. A move with the `Default` set is not tested. | [NPM] [TEST] |
-| 20 | The `sys_id` of a component comes from its tag. Two projects with one tag collide on an instance. | [NPM] |
-| 21 | The CLI makes one `sys_ux_event` row for each event name in a project. | [NPM] |
+| 20 | The `sys_id` of a component comes from its tag. Two projects with one tag in two scopes do not overwrite rows: the inserts of the second deploy fail with 403. But the second bundle takes over the tag at run time through one new `sys_ux_lib_component_m2m_asset` row. The run still prints "Finished deploying!". Never reuse a tag across scopes (section 12.7.19). | [NPM] [TEST] |
+| 21 | The CLI makes one `sys_ux_event` row for each event name in a project. When two components define one name, the last definition wins (test UIBT-155). | [NPM] [TEST] |
 | 22 | The current CLI rejects the `now-cli.json` of old projects. | [NPM] (section 12.6) |
 | 23 | The CLI of 24.0.1 accepts only seven `associatedTypes` names. It drops other names with no message. | [NPM] |
 | 24 | The current CLI expects the program `snc`. `now-cli login` no longer logs in. | [NPM] (section 12.7.4) |
 | 25 | The CLI collects usage metrics unless the developer turns them off. | [NPM] |
-| 26 | The role `ui_builder_admin` alone is not enough for a deploy. It passes the ACLs of the component tables, but it cannot make a scope, filter `sys_app` by `sys_app.scope` or read the company code property. The filter fails on a query ACL rule. [PDI] The test used impersonation, not a real login. Three other roles pass the app creator call (section 12.7.17). | [TEST] (section 12.7.16) |
+| 26 | The role `ui_builder_admin` alone is not enough for a deploy. It passes the ACLs of the component tables, but it cannot make a scope, filter `sys_app` by `sys_app.scope` or read the company code property. The filter fails on a query ACL rule. [PDI] The test used impersonation, not a real login. Three other roles pass the app creator call (section 12.7.17). With two read rules the role can deploy into an existing scope (section 12.7.19). But in a scope that `admin` made, the run prints "Finished deploying!" and writes empty `sys_ux_lib_component_attr` rows. The field ACLs of `var_dictionary.*` and `sys_dictionary.*` drop the values (test UIBT-156). | [TEST] (sections 12.7.16 and 12.7.19) |
+| 27 | The manifest key `id` sets the `sys_id` of the component as written, also a text that is not 32 hex characters. Never use it. | [TEST] (section 12.5.8) |
+| 28 | The key `externalConfigSources` of the schema writes nothing. A plain-string action writes nothing. An array `defaultValue` breaks the build. | [TEST] (section 12.5.8) |
+| 29 | The deploy of 30.2.0 writes no `sys_ux_lib_component_slot` row, and no `sys_ux_lib_component_prop` row. | [TEST] [NPM] (section 12.5.8, test UIBW-12) |
 
-Limit 7 has a second reading in the sources. [GH]
+Limit 7 has a second reading in the sources. [GH] Test UIBT-155 confirms it. [TEST]
 The sample project `now-experience-component-examples` lists several component keys under one `scopeName`. [GH]
 The loop91 application holds six components. [GH]
 So one scope can hold more than one registered component in practice.
@@ -3887,6 +4060,10 @@ The test proves a nearby fact only. A second CLI deploy updates the rows that th
 - Write `uiBuilder.label` in every manifest. For CLI 24, also write `uiBuilder.icon` as a string.
 - Use only `associatedTypes` names from the list in section 12.5.3.
 - Keep `scopeName` at 18 characters or fewer.
+- Never write the component key `id` in a manifest. It sets the `sys_id` as written (test UIBT-155). [TEST]
+- Never reuse a component tag across scopes. The second deploy takes over the code of the first component (test UIBT-155). [TEST]
+- Write `externalConfigurationSources`, not `externalConfigSources`. Write an array default as a JSON string. [TEST]
+- After a deploy by a user without the role `admin`, check that the `sys_ux_lib_component_attr` rows are not empty (test UIBT-156). [TEST]
 
 **A transpiler can write the manifest and the source.** `now-ui.json` and `index.js` are plain text. [GH] [NPM]
 Section 12.5.7 gives the schema of the manifest. Section 12.4 gives the grammar of the source.
@@ -3906,18 +4083,18 @@ Chapter 4 covers how a page composition refers to a component.
 | 1 | Which release moved the code from `sys_ux_lib_source_script` to `sys_ux_lib_asset`? | The record set depends on it. Version 30.2.0 writes assets only. [TEST] The first version that did so is still not known. |
 | 2 | Which releases have the table `sys_ux_lib_component_slot`? | The instance dev435256 lacks it. A CLI build of 2025 writes it. A commit works after the slot rows are skipped (test UIBT-105). [TEST] The release that adds the table is not known. |
 | 3 | What do `sys_ux_lib_component.specialized` and `iconLabel` do? | Only the CLI file has them. |
-| 4 | What is the full list of `fieldType` and `uiBuilder.category` values? Which `associatedTypes` names does CLI 30.2.0 know? | The schema takes any `fieldType` string. CLI 24.0.1 knows seven type names (section 12.5.3). |
-| 5 | Which `now-ui.json` key marks a property as translatable? Does `slots[]` fill both the slot rows and `availableSlots`? | The schema has `slots[]`, but no manifest in the sources uses it. |
+| 4 | What is the full list of `fieldType` and `uiBuilder.category` values? Which `associatedTypes` names does CLI 30.2.0 know? | PARTLY ANSWERED [TEST] by test UIBT-155. CLI 30.2.0 knows the same seven type names as 24.0.1. The tool and the instance accept any `fieldType` string, so no list comes from the CLI. The instance keeps only a known `category` choice value; section 12.5.8 lists them. |
+| 5 | Which `now-ui.json` key marks a property as translatable? Does `slots[]` fill both the slot rows and `availableSlots`? | The slot part is ANSWERED [TEST] by test UIBT-155: the deploy fills `availableSlots` only; `generate-update-set` writes both. The key for translation is still open. [UNSURE] |
 | 6 | Closed. A manifest uses `actions[].name`. CLI 24.0.1 rejects `action` in the strict check (section 12.5.5). | |
-| 7 | What does `innerComponents` do at run time? | An empty list still worked. |
+| 7 | What does `innerComponents` do at run time? | An empty list still worked. Test UIBT-155: it fills `sys_ux_lib_component.inner_components`, and a list with a missing package did not stop the render. [TEST] More is not known. [UNSURE] |
 | 8 | What are the options of `createGraphQLEffect`? | No source shows it. |
 | 9 | What are the other lifecycle actions and their payloads? | The sources show three names only. |
 | 10 | Closed. The instance records the Table API writes of a deploy in `sys_update_xml`. The rows are in a `Default` update set of the new application (section 12.7.14). [TEST] | The tool makes no update set call (section 12.7.9). [NPM] |
-| 11 | Closed in part. `-fa` is `--fetch-assets-from-instance` (section 12.7.10). What the option fetches in detail is still open. | The package gives the name and no more. |
+| 11 | Closed in part. `--fa` is `--fetch-assets-from-instance` (section 12.7.10). The help text says it fetches "the assets of optional dependency packages" (test UIBT-155). [TEST] What it fetches in detail is still open. | |
 | 12 | Does the platform check the tag prefix on import of an update set? | The TUI recipe leaves the tag as it is. |
-| 13 | Is `mandatory` in `sys_ux_macroponent.props` filled from `required` in the manifest? | No source pair proves it. |
+| 13 | Closed. `required: true` gives `"mandatory": true` in `sys_ux_macroponent.props` and `mandatory` = true on the attribute row (test UIBT-155). [TEST] | |
 | 14 | Which scope prefixes the API name of a component event on a page: the component scope or the page scope? | The Menu Builder page uses `x_759224_menu_bu_0`, but the manifest says `x_759224_menu_bu_1`. |
-| 15 | Closed in part. Section 12.8.14 shows what `sys_ux_lib_component_prop`, `sys_ux_lib_component_endpoint` and `sys_ux_lib_presource` hold. Can a custom component use them? | CLI 24.0.1 does not write them. The manifest keys of 30.2.0 are not traced to tables. |
+| 15 | Closed in part. Section 12.8.14 shows what `sys_ux_lib_component_prop`, `sys_ux_lib_component_endpoint` and `sys_ux_lib_presource` hold. Can a custom component use them? | CLI 24.0.1 does not write them. CLI 30.2.0 does not write them either: the name `sys_ux_lib_component_prop` is not in its bundle (test UIBW-12). [TEST] Test UIBT-155 traced the manifest keys of 30.2.0 to tables (section 12.5.8). [TEST] |
 | 16 | Do the pretty-printed and the minified JSON styles both load? | This project has no import test for the Share files. |
 | 17 | What is in the `snc` download, and how does `snc` hand the login to the npm package? | Nobody opened the program. The test shows only where `snc` keeps a profile and its password (section 12.7.4). [TEST] |
 | 18 | Closed for one date. On 2026-11-27, `snc extension add --name ui-component` installed version 30.2.0. [TEST] | Whether `snc` takes `latest` or a pinned version is not known. |
@@ -3925,7 +4102,7 @@ Chapter 4 covers how a page composition refers to a component.
 | 20 | Does the instance need the "CLI Metadata" Store application for the extension? | No document read here says so. |
 | 21 | Closed. `sys_created_by` does not stay `tectonic`. After the test deploy with 30.2.0 it was `admin`, the login user. [TEST] | The payload of 24.0.1 sets `tectonic`. [NPM] |
 | 22 | Closed. `--force` in 30.2.0 deletes and recreates rows, and it deletes other rows of the scope (section 12.7.15). [TEST] | It updates `sys_ux_lib_asset` and `sys_ux_lib_component` in place. [TEST] |
-| 23 | Which role is the smallest one that can deploy? | Part answered. `admin` works. [TEST] `ui_builder_admin` is enough for the record writes only. It gets 403 on `/api/now/appcreator` and on a `sys_app` query by scope, and it cannot read the company code property (section 12.7.16). [TEST] The `sys_app` 403 is a query ACL failure on `sys_app.scope`, not a plain read failure. [PDI] A real `snc` deploy with that role fails at the `sys_app` read (section 12.7.18). [TEST] Round 6 showed the fix: two read rules, on `sys_app` and on `sys_app.scope`. With them the role can deploy into an existing scope, and no query ACL is needed (section 12.7.19). [TEST] Round 4 found three roles that pass the app creator call: `sn_g_app_creator.app_creator`, `sn_app_eng_studio.user` and `app_engine_admin` (section 12.7.17). [TEST] `delegated_developer` does not pass. [TEST] With such a role the user still gets 403 on the `sys_app` query by scope, and still cannot read the company code property. [TEST] Rounds 6 and 7 settled most of it. With two read rules on `sys_app`, a non-admin user can deploy into an existing scope. [TEST] The tool cannot create a new scope for that user. Round 9 found the cause: `POST /api/now/appcreator` answers 400 for a non-admin user in a REST session and 201 for the same user in a browser session. So the `snc` tool is not at fault, and an administrator must create the scope first (section 12.7.19). [TEST] Why the platform refuses the REST session is not known. [UNSURE] The tests of the other roles used impersonation, not a real `snc` login. |
+| 23 | Which role is the smallest one that can deploy? | Part answered. `admin` works. [TEST] `ui_builder_admin` is enough for the record writes only. It gets 403 on `/api/now/appcreator` and on a `sys_app` query by scope, and it cannot read the company code property (section 12.7.16). [TEST] The `sys_app` 403 is a query ACL failure on `sys_app.scope`, not a plain read failure. [PDI] A real `snc` deploy with that role fails at the `sys_app` read (section 12.7.18). [TEST] Round 6 showed the fix: two read rules, on `sys_app` and on `sys_app.scope`. With them the role can deploy into an existing scope, and no query ACL is needed (section 12.7.19). [TEST] Round 4 found three roles that pass the app creator call: `sn_g_app_creator.app_creator`, `sn_app_eng_studio.user` and `app_engine_admin` (section 12.7.17). [TEST] `delegated_developer` does not pass. [TEST] With such a role the user still gets 403 on the `sys_app` query by scope, and still cannot read the company code property. [TEST] Rounds 6 and 7 settled most of it. With two read rules on `sys_app`, a non-admin user can deploy into an existing scope. [TEST] The tool cannot create a new scope for that user. Round 9 found the cause: `POST /api/now/appcreator` answers 400 for a non-admin user in a REST session and 201 for the same user in a browser session. So the `snc` tool is not at fault, and an administrator must create the scope first (section 12.7.19). [TEST] Why the platform refuses the REST session is not known. [UNSURE] The tests of the other roles used impersonation, not a real `snc` login. Test UIBT-156: in a scope that `admin` made, the run ends with "Finished deploying!" but the `sys_ux_lib_component_attr` rows are empty (section 12.7.19). [TEST] |
 | 24 | What is `POST /api/now/v1/ux-auto-deploy` for? | It is in the bundle of 30.2.0. |
 | 25 | What text does the CLI hash for the ids of attribute, toolbox, asset and slot rows? | The notes give the rule for three record types only (section 12.8.13). The test shows that the other ids are stable across two deploys. [TEST] |
 | 26 | Which Node.js and npm versions does 30.2.0 need? | The template says Node 22 or higher. Node v26.10.0 with npm 11.19.1 worked. [TEST] The lowest version that works is not known. |
@@ -3936,7 +4113,7 @@ Round 2 closed question 22. Rounds 2 and 3 gave part of an answer to question 23
 Rounds 5 to 9 answered the rest of question 23. [TEST] With `ui_builder_admin`, `snc_basic_auth_api_access` and two read rules on `sys_app`, a non-admin user can deploy into an existing scope.
 The same user cannot create a scope with the tool, because the app creator refuses a non-admin user in a REST session. An administrator must create the scope first (section 12.7.19).
 One part stays open: why the platform refuses the REST session. [UNSURE]
-Question 13 stays open. Sections 12.7.14 to 12.7.19 and 12.17 give the results.
+Test UIBT-155 closed question 13 and gave part of an answer to questions 4, 5, 7, 11 and 15. [TEST] Test UIBT-156 added a limit to the answer of question 23: in a scope that `admin` made, the role-only deploy writes empty attribute rows (section 12.7.19). [TEST] Sections 12.5.8, 12.7.14 to 12.7.19 and 12.17 give the results.
 
 ## 12.17 Worked example: the test project uibm-hello
 

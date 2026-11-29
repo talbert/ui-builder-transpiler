@@ -56,7 +56,7 @@ The request follows the same chain at run time.
 
 ![Request flow from the URL to the rendered page](../diagrams/ch02-request-flow.svg)
 
-The flow diagram shows a logical order. Tests UIBT-106 and UIBT-112 show one fact about the real order. [TEST] The access check does not stop the load. For a refused user the shell, the shell calls and the data call of the page all answer HTTP 200, with data. The refusal is drawn in the content area afterwards. We did not find the call that carries the decision. [UNSURE]
+The flow diagram shows a logical order. Tests UIBT-106 and UIBT-112 show one fact about the real order. [TEST] The access check does not stop the load. For a refused user the shell, the shell calls and the data call of the page all answer HTTP 200, with data. The refusal is drawn in the content area afterwards. Test UIBT-200 found where the decision is carried. [TEST] It is in the HTML document of `GET /now/<path>/<route>`, not in an API call. In that document, `uxGlobals.experienceConfigs[...].appRouteConfiguration.forwardedRoutes` maps the refused route to `custom403`. The browser then loads the page macroponent "custom403". The same document holds an early data request for the real page (`forOffDocumentEvaluation`). That is why the page data still runs. Chapter 15, section 15.4.11, has the detail.
 So a refused page still runs its data resources. The route ACL protects the view, not the data (chapter 15, section 15.4.11). [TEST]
 
 ## 2.3 URL forms
@@ -186,7 +186,7 @@ The fields that drive the page load are few.
 
 One exported portal experience has `auth_routes` = `{"login":"login","logout": "login"}`. [GH] The values are `sys_ux_app_route.route_type` values of that portal. [GH] That portal row has an empty `parent_app`. [GH] A video says that a UI Builder portal opens outside the Unified Navigation frame. [VID rK7JuNJrLEw 49:55]
 
-The experience `nav/ui` on dev435256 has `auth_routes` = `{ "custom404":"custom404", "custom403":"custom403" }`. [PDI] So the JSON can also name routes for error pages. [PDI]
+The experience `nav/ui` on dev435256 has `auth_routes` = `{ "custom404":"custom404", "custom403":"custom403" }`. [PDI] So the JSON can also name routes for error pages. [PDI] Test UIBT-207 proved the three keys `custom404`, `custom403` and `login` on the Portal App Shell. [TEST] Each value is a route name of the same experience. The Workspace App Shell ignores the registry field (chapter 15, section 15.10.2).
 
 One video says the app configuration holds an "Auth route" JSON. [VID 6AXWj4RRiSs 3:15] The dictionary on dev435256 has `auth_routes` on `sys_ux_page_registry` and no such field on `sys_ux_app_config`. [PDI] This chapter follows the dictionary.
 
@@ -213,7 +213,18 @@ An access control list (ACL) rule guards the experience. UI Builder writes it wh
 
 All rows in this table are [TEST]. The test chose the role canvas_user in the Roles field. [TEST] The ACL name copies the URL, with dots in place of slashes. [TEST] Exported apps show the same pattern, for example `now.conference-notes.*`. [GH]
 
-The official text for the Roles field says: "If you leave this field empty, the experience is open to all logged-in users by default." [DOC] Test UIBT-09 does not support this for an experience with no route ACL of its own. [TEST] Test UIBS-11 ran the dialog with an empty Roles field. [TEST] The dialog still made the ACL `now.<path>.*`, with no role row. So an empty field does not mean "no ACL". Who can then open the page is not tested (chapter 15, section 15.1). [UNSURE] Chapter 15 covers the UX ACL types.
+The official text for the Roles field says: "If you leave this field empty, the experience is open to all logged-in users by default." [DOC] Test UIBT-09 does not support this for an experience with no route ACL of its own. [TEST] Test UIBS-11 ran the dialog with an empty Roles field. [TEST] The dialog still made the ACL `now.<path>.*`, with no role row. So an empty field does not mean "no ACL". Test UIBT-200 then opened four such experiences with real logins. [TEST] The ACL has the script `isLoggedIn()`. A logged-in user with no role passed the route check. A guest went to the login page. So the official text is right for an experience that Create made with an empty Roles field: every logged-in user gets in. Chapter 15, section 15.3.1, has the detail.
+
+**The security rule in one place.** Tests UIBT-106, UIBT-112, UIBT-200 and UIBT-207 give it. [TEST]
+
+- The route ACL protects the view. Table ACLs, field ACLs and data broker ACLs must protect the data.
+- A refused page still sends its data requests. Every call is HTTP 200.
+- A user with no table access gets no rows.
+- A refused user cannot run a transform data broker whose `execute` ACL needs a role that the user lacks. The answer is 403.
+- The route ACL gives the data no protection of its own. A refused user who holds the data broker role ran the data broker.
+- A data broker `execute` ACL with no role is open to every logged-in user, also to a refused one. A guest gets 403.
+
+Chapter 15 covers the UX ACL types.
 
 **Who gets in: the test with non-admin users.** Test UIBT-09 ran on 2026-11-28 on dev435256. [TEST] It opened pages as users with and without roles (section 15.4.9). The results are these. [TEST]
 
@@ -603,7 +614,7 @@ The same `route_type` can exist many times in one app configuration, under diffe
 
 A nested route does not always belong to the app configuration of its experience. The Cafeteria Management app on GitHub shows this. [GH] Its list page is a copy of a platform page template. [GH] UI Builder copied two nested routes with the page. [GH] Both routes name the copy as `parent_macroponent` and `modalContainerViewport` as the element id. [GH] One route has an empty `sys_ux_app_route.app_config`. [GH] The other route kept the `app_config` of Service Operations Workspace, `4d69d0ed73c4301045216238edf6a7ea`. [GH] So the parent macroponent ties a nested route to its page, and `app_config` can be empty or foreign. [GH]
 
-A GitLab export shows one more kind of route. [GH] The route has an empty `app_config`, and its `parent_macroponent` is the platform macroponent "Dashboard viewport". [GH] Its `route_type` is the generated id `cl39iuq7k0024396zn5k49gm7` and not a readable name. [GH] Two `sys_ux_route_permission` rows point to this route. [GH] One row has `type` = `write` and one user. The other row has `type` = `read` and no users, groups or roles. [GH] The note writer reads this as a dashboard that a user made, with its share list. [UNSURE] Chapter 3 gives the fields of `sys_ux_route_permission`.
+A GitLab export shows one more kind of route. [GH] The route has an empty `app_config`, and its `parent_macroponent` is the platform macroponent "Dashboard viewport". [GH] Its `route_type` is the generated id `cl39iuq7k0024396zn5k49gm7` and not a readable name. [GH] Two `sys_ux_route_permission` rows point to this route. [GH] One row has `type` = `write` and one user. The other row has `type` = `read` and no users, groups or roles. [GH] The note writer reads this as a dashboard that a user made, with its share list. Test UIBT-207 confirms the share list part. [TEST] The rows decide who can read or write the route record. An empty `read` row means nobody. The rows do not decide who can open a page (chapter 15, section 15.8.1). Chapter 3 gives the fields of `sys_ux_route_permission`.
 
 An older text here said that some routes have an empty `parent_macroponent` and a set element id. It named `collaborate` and `requestor-info` with the element `contextual_sidebar`. That was not exact. [PDI]
 These two Service Operations Workspace routes do name a parent. Their rows and their screens store the sys_id `fc319b36537030102d05ddeeff7b12bd`. No `sys_ux_macroponent` row on dev435256 has that sys_id. [PDI]
@@ -755,9 +766,12 @@ That test did not use audiences or inactive screens, and it did not delete the d
 **The complete rule.** Tests UIBT-109 and UIBT-115 ran on 2026-11-28 with real logins of four test users. [TEST] Test UIBT-109 used 20 routes. One rule fits all 60 results.
 
 1. Drop inactive screens.
-2. Drop screens whose audience the user is not in. A screen with no audience row fits everyone.
-3. Take the lowest `sys_ux_screen.order`.
-4. In a tie, take the lowest `sys_ux_screen.sys_id`.
+2. Drop screens whose audience the user is not in. A screen with no audience row fits everyone. If none is left, the user gets "Access Denied".
+3. Screens whose `sys_ux_screen.screen_condition` fits the route parameters come first. Drop screens whose condition does not fit. Screens with no condition come after all fitting ones. If only non-fitting screens are left, the user gets "Page not found".
+4. Inside the group, take the lowest `sys_ux_screen.order`.
+5. In a tie, take the lowest `sys_ux_screen.sys_id`.
+
+Test UIBT-206 added step 3 and tested the five steps together, in 10 routes that mix conditions, audiences and ties. [TEST] The server does the audience step: the HTML document lists only the screens that are left for this user. [TEST]
 
 - An audience gives no priority. A user in the audience of a variant with `order` 10 still gets the default variant with `order` 0. [TEST]
 - A user in two audiences of two variants with one `order` gets the variant with the lower sys_id. [TEST]
@@ -767,7 +781,7 @@ That test did not use audiences or inactive screens, and it did not delete the d
 - No active screen at all gives "Page not found". [TEST]
 - Scripted `sys_ux_screen_condition` rows on a top-level variant do nothing. A script that returns false did not hide the variant. The Table API refuses such rows through the business rule "Disallow scripted conditions for screens". An update set commit lets them in, and the run time ignores them. [TEST]
 
-The rule above is for screens with no `sys_ux_screen.screen_condition`. The earlier test shows how that string fits in: a matching condition ranks above `order`. Test UIBT-109 did not mix the two. [UNSURE] Chapter 15, section 15.6.8, has the result table.
+The earlier test showed how `sys_ux_screen.screen_condition` fits in: a matching condition ranks above `order`. Test UIBT-109 did not mix the two. Test UIBT-206 mixed them. [TEST] A fitting condition ranks above `order`, and above an audience variant with a lower order. The audience filter still comes first. A user in the audience, with a condition that does not fit and no default variant, gets "Page not found". Scripted `sys_ux_screen_condition` rows inside a viewport changed nothing when the nested page was opened by URL. [TEST] Chapter 15, section 15.6.8, has the result tables.
 
 A transpiler should give each variant of one collection a different order. It should not rely on the rule for equal orders. It should give the fallback variant no condition and no audience. The order of the fallback then does not matter against conditioned variants. [TEST] Against audience variants the order does matter: give the fallback the highest order (test UIBT-109, route `highaud`). [TEST]
 
@@ -1038,7 +1052,7 @@ The row has `scripted_condition` = true. Its `conditions_params_mapping` field f
 }
 ```
 
-The address names the data resource `sowrecordctrl` of the parent page. The screen "Playbook SNC" has a second `sys_ux_screen_condition` row. That row has no mapping and `is_result_memoizable` = true. Its script checks two plugins with `GlidePluginManager.isActive`. The notes do not show how the platform joins two condition rows of one screen. [UNSURE] Test UIBT-109 confirms the shape of such rows (`script`, `scripted_condition`, `is_result_memoizable`). [TEST] On a top-level screen two rows, like one row, have no effect. Inside a viewport, where the business rule allows them, the join is not tested. [UNSURE]
+The address names the data resource `sowrecordctrl` of the parent page. The screen "Playbook SNC" has a second `sys_ux_screen_condition` row. That row has no mapping and `is_result_memoizable` = true. Its script checks two plugins with `GlidePluginManager.isActive`. The notes do not show how the platform joins two condition rows of one screen. [UNSURE] Test UIBT-109 confirms the shape of such rows (`script`, `scripted_condition`, `is_result_memoizable`). [TEST] On a top-level screen two rows, like one row, have no effect. Test UIBT-206 wrote such rows inside a viewport, where the business rule allows them. [TEST] One row and two rows both had no effect when the nested page was opened by URL. So the join is still not known. A viewport that is loaded by a handler or by tabs was not tested. [UNSURE]
 
 ### 2.14.7 Tabs in the shell
 
@@ -1416,12 +1430,12 @@ Chapter 16 covers performance and debugging.
 | Does a full path in `sys_ux_app_config.landing_path` work? | One Share project of 2023 stores `now/kanban-board-project/home`. ANSWERED [TEST] for UI Builder 30.1.12: no. The bare URL lands on "Page not found" (test UIBT-138, section 2.7). Whether it worked in 2023 is not known. [UNSURE] |
 | In what order does the platform check the route ACL and load the frames? | PARTLY ANSWERED [TEST] by tests UIBT-106 and UIBT-112: the check does not stop the load. The shell and the page data call answer 200 with data for a refused user. The call that holds the decision was not found. See 2.2. [UNSURE] |
 | Which shell does the platform use when a row has both `root_macroponent` and `page`? | Eight rows on dev435256 have both. ANSWERED [TEST]: `root_macroponent` wins (test UIBT-138, section 2.12). |
-| How does the platform join two `sys_ux_screen_condition` rows of one screen? | "Playbook SNC" has two rows. See 2.14.6. PARTLY ANSWERED [TEST] by test UIBT-109: the shape is confirmed. On a top-level screen two rows, like one row, have no effect. Inside a viewport, where the business rule allows them, the join is not tested. [UNSURE] |
+| How does the platform join two `sys_ux_screen_condition` rows of one screen? | "Playbook SNC" has two rows. See 2.14.6. PARTLY ANSWERED [TEST] by test UIBT-109: the shape is confirmed. On a top-level screen two rows, like one row, have no effect. Test UIBT-206: inside a viewport the rows are accepted, and one row or two rows had no effect when the nested page was opened by URL. The join is still not known. [UNSURE] |
 | What do `sys_ux_app_config.default_route_type` and `sys_ux_app_config.prefetch_limits` do? | Both are empty on the Service Operations Workspace row. Both are stored and sent to the client, and showed no effect (test UIBT-138). [TEST] [UNSURE] |
 | Which variant wins when two variants share one order and differ only by audience? | The Cafeteria Management app has two Home variants at order 0. ANSWERED [TEST] by test UIBT-109: the audience of the user decides first. A user in both audiences gets the lower `sys_ux_screen.sys_id`. See 2.11.4. |
 | How does a relay event reach the shell when `sys_ux_screen.event_mappings` is empty? | All five Cafeteria screens have an empty field. See 2.17. ANSWERED by test UIBT-34: the relay is not needed. A mapping in `internal_event_mappings` to `sn_canvas_core.NAV_ITEM_SELECTED` reaches the shell with an empty field. [TEST] UIBT-34 |
 | Which Portal app shell record does the Create experience dialog write today? | dev435256 has two records. See 2.8.2. [UNSURE] |
-| Does an empty `read` row in `sys_ux_route_permission` mean every user or no user? | One GitLab export has such a row. See 2.10.2. PARTLY ANSWERED [TEST] by test UIBT-142: on a normal page route the rows have no effect, empty or filled. A dashboard viewport route was not tested. [UNSURE] |
+| Does an empty `read` row in `sys_ux_route_permission` mean every user or no user? | One GitLab export has such a row. See 2.10.2. ANSWERED [TEST] by tests UIBT-142 and UIBT-207: no user. On a normal page route the rows have no effect, empty or filled. On a route under "Dashboard viewport" the rows decide who can read or write the route record, and an empty `read` row closes it for everyone. See chapter 15, section 15.8.1. |
 | Does a forced component deploy really delete pages in the same scope? | ANSWERED [TEST]: yes. A forced deploy with version 30.2.0 deleted a decoy `sys_ux_macroponent` row of category `page`, and later a live page variant. See 2.16.1 and Chapter 12. |
 | Does the framework use `sys_ux_libuxf_endpoint` for a normal page load? | The label names "embeddables" only. See 2.19. [UNSURE] |
 

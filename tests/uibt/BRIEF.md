@@ -41,7 +41,7 @@ Chrome session. Read this file fully, then your batch list.
   refuses to close, navigate it to a classic list page first.
 - Do NOT impersonate anyone. Do NOT change the current application or the current update set of the session.
   Do NOT elevate roles. Do NOT log out. If you reach a login page, stop and report; never type a password.
-- Do NOT install, update or uninstall store apps or plugins. Do not run `snc`.
+- Do NOT install, update or uninstall store apps or plugins. Do not run `snc` unless your batch list says so (the custom component batches do).
 - Test writes are approved. Name every new record with the prefix "UIBM T<test number>" (for example
   "UIBM T33 Repeater"), URL paths `uibm-t<number>`. Never change or delete a record without the prefix "UIBM",
   except where your batch list says so. Leave the test records in place.
@@ -80,3 +80,6 @@ and every record you changed that does not have the "UIBM" prefix.
 - NEVER click inside the user menu (the avatar menu of the header) or any other menu by screen position. A helper
   logged the shared admin session out this way on 2026-11-28. Click a menu entry only by its element reference
   after reading its text, and never click "Log out", "End impersonation" or "Elevate role".
+- Files you write under `tests/uibt/` (result.md and others) and anything in `monograph/` may be published. Write
+  paths relative to the repository root, never an absolute home path, and never a password, a user's real name or
+  an email address.

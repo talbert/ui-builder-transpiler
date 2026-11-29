@@ -535,7 +535,7 @@ An author can create a page from a template with the option "Copy contents of th
 
 [GH]
 
-On the instance, the include `global.recordRoutesMapping` has the sys_id `58d17acf0b531010a8b1c96237673a68` and `access=public`. [PDI] The choice label "All application scopes" suggests a rule: a scoped app can import a platform include only when its `access` is `public`. Test UIBT-120 shows that this rule is wrong for the user `admin`. [TEST] Three custom scopes imported the platform include `sn_now_list_common.ListControllerUtils`, which is `package_private`. The scopes were `x_906694_tt10`, `x_906694_uibm_a` and Global. Each script got a function (`typeof function`). The test also imported a `package_private` include across two `x_` scopes, into Global, and from a named global application. Nothing was refused at import or at run time. [TEST] A user without the admin role was not tested. It needs a second user. [UNSURE] Chapter 14, section 14.12.3, has the table.
+On the instance, the include `global.recordRoutesMapping` has the sys_id `58d17acf0b531010a8b1c96237673a68` and `access=public`. [PDI] The choice label "All application scopes" suggests a rule: a scoped app can import a platform include only when its `access` is `public`. Test UIBT-120 shows that this rule is wrong for the user `admin`. [TEST] Three custom scopes imported the platform include `sn_now_list_common.ListControllerUtils`, which is `package_private`. The scopes were `x_906694_tt10`, `x_906694_uibm_a` and Global. Each script got a function (`typeof function`). The test also imported a `package_private` include across two `x_` scopes, into Global, and from a named global application. Nothing was refused at import or at run time. [TEST] Test UIBT-200 opened the cross-scope pages as a user with `canvas_user` and no `admin` role. [TEST] The pages opened, and their data brokers ran, also the `private` one. The buttons that call the includes were not clicked. So the include import itself is not proven for that user. [UNSURE] Chapter 14, section 14.12.3, has the table.
 
 A copied script is not always correct. The platform script "Deep linking workspace configuration" calls `api.emit("CONTENT_ITEMS_SELECTED", { table, sysId, options, items: … })`. The function does not define `table`, `sysId` or `options`. The script returns early unless the user has the role `admin` or `workspace_admin`. [GH] Do not use this script as a model.
 
@@ -3188,7 +3188,7 @@ Open points, all [UNSURE]:
 - The transform script name `<elementId>/<queryId>/<property>` at a custom breakpoint. Test B1-13 answered the default case: the builder writes `<elementId>/now_default/<property>`. [TEST]
 - Where the builder stores "Open in new tab" of "Open page or URL" (section 6.11.13).
 - What the "Screen is dirty" check box writes.
-- Closed for `admin` [TEST]: a scoped app can import a platform include that is `package_private` (test UIBT-120, section 6.3.11). A user without the admin role is not tested.
+- Closed for `admin` [TEST]: a scoped app can import a platform include that is `package_private` (test UIBT-120, section 6.3.11). For a user without the admin role the cross-scope pages open (test UIBT-200). The include buttons were not clicked. [UNSURE]
 - Where the platform stores a tracked event. `sys_uxa_event` stayed at 0 rows after test UIBT-144.
 
 Planned tests on dev435256 that close some of these points:

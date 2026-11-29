@@ -2363,7 +2363,7 @@ Test UIBT-55 wrote the same six kinds of row through the Table API, with no `Das
 - The permission row had `user`, `owner`, `can_read`, `can_write` and `can_share`. The instance set its `sys_name` to the dashboard sys_id.
 - A page view updated the user preference `com.snc.par.dashboards.ui.preferences`. It lists the dashboards that the user viewed last.
 
-Test UIBT-107 imported copies of the six kinds of `par_dashboard*` row as update set XML. The preview showed 0 problems, and the dashboard shows. [TEST] Only `admin` viewed the dashboard. [UNSURE]
+Test UIBT-107 imported copies of the six kinds of `par_dashboard*` row as update set XML. The preview showed 0 problems, and the dashboard shows. [TEST] Only `admin` viewed the dashboard in that test. Test UIBT-200 opened it as a user with `canvas_user`. [TEST] That user got "You do not have permission to access this dashboard at the moment". The imported dashboard has no share for other users. So write `par_dashboard_permission` rows for the users who must see it.
 
 ### 9.10.5 Analytics Center pages
 
@@ -2482,7 +2482,16 @@ Two `sys_ux_route_permission` rows point at this route. [GH]
 | `roles` | empty | empty |
 | `active` | `true` | `true` |
 
-The label of `sys_ux_route_permission` is "UX Dashboard Route Permission". [PDI] So the reading is this. A user made a dashboard in the workspace. The platform saved it as a route under the macroponent "Dashboard viewport". The `sys_ux_route_permission` rows are its share list. The owner has the `write` row. This reading comes from the names and the label. [UNSURE] The data does not show what an empty `read` row means. [UNSURE] On a normal page route such rows have no effect at all, empty or filled (test UIBT-142). [TEST] A dashboard viewport route like this one was not tested. [UNSURE] Chapter 3, section 3.10, lists the fields of `sys_ux_route_permission`.
+The label of `sys_ux_route_permission` is "UX Dashboard Route Permission". [PDI] So the reading is this. A user made a dashboard in the workspace. The platform saved it as a route under the macroponent "Dashboard viewport". The `sys_ux_route_permission` rows are its share list. The owner has the `write` row. This reading came from the names and the label. Test UIBT-207 confirms the share list part. [TEST] On a normal page route such rows have no effect at all, empty or filled (test UIBT-142). [TEST] Test UIBT-207 wrote six routes under "Dashboard viewport" and read them as three users through the Table API. The rows are the share list for the route record. They are read through `UxFrameworkScriptables.evaluateRoutePermission`. They do not decide page access.
+
+| Case for a route under "Dashboard viewport" | Who can read the route row | Who can write it |
+|---|---|---|
+| No permission row | the test users | none of the test users |
+| A `read` row with a user or a role | only that user or role | nobody in the test |
+| A `write` row with a user | only that user | that user |
+| A `read` row with all fields empty | nobody | nobody |
+
+So the empty `read` row of the export means nobody but the user of the `write` row. [TEST] The test users all had `canvas_user`. No page was rendered through the "Dashboard viewport" component. [UNSURE] Chapter 3, section 3.10, lists the fields of `sys_ux_route_permission`.
 
 Test UIBS-21 tried to make such a route by clicks and could not. [TEST] On dev435256 no `sys_ux_app_route` has the parent "Dashboard viewport", no macroponent uses that component, and the toolbox does not show it. So the route form belongs to an older dashboard component. A dashboard that a user makes today writes other rows (section 9.10.11).
 
@@ -2953,7 +2962,7 @@ So a workspace writer must send `parent_app` = `c86a62e2c7022010099a308dc7c26022
 - The run-time rule for ties between configuration rows. ANSWERED in part [TEST]: among headers the lowest `order` wins (test UIBT-141). `specificity` and ties inside one configuration are not tested.
 - ANSWERED [TEST] for view rules: a row with `experience_restricted` = `false` and an empty `workspace` is a fallback in every configurable workspace (test UIBT-141, 9.6.4). `sys_aw_ribbon_setting` is not tested.
 - ANSWERED [TEST]: an experience with no `viewRuleConfigId` uses open view rules. An experience with no `headerConfigId` takes any active header of the table, and the lowest `order` wins. An experience with a `headerConfigId` has no header fallback (test UIBT-141, 9.6.4 and 9.6.6).
-- The effect of the `view` and `wbApplicabilityConfigId` values that `Workspace()` writes: ANSWERED in part by tests UIBT-50 and UIBT-54 (9.3.3). [TEST] The `view` value names no view, so the form uses the default view. An audience sys_id in `wbApplicabilityConfigId` changed nothing for `admin` (test UIBT-137). [TEST] A user outside the audience needs a second user and was not run. [UNSURE]
+- The effect of the `view` and `wbApplicabilityConfigId` values that `Workspace()` writes: ANSWERED in part by tests UIBT-50 and UIBT-54 (9.3.3). [TEST] The `view` value names no view, so the form uses the default view. An audience sys_id in `wbApplicabilityConfigId` changed nothing for `admin` (test UIBT-137). [TEST] Test UIBT-200 opened the page as two more users. [TEST] Both got the page and the menu entry. But the audience has no roles, so no user is outside it. A user outside the audience was not run. [UNSURE]
 - The effect of an empty `sys_ux_page_property.unique_name` after an SDK install is not tested. After an update set commit an empty value did no harm at runtime or on a UI Builder visit (test UIBT-103). [TEST]
 - The effect of `sys_highlighted_value_condition.variant`, `size` and `status` at run time is not tested.
 - `sys_ux_app_route.parent_macroponent` on the two `contextual_sidebar` routes of SOW holds a sys_id with no matching `sys_ux_macroponent` row. The reason is not known. Such a route shows no tab (test UIBT-117, 9.6.10). [TEST]
@@ -2973,5 +2982,5 @@ So a workspace writer must send `parent_app` = `c86a62e2c7022010099a308dc7c26022
 - The Workspaces menu of a running session. A new session always lists a new entry. A reload was enough in one test (UIBT-143) and not in another (UIBT-11). The cause is not known (9.11). [UNSURE] Still open too: whether a cache flush refreshes a running session.
 - The three playbook status tables were not counted or sampled on the PDI. No write test covers a custom playbook card.
 - The fields of `pa_dashboards` and `pa_tabs` are not in the notes.
-- The meaning of an empty `read` row in `sys_ux_route_permission` is not known for a dashboard viewport route. On a normal page route the rows have no effect (test UIBT-142). [TEST]
+- ANSWERED [TEST] by test UIBT-207: an empty `read` row in `sys_ux_route_permission` means nobody, for a route under "Dashboard viewport" (9.10.9). On a normal page route the rows have no effect (test UIBT-142). [TEST]
 - The meaning of the fields of `quickactions_workspace_action` comes from the field names only.

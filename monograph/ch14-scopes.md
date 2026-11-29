@@ -665,7 +665,27 @@ The platform blocks a path collision. The business rule "Enforce unique URL path
 An update set commit does not run the rule (test UIBT-104). [TEST] The test committed a second experience with the `path` of an existing one, `uibm-t104a`. The preview showed 0 problems. The commit succeeded. Two active `sys_ux_page_registry` rows then had the same `path`. The URL opened the new experience, which has the higher sys_id. The first experience was not reachable by URL. No warning showed. [TEST]
 So a generator must check the path itself before it writes an update set. A Fluent install does not run the rule either (test UIBT-226). [TEST] Two registry rows with the `path` `uibm-t226-twin` were stored in one install, with no message. Which row takes the URL was not looked at; it needs a browser. [UNSURE] The rules "Disallow >1 page registries per UX App" and "Check base url path depth" did not run on the install either. [TEST]
 
-Custom components collide across scopes. The deploy computes each `sys_id` from the component tag (section 14.3.5). [NPM] Two projects with the same tag address the same rows, even from different scopes. [NPM] The second deploy then updates the rows of the first. [NPM] Nobody ran this on an instance. [UNSURE]
+Custom components collide across scopes. The deploy computes each `sys_id` from the component tag (section 14.3.5). [NPM] Two projects with the same tag address the same rows, even from different scopes. [NPM] The reading of the package was: the second deploy then updates the rows of the first. [NPM] Test UIBT-155 ran this on dev435256 with CLI 30.2.0, and the result is different and worse. [TEST]
+
+- The tool looks for old rows only in its own scope. So the second deploy tries to create the rows again.
+- Six inserts fail with "403 Error during insert", because the sys_ids exist. No row of the first scope changes.
+- The run still ends with "Finished deploying!".
+- The tool writes its own two bundle assets. It also writes one `sys_ux_lib_component_m2m_asset` row that links the component of the FIRST scope to the NEW bundle.
+- At run time the tag then runs the code of the second project. The test page showed the text of the second project.
+- To repair it, delete that one `sys_ux_lib_component_m2m_asset` row.
+
+So the rows do not collide, but the code does. Never reuse a component tag across scopes. Chapter 12, section 12.7.19, has the detail.
+
+Who made the scope matters for a component deploy too. Test UIBT-156 showed it. [TEST]
+
+- A user with `ui_builder_admin` and no `admin` role deployed into a scope that `admin` had made.
+- The run printed "Finished deploying!".
+- All 21 `sys_ux_lib_component_attr` rows were written empty.
+- The field ACLs of that table come from `var_dictionary.*` and `sys_dictionary.*`. The user holds none of their roles. So the Table API saved each row and dropped its field values.
+- The same user wrote good rows in a scope that the user had made.
+- An `admin` deploy with `--force` repaired the rows.
+
+So check the attribute rows after a deploy by a user without the role `admin` (chapter 12, section 12.7.19).
 
 One video reports a practical collision. Generic audience names collide across applications, and the speaker renames audiences with an application name. [VID ws0r7SJjJvg 9:24]
 
@@ -1216,7 +1236,7 @@ Tests UIBT-116 and UIBT-120 answered both open questions for the user `admin`. [
 - A `package_private` include is NOT blocked when a client script of another scope imports it. The test imported across five borders: `x_` to `x_`, `x_` to Global, case B to Global, case B to `x_`, and a store scope to `x_`. Every import worked. The store include was `sn_now_list_common.ListControllerUtils`. [TEST]
 - True Global scripts import a case B include. `x_` scripts import it too. So the question of scope string or scope id does not arise. [TEST]
 - The update set preview refused nothing. A cross-scope value in `sys_ux_client_script.includes` gave no preview problem. [TEST]
-- So `sys_ux_client_script_include.access` did not act as a run-time gate for `admin`. A user without the admin role was not tested. It needs a second user. [UNSURE]
+- So `sys_ux_client_script_include.access` did not act as a run-time gate for `admin`. Test UIBT-200 opened the cross-scope pages as a user with `canvas_user` and no `admin` role. [TEST] The pages opened and their data brokers ran, also the one with `private` = true. The buttons that call the includes were not clicked. So the import by such a user is still open. [UNSURE]
 
 The test also showed how the platform fills `imports`. [TEST]
 
@@ -1387,7 +1407,7 @@ The JSON inside page records does not change with scope. The `layout`, `form_fac
 - Why one case B repository has `sys_package` = `global` on every record. A move of the records from Global is one reading. [UNSURE]
 - Whether a data broker made in UI Builder gets `api_name` `global.<name>`. A Table API insert in case B gets `global.<name>` (test UIBT-116). [TEST] UI Builder itself was not tested. [UNSURE]
 - ANSWERED [TEST]: a case B row and a true Global row cannot have the same `api_name` on `sys_ux_data_broker*` and `sys_ux_client_script_include`. The database has a unique index. The Table API answers 403. An update set commit drops the second row and still says "committed" (test UIBT-116, section 14.7). A Fluent install drops it too (test UIBT-226). The older text said that `sys_ux_applicability` has no such index. The dictionary says `unique` = `true`; two audiences can share a shown name because their stored columns are empty (test UIBT-226).
-- ANSWERED [TEST] for `admin`: `package_private` does not separate the application from true Global. True Global scripts and `x_` scripts import a case B include (tests UIBT-116 and UIBT-120, section 14.12.3). A user without the admin role was not tested. [UNSURE]
+- ANSWERED [TEST] for `admin`: `package_private` does not separate the application from true Global. True Global scripts and `x_` scripts import a case B include (tests UIBT-116 and UIBT-120, section 14.12.3). For a user without the admin role the pages open (test UIBT-200). The include buttons were not clicked. [UNSURE]
 - ANSWERED [TEST]: runtime tracking created no `sys_scope_privilege` row for a case B application with `permissive` tracking (test UIBT-120, section 14.12.2).
 - ANSWERED [TEST]: UI Builder shows Roles "canvas_user" for a case B experience with the route ACL `now.<path>.*` (test UIBT-116, section 14.5.2). The run-time check for a user without the admin role was not run. [UNSURE]
 - ANSWERED [TEST]: a case B update set imports like the other cases (test UIBT-116, section 14.9.3).
@@ -1401,14 +1421,14 @@ The JSON inside page records does not change with scope. The `layout`, `form_fac
 - Which route ACL prefix an `x_snc_` scope gets on a current release. The business rule gives `now`. One Share file has `x.snc`. [UNSURE]
 - Why one route ACL has the number `447499`, which is not in its scope string. [UNSURE]
 - Closed: `deploy --force` of a custom component deletes other `sys_ux_macroponent` rows in the same scope. A test deleted a decoy row of category `page`, and later a live page variant. [TEST]
-- Whether two component projects with one tag in two scopes overwrite each other. [UNSURE]
+- ANSWERED [TEST] by test UIBT-155: two component projects with one tag in two scopes do not overwrite each other's rows. The inserts of the second deploy fail with 403. But the second bundle takes over the tag at run time through a new `sys_ux_lib_component_m2m_asset` row (section 14.7).
 - ANSWERED [TEST] for a Global experience with no route ACL. A user without the admin role needs `canvas_user` or one of three App Engine Studio roles to open it. The two `ux_route` ACLs named `*` decide (test UIBT-09, section 14.5.2). A case B or case C experience is not tested with such a user. [UNSURE]
 - ANSWERED [TEST]: of two page properties with one name, the row with the higher sys_id wins. Scope and `order` do not decide (test UIBT-103). Whether the `x_` `chrome_footer` row on Service Operations Workspace is the live one was not checked. Compare the two sys_ids. [UNSURE]
 - Which scope the rows land in when a developer duplicates a store variant with an `x_` application selected. [UNSURE]
 - ANSWERED [TEST]: a scoped server script cannot insert into a table with `create_access` = `false`. `insert()` returns null with no error (test UIBT-120, section 14.12.1).
 - ANSWERED [TEST]: an `x_` broker script that reads a Global table creates `sys_scope_privilege` rows with `permissive` tracking, and none with an empty tracking value (test UIBT-120, section 14.12.2).
 - ANSWERED [TEST] for `admin`: a page in one scope can bind a `private` = `true` broker of another scope by sys_id (test UIBT-120, section 14.12.4).
-- ANSWERED [TEST] for `admin`: a `package_private` include is not blocked from another scope (test UIBT-120, section 14.12.3). A user without the admin role was not tested. [UNSURE]
+- ANSWERED [TEST] for `admin`: a `package_private` include is not blocked from another scope (test UIBT-120, section 14.12.3). For a user without the admin role the pages open (test UIBT-200). The include buttons were not clicked. [UNSURE]
 
 ### All cases
 

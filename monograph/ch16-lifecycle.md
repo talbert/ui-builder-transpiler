@@ -402,7 +402,7 @@ One shared file has this file name pattern and the creator `CLI`. Section 16.4.7
 
 | Option of `generate-update-set` in 30.2.0 | Alias | What it does | Evidence |
 |---|---|---|---|
-| `--fetch-assets-from-instance` | `-fa` | The package gives no more detail than the option name. [UNSURE] | [NPM] |
+| `--fetch-assets-from-instance` | `--fa` | The help text says: "Fetch the assets of optional dependency packages from the configured instance." What it fetches in detail is not known. [UNSURE] | [NPM] [TEST] |
 | `--offline` | none | The command does not connect to the instance and skips validation. | [NPM] |
 | `--type-check` | `-tc` | It turns the type check of the build on or off. | [NPM] |
 
@@ -1826,10 +1826,10 @@ The section has six parts. Read them in this order.
 | Part | Sections | What it holds | Kind of evidence |
 |---|---|---|---|
 | 1. The mechanism | 16.9.1 to 16.9.6 | How new versions arrive. What an upgrade does with a changed record. Variants, templates, the layout system, other notes. | Videos, instance reads, official documents, reports |
-| 2. What our own tests showed | 16.9.7 to 16.9.9, 16.9.14, 16.9.15 and 16.9.16 | The Store update of UI Builder from 30.0.31 to 30.1.12 on dev435256, the log rows it left, and the upgrade tables. Section 16.9.14 holds the first upgrade test with stock records that we changed first. Section 16.9.15 holds the second test, where the vendor changed two of these records too. Section 16.9.16 shows what old customer pages and components look like on today's release. | Our own steps and reads [PDI], our own tests [TEST] |
+| 2. What our own tests showed | 16.9.7 to 16.9.9, 16.9.14, 16.9.15, 16.9.16 and 16.9.17 | The Store update of UI Builder from 30.0.31 to 30.1.12 on dev435256, the log rows it left, and the upgrade tables. Section 16.9.14 holds the first upgrade test with stock records that we changed first. Section 16.9.15 holds the second test, where the vendor changed two of these records too. Section 16.9.16 shows what old customer pages and components look like on today's release. | Our own steps and reads [PDI], our own tests [TEST] |
 | 3. What the official sources say | 16.9.10 | The documents, the Store listing and Horizon. A table by release. | [DOC] |
 | 4. What the community reports | 16.9.11 | Posts of ServiceNow employees and of customers. Breakages by release. | [COMM] |
-| 5. A check list for after an upgrade | 16.9.12 | 25 steps with their evidence. | All of the above |
+| 5. A check list for after an upgrade | 16.9.12 | 26 steps with their evidence. | All of the above |
 | 6. Open tests | 16.9.13 | What no test of ours has proven yet. | Planned tests |
 
 **The mechanism in six sentences.**
@@ -1842,6 +1842,8 @@ The section has six parts. Read them in this order.
 6. The release notes of UI Builder say "No updates" under removals and deprecations. The changes that customers meet are in other places. [DOC]
 
 The limits of the evidence are these. We read one Store update of UI Builder on one instance. [PDI] dev435256 has no family upgrade and no patch in its history. It has one `zboot` row from 2026-10-05 and no `sys_upgrade_history` row of the type `upgrade`. [PDI] So no statement about a family upgrade in this section comes from our own data. One test of ours updated a product app after we changed three of its stock records (section 16.9.14). [TEST] The update skipped all three. But the new version changed no file of that app. A second test updated two more apps after we changed 22 of their stock records (test UPGRADE-TEST2, section 16.9.15). [TEST] The vendor had changed two of these records too. So the case "skipped and different" is now exercised, for two `sys_ux_client_script` rows. It is not exercised for a page. [UNSURE] Section 16.9.13 lists the open tests.
+
+**One more lesson from our own updates: an update is not a repair.** [TEST] A store update skips a package file that did not change. It does so even when the record is missing on the instance. The log then says "Unchanged", and the record still does not exist. A "Repair Application" did not load the missing records either. Our third update, of four store apps for the UI interaction builder, showed this for 36 records (section 16.9.17). So after an upgrade, check that key records exist, not only the log.
 
 **The picture after both tests.** [TEST] Every statement below is from the Store updates of 2026-11-28 on dev435256.
 
@@ -2143,7 +2145,7 @@ The upgrade history confirms the one call. It holds 1 row of the type `batch_ins
 We saw these facts after the update. [PDI]
 
 - A hand-made page from before the update still runs. Its name is "UIBM Gen C". The upgrade log names no "UIBM" row, and no such row has a time stamp from the batch. [PDI]
-- The UI interaction builder canvas is still empty. So the old UI Builder version was not the cause. The cause is a missing Diagram Builder record, which is not part of the UI Builder app (chapter 10, section 10.5.6). [PDI]
+- The UI interaction builder canvas is still empty. So the old UI Builder version was not the cause. The cause is a missing Diagram Builder record, which is not part of the UI Builder app (chapter 10, section 10.5.6). [PDI] A later update of four more store apps and a "Repair Application" did not bring the record (section 16.9.17). [PDI]
 
 UI Builder 30.1.12 differs from 30.0.31 in some editor details. [TEST] Section 16.10.1 covers the Save button. Section 16.14.1 covers the issues badge and the editor URL. Section 16.17.1 covers the breakpoint menu.
 
@@ -2665,7 +2667,7 @@ Our own Store update of 2026-11-27 showed none of these faults (section 16.9.7).
 
 ### 16.9.12 A check list for after an upgrade
 
-The list follows from sections 16.9.2 to 16.9.11. Each step names its evidence. Use it after a family upgrade, a patch, and a Store update of UI Builder or of a workspace app.
+The list follows from sections 16.9.2 to 16.9.11 and from our own updates (sections 16.9.14 to 16.9.17). Each step names its evidence. Use it after a family upgrade, a patch, and a Store update of UI Builder or of a workspace app.
 
 | Step | What to do | Why | Evidence |
 |---|---|---|---|
@@ -2694,6 +2696,7 @@ The list follows from sections 16.9.2 to 16.9.11. Each step names its evidence. 
 | 23 | For each old custom page, compare the `propertyValues` keys of every node with `sys_ux_macroponent.props` of its component. | A page of 2023 set 2 properties that the component no longer has, and lacked 9 new ones. Nothing reported it. | [TEST] (16.9.16) |
 | 24 | For each old custom page, compare every event mapping with `dispatched_events` of the component. Open the Events tab. | A mapping to an event row that is now "[Deprecated]" was hidden in the Events tab. No issue was raised. | [TEST] (16.9.16) |
 | 25 | Read the issues badge of old pages for the warning "not eligible for early evaluation". Check that the breakpoint picker shows. | A page of 2023 got the warning for an `EAGER` resource with state-bound inputs. Its layout `3.0.0` hid the picker. | [TEST] (16.9.16) |
+| 26 | After an upgrade, check that key records exist, not only the log. For each tool that you need, query one record that the tool reads at start, by its `sys_id`. Also open the tool. | "Unchanged" in `sys_upgrade_history_log` does not prove that the record exists. Our update logged 36 files as "Unchanged", and none of the 36 records was on the instance. | [TEST] (16.9.17) |
 
 Do not look for a duplicated variant in the skipped list. It is never there (section 16.9.3). Both tests confirm it: the log had no row for the duplicate. [TEST]
 A read-only page gives no safety here. One UI Builder Save of an editable page customizes the page and its `sys_ux_screen` row. And the rows around a read-only page can be customized too (section 16.9.15). [TEST]
@@ -2719,7 +2722,7 @@ Tests UPGRADE-TEST and UPGRADE-TEST2 ran on 2026-11-28 and settled some of these
 | Does a portal shell page with no parent app fail on some of 50 loads? | UIBW-01 | DONE [TEST]: no. 0 blank loads in 51, and 0 in 51 with a parent app (16.9.6). Limits: `admin` only, warm cache, one text component. |
 | Does the next update see a reverted record as customized again? The revert left a second `sys_update_xml` row. | None yet | Open [UNSURE] |
 | What does a family upgrade do? dev435256 has none in its history. | None. A personal developer instance cannot run a family upgrade on request. | Open [UNSURE] |
-| Were the 11 other dependencies of UI Builder current on dev435256 after our batch? | A read of `sys_store_app` | PARTLY [PDI]: three of the 11 are behind. `sn_interaction_bui` is on 30.0.3 (latest 30.0.6), `sn_ui_interaction` and `sn_ui_int_modals` are on 30.0.5 (latest 30.0.7) (chapter 10, section 10.5.6). The other 8 were not read. |
+| Were the 11 other dependencies of UI Builder current on dev435256 after our batch? | A read of `sys_store_app` | PARTLY [PDI]: three of the 11 were behind. `sn_interaction_bui` was on 30.0.3 (latest 30.0.6), `sn_ui_interaction` and `sn_ui_int_modals` were on 30.0.5 (latest 30.0.7) (chapter 10, section 10.5.6). A batch of 2026-11-28 updated these three and `sn_diagram_builder` (section 16.9.17). [TEST] The other 8 were not read. |
 | Does an old event mapping to a "[Deprecated]" event row still fire at run time? What does a UI Builder Save do to the hidden mapping? | None yet | Open [UNSURE]. Seen on the Kanban page of 2023; no card was moved, because a move writes to `incident` (16.9.16). |
 | Does a full path in `sys_ux_app_config.landing_path` land on an older release? | None. It needs an old release. | Open [UNSURE]. It fails on UI Builder 30.1.12 (test UIBT-138). |
 
@@ -3156,6 +3159,53 @@ The two upgrade tests changed stock records and then updated the app. This secti
 - A check must compare the page with the component on the target. Compare the `propertyValues` keys of each node with `sys_ux_macroponent.props` of the component. Compare each `eventMappings` entry with `dispatched_events` of the component.
 - After an upgrade, open the Events tab of old pages. An empty tab on a component that had a handler is a sign of point 4.
 - Look for the editor warning about early evaluation on old pages.
+
+### 16.9.17 An update is not a repair: the four apps of the UI interaction builder
+
+This section is about our own third store update, of 2026-11-28 on dev435256. The notes are in `notes/instance/interaction-builder-fix-2026-11-28.md`. The evidence is in `tests/uibt/INTERACTION-FIX/result.md`.
+
+**Why we ran it.** The UI interaction builder showed an empty canvas. It asks at start for the `sn_diagram_builder_instance` row `9e5cf921436352109d3da2e285b8f22c`, and the row was not on the instance (chapter 10, section 10.5.6). Four store apps of the chain were behind. [PDI]
+
+**The update.** One call, `POST /api/sn_cicd/app/batch/install`, named the four apps and their `latest_version`. [TEST]
+
+| `sys_store_app.scope` | Before | After | Log rows | Inserted | Updated | Unchanged |
+|---|---|---|---|---|---|---|
+| `sn_ui_interaction` | 30.0.5 | 30.0.7 | 35 | 5 | 30 | 0 |
+| `sn_ui_int_modals` | 30.0.5 | 30.0.7 | 208 | 4 | 43 | 161 |
+| `sn_interaction_bui` | 30.0.3 | 30.0.6 | 91 | 0 | 7 | 84 |
+| `sn_diagram_builder`, first history row | 30.1.0 | 31.0.1 | 333 | 0 | 333 | 0 |
+| `sn_diagram_builder`, second history row | | | 587 | 0 | 0 | 587 |
+
+- The batch took about one minute. The status was "Successfully installed batch". [TEST]
+- The installer pulled in no other app. The batch had four items. [TEST]
+- No log row had the disposition "Skipped", "Skipped Error", "Reverted" or "Skipped Manual Merge". [TEST]
+- Diagram Builder got two `sys_upgrade_history` rows for one update. Why is not known. [UNSURE]
+- The batch has a rollback id in `sys_batch_install_plan`. We did not use it.
+
+**The result.** The row was still missing, and the canvas was still empty. [TEST]
+
+- The log of `sn_ui_int_modals` lists 36 Diagram Builder files. So this app ships the missing records.
+- The 36 files are: the instance row, one configuration, one diagram template, 11 diagram actions, 11 node types and 11 shape templates.
+- All 36 files have the disposition "Unchanged". None of the 36 records exists in `sys_metadata`. [TEST]
+
+**The repair.** The form of `sys_store_app` has the related link "Repair Application". Its condition needs the role `admin` or `sn_appclient.app_client_user`, and an active app. [PDI] The owner ran it on `sn_ui_int_modals`. [PDI]
+
+- The repair wrote a new `sys_upgrade_history` row of the type `application`.
+- Its log has 48 rows: 4 "Inserted", 43 "Updated" and 1 "Unchanged".
+- None of the 36 Diagram Builder files is in this log. The update 12 minutes before had logged 208 rows.
+- Nine minutes after the repair the row was still missing.
+
+**The general lesson.** [TEST] [PDI]
+
+1. An update is not a repair. A store update skips a package file that did not change, even when the record is missing on the instance.
+2. The installer compares the new package file with the old package file. It does not check the database.
+3. "Unchanged" in `sys_upgrade_history_log` does not prove that the record exists.
+4. A repair did not load the records either. On this instance the repair log did not hold the 36 files at all.
+5. So after an upgrade, check that key records exist, not only the log (section 16.9.12, step 26).
+
+A likely reason for the gap is the install order. `sn_ui_int_modals` was installed about 90 seconds before `sn_diagram_builder`. The Diagram Builder tables did not exist yet. `sys_store_app.dependencies` of `sn_ui_int_modals` is empty. The order is a fact, and the reason is a deduction. [UNSURE]
+
+Not tried: an uninstall and a new install of the app, and a ServiceNow support case. So the UI interaction builder cannot draw its canvas on dev435256. [PDI]
 
 ## 16.10 Saving, concurrent editing and versions
 

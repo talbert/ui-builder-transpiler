@@ -595,13 +595,50 @@ Four store apps of the chain are behind their latest version. [PDI]
 | `sn_ui_int_modals` (@devsnc/sn-ui-interaction-modals) | 30.0.5 | 30.0.7 |
 | `sn_ui_builder` (UI Builder) | 30.1.12 | 30.1.12 |
 
-**The proposed fix is not done.** We asked the owner first. [PDI]
+**The proposed fix.** We asked the owner first. [PDI] The plan had three steps.
 
-1. Update the four store apps that are behind. Then check that the `sn_diagram_builder_instance` row exists. Which app ships the row is not known. [UNSURE] The update cannot be undone, and it changes app versions.
-2. If the row is still missing, repair the apps `sn_interaction_bui` and `sn_diagram_builder`.
-3. If the row is still missing, the data is not in the store packages of this release. Then the builder cannot draw its canvas on this instance.
+1. Update the four store apps that are behind. Then check that the `sn_diagram_builder_instance` row exists.
+2. If the row is still missing, repair the app that ships it. The first plan named `sn_interaction_bui` and `sn_diagram_builder`. That was wrong: the files are in `sn_ui_int_modals` (below).
+3. If the row is still missing, the builder cannot draw its canvas on this instance.
 
 We cannot make the rows by hand. They are vendor records with scripts, and we do not have their content. [PDI]
+
+**The final state: update and repair did not fix it.** [PDI] The owner agreed, and both steps ran on 2026-11-28. The notes are in `notes/instance/interaction-builder-fix-2026-11-28.md`. The evidence is in `tests/uibt/INTERACTION-FIX/result.md`.
+
+1. One call, `POST /api/sn_cicd/app/batch/install`, updated the four apps. It took about one minute and pulled in no other app. [TEST]
+
+| `sys_store_app.scope` | Version before | Version after |
+|---|---|---|
+| `sn_interaction_bui` | 30.0.3 | 30.0.6 |
+| `sn_diagram_builder` | 30.1.0 | 31.0.1 |
+| `sn_ui_interaction` | 30.0.5 | 30.0.7 |
+| `sn_ui_int_modals` | 30.0.5 | 30.0.7 |
+
+2. The row `9e5cf921436352109d3da2e285b8f22c` was still missing. The canvas was still empty, and `canvasReady` was still false. [TEST]
+3. The upgrade log showed which app ships the missing records. It is `sn_ui_int_modals`, not `sn_interaction_bui` and not `sn_diagram_builder`. [TEST] The app holds 36 Diagram Builder files.
+
+| Table of the file | Files |
+|---|---|
+| `sn_diagram_builder_instance` (the row `9e5cf921436352109d3da2e285b8f22c`) | 1 |
+| `sn_diagram_builder_configuration` | 1 |
+| `sn_diagram_builder_diagram_template` | 1 |
+| `sn_diagram_builder_diagram_action` | 11 |
+| `sn_diagram_builder_node_type` | 11 |
+| `sn_diagram_builder_shape_template` | 11 |
+
+4. The update logged all 36 files as "Unchanged" in `sys_upgrade_history_log`. But none of the 36 records exists on the instance. [TEST] The installer compares the new package file with the old package file. It does not check that the record is in the database.
+5. The owner then ran "Repair Application" on the store app record of `sn_ui_int_modals`. The repair wrote a new `sys_upgrade_history` row with 48 log rows: 4 "Inserted", 43 "Updated" and 1 "Unchanged". None of the 36 Diagram Builder files is in that log. [PDI]
+6. Nine minutes after the repair the row was still missing. `sn_diagram_builder_instance` still had 9 rows, none for the UI interaction builder. [PDI]
+
+So neither an update nor a repair loads the 36 records on this instance. The UI interaction builder cannot draw its canvas on dev435256. [PDI]
+
+- A likely reason for the missing records: `sn_ui_int_modals` was installed about 90 seconds before `sn_diagram_builder`. The Diagram Builder tables did not exist yet. `sys_store_app.dependencies` of `sn_ui_int_modals` is empty, so nothing forced the right order. The install order is a fact. The reason is a deduction. [UNSURE]
+- Not tried: an uninstall and a new install of the app. It deletes the data of the app, and it is not easy to undo.
+- Not tried: a ServiceNow support case.
+- A second instance or a later release is the practical way to see the builder.
+- Chapter 16, section 16.9.17, gives the general lesson: an update is not a repair.
+
+The JSON that the builder writes on a save is still not known. [UNSURE] The two figures of the builder were not replaced.
 
 We found these facts about the entry points. [PDI]
 
@@ -2307,7 +2344,7 @@ We wrote one `sys_ui_action` row on `incident`. It had `form_button_v2` = `true`
 
 The platform made a `sys_ux_form_action` row with `action_type` = `ui_action` and a layout item. The button showed with no layout and with no `actionConfigId` (10.10.1). A click showed the info message.
 
-**What the four tests did not cover.** No user other than `admin` opened the pages. [UNSURE] The four tests imported no rows as an update set. Test UIBT-114 did that later, with copies of the rows of UIBT-56 and UIBT-57 (10.13). [TEST]
+**What the four tests did not cover.** No user other than `admin` opened the pages. Test UIBT-200 opened the record page as a user with `canvas_user`. [TEST] That user got the page frame with the text "Record not found", because the user has no access to the `incident` table. So the buttons were not seen by a user without the role `admin`. [UNSURE] The four tests imported no rows as an update set. Test UIBT-114 did that later, with copies of the rows of UIBT-56 and UIBT-57 (10.13). [TEST]
 
 ### 10.12.10 Test UIBT-58b: a UXF client action on a list of a custom page
 
@@ -2482,7 +2519,7 @@ Such an update set depends on records that it does not ship. The Share set point
 | A layout item shows no button. | The layout item has the wrong table. | [VID ktoBZ_GBg3I 26:25] |
 | Every form of one table has an empty action bar after an update set commit. No Save button shows. `syslog` says "formDeclarativeActions - For input string: \"\"". | One `sys_declarative_action_assignment` row of that table has an empty `specificity`. A commit does not compute the field. Update the row through the Table API or a form, or write the value in the file (10.4.6). | [TEST] UIBT-114 |
 | A form action from an update set does not show. | A commit makes no `sys_ux_form_action`, no layout item and no link row. Write all three in the file (10.13). | [TEST] UIBT-114 |
-| The UI interaction builder opens with an empty canvas and no error. | The `sn_diagram_builder_instance` row `9e5cf921436352109d3da2e285b8f22c` is not on the instance (10.5.6). The proposed fix is an update of four store apps. It is not done. | [PDI] |
+| The UI interaction builder opens with an empty canvas and no error. | The `sn_diagram_builder_instance` row `9e5cf921436352109d3da2e285b8f22c` is not on the instance (10.5.6). The row and 35 more Diagram Builder records are files of the app `sn_ui_int_modals`. An update of four store apps and a "Repair Application" did not load them. The builder cannot draw its canvas on dev435256. | [PDI] [TEST] |
 | The button shows but does nothing. | The add-on event mapping is missing or inactive, or its `source_element_id` is wrong. The console shows no message. | [VID C8KDDHUvNO8 7:28] [TEST] UIBT-57 |
 | The mapping is right but nothing happens. | Reload the page first. In test B1-18 the action, the layout changes and the mapping were live at the next page load, with no cache flush. Two videos flush the instance cache with `cache.do`, then refresh or log out and in. | [TEST] B1-18 [VID lTDa8nFRvmU 13:55] [VID ktoBZ_GBg3I 60:48] |
 | The mapping record is gone. | An author made it through a reference click-out, or changed its target event. Create it again. | [VID gIePb4VuGaY 24:05] [VID ktoBZ_GBg3I 53:03] |
@@ -2620,7 +2657,7 @@ These points follow from the record model above.
 - How the relay field `da_relay_models` names its event (10.8.7). Test UIBT-127 read the data only. [UNSURE]
 - What the button "Upgrade Group" on a `sys_ux_form_action_layout_group` does (10.9.8). Not run. [UNSURE]
 - Whether a list action with `experience_restricted` = `false` shows in Core UI. Form actions do not (test UIBT-127). [UNSURE]
-- How the platform runs the `steps` of a `sys_ui_interaction` row, and what the UI interaction builder writes on a save. [UNSURE] The builder canvas is still empty on UI Builder 30.1.12, also in a browser with no extensions and as another user. The cause is known now: a Diagram Builder record is not on the instance (10.5.6). [PDI]
+- How the platform runs the `steps` of a `sys_ui_interaction` row, and what the UI interaction builder writes on a save. [UNSURE] The builder canvas is still empty on UI Builder 30.1.12, also in a browser with no extensions and as another user. The cause is known now: 36 Diagram Builder records of the app `sn_ui_int_modals` are not on the instance. An update and a repair did not load them (10.5.6). So the builder was not seen on dev435256. [PDI]
 - The rule behind `sys_ux_form_action_layout.specificity`. ANSWERED for an insert by test UIBT-126 [TEST]: ten times (table depth + 1). A `task` layout got 20 and an `incident` layout got 30. The stock rows with other values are not explained. [UNSURE]
 - Why 4 action rows point to `sys_ui_interaction` sys_ids that have no row on the instance. [UNSURE]
 - Which `sowformmodalv2` route row the "SRP Record" page uses. [UNSURE] Read-only case UIBT-148 gives candidates only (10.12.3): the row `28eef3cbb7573110a7ba0f68ee11a937`, whose parent sys_id has no row, and the two rows under "Workspace App Shell" with no element id. [PDI] It needs a click.
