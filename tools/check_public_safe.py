@@ -50,11 +50,12 @@ RULES = [
                   and not re.fullmatch(r"[0-9a-f]{32}", m.group(1).lower())),
     ("email address", re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})\b"),
         lambda m: m.group(1).lower() not in ALLOW_EMAIL_DOMAINS and m.group(0).lower() not in ALLOW_EMAILS
+                  and not re.search(r"(LIKE|STARTSWITH|ENDSWITH|CONTAINS)$", m.group(0).split("@")[0])
                   and not m.group(1).lower().endswith((".png", ".jpg", ".svg", ".js", ".ts", ".md"))),
     ("user name", re.compile(r"(?i)(?:<sys_(?:created|updated)_by>|\"sys_(?:created|updated)_by\"\s*:\s*\"|<user_name>|\"user_name\"\s*:\s*\")([^<\"]{1,60})"),
         lambda m: m.group(1).strip().lower() not in ALLOW_USERS and "{{" not in m.group(1) and "no_such_user" not in m.group(1)),
     ("custom field or table", re.compile(r"(?<![A-Za-z0-9_])(u_[a-z0-9_]{2,40})"),
-        lambda m: m.group(1).lower() not in ALLOW_U_NAMES and not m.group(1).lower().startswith("u_cmdb_qb_result_")),
+        lambda m: m.group(1).lower() not in ALLOW_U_NAMES and not m.group(1).lower().startswith(("u_cmdb_qb_result_", "u_uibm_"))),
     ("government domain", re.compile(r"\b[a-z0-9-]+\.gov\b", re.I), lambda m: True),
     ("work item number", re.compile(WORK_ITEMS), lambda m: True),
     ("custom application scope", re.compile(r"\bx_([a-z0-9]{2,12})_[a-z0-9_]+", re.I),
@@ -66,7 +67,7 @@ RULES = [
     ("credential", re.compile(r"(?i)\b(?:JSESSIONID|glide_session_store|glide_user_route|BIGipServer[a-z_]*)=[A-Za-z0-9._-]{12,}"), lambda m: True),
     ("credential", re.compile(r"(?i)\b(?:x-usertoken|sysparm_ck)\b['\"]?\s*[:=]\s*['\"]?[0-9a-f]{32,}"), lambda m: True),
     ("credential", re.compile(r"\bcurl\b[^\n]*\s(?:-u|--user)\s+['\"]?[^\s'\":]+:[^\s'\"]{4,}"), lambda m: True),
-    ("credential", re.compile(r"(?i)\b(?:password|passwd)\s*[:=]\s*(?!\{\{|<|\$|your|xxx|\*|password|changeme|string|true|false|null|none)[^\s'\",;]{8,}"),
+    ("credential", re.compile(r"(?i)\b(?:password|passwd)\s*[:=]\s*(?!\{\{|<|\$|`|your|xxx|\*|password|changeme|string|true|false|null|none)[^\s'\",;`]{8,}"),
         lambda m: "password2" not in m.group(0).lower()),
     ("credential", re.compile(r"\b(?:ghp|gho|github_pat)_[A-Za-z0-9_]{20,}\b"), lambda m: True),
     ("credential", re.compile(r"(?i)\b(?:g_ck|x-usertoken)\b['\"]?\s*[:=]\s*['\"][0-9a-f]{32,}"), lambda m: True),
