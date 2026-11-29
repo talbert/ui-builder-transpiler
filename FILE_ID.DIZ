@@ -1,10 +1,10 @@
 UI Builder Transpiler
----------------------------------------------
-Research toward a prompt that writes
-ServiceNow UI Builder pages from plain text.
-Inside: a monograph on UI Builder and Next
-Experience, a component catalogue, a
-handler catalogue and the tests behind them.
-The prompt itself is a work in progress.
-
+A book about ServiceNow UI Builder. It shows
+the tables, fields and JSON behind a page.
+It lists each toolbox component and handler.
+Over 170 tests on a developer instance back
+it up. The goal is a prompt that lets an AI
+build UI Builder pages from plain text. That
+prompt is not written yet. Free to share.
+Use at your own risk.
 2 31337 4 u, s3n10r juxf0r!
