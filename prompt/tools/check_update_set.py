@@ -3,7 +3,7 @@
 
 Usage:
   python3 -I prompt/tools/check_update_set.py <file.xml> [--previous <earlier.xml>] [--catalog <catalog.json>]
-        [--target-rows <records.json>] [--copied <page sys_id>[,...]] [--quiet]
+        [--target-rows <records.json>] [--copied <page sys_id>[,...]] [--old-nodes] [--quiet]
 
 --target-rows: rows that are on the target and not in this file (for example the export you changed, when you
   leave unchanged rows out of the file: Appendix D.5). The page checks may name them (issue G36).
@@ -295,7 +295,7 @@ def check_update_set(path, previous=None, catalog=None, target_rows=None, copied
         records.append(dict(table=r["table"], sys_id=r["sys_id"], fields=fields))
     CP.check_records(records, catalog, R, target_rows=target_rows, copied=copied)
     # skip the per-page sys_policy note: U13 already counts it
-    R.items = [i for i in R.items if not (i["id"] == "P05" and i["severity"] == "info")]
+    R.items = [i for i in R.items if not (i["id"] == "CP05" and i["severity"] == "info")]
     return R
 
 
@@ -307,7 +307,9 @@ def main():
     ap.add_argument("--quiet", action="store_true", help="hide notes")
     ap.add_argument("--target-rows")
     ap.add_argument("--copied", default="")
+    ap.add_argument("--old-nodes", action="store_true", help="check_page: older 13-key nodes and styles {} are notes")
     a = ap.parse_args()
+    CP.OLD_NODES_OK = a.old_nodes
     R = check_update_set(a.file, a.previous, CP.load_catalog(a.catalog),
                          U.load_records(a.target_rows) if a.target_rows else None,
                          {x.strip() for x in a.copied.split(",") if x.strip()})

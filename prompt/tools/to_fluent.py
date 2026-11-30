@@ -166,6 +166,7 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--keep-empty", action="store_true", help="also write fields whose value is empty text")
+    ap.add_argument("--old-nodes", action="store_true", help="check_page: older 13-key nodes and styles {} are notes")
     a = ap.parse_args()
     if not a.out.endswith(".now.ts"):
         raise SystemExit("the output file must end in .now.ts")
@@ -179,6 +180,7 @@ def main():
     code = 1 if notes else 0
     if not a.no_check:
         import check_page as CP
+        CP.OLD_NODES_OK = a.old_nodes
         R = U.Report(f"page checks of {a.records}")
         CP.check_records(records, CP.load_catalog(CP.DEFAULT_CATALOG), R)
         print(R.text(show_info=False))

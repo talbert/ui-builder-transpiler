@@ -28,6 +28,9 @@ A clean starting point for a UI Builder page written as Fluent source. Copied fr
 ```sh
 cp -R prompt/tools/fluent_template ~/work/my-uib-app && cd ~/work/my-uib-app
 # 1. set "scope" (x_<vendor>_<app>, or "global" for an app in global scope) and "name" in now.config.json
+#    first check they are free on the target (FLU-043, read-only); both must be empty, else choose another scope and name:
+#    npx now-sdk query sys_app -a <alias> -q "scope=<x_scope>^ORname=<app name>" -f sys_id,name,scope,version
+#    npx now-sdk query sys_scope -a <alias> -q "scope=<x_scope>" -f sys_id,name,scope
 npm run new-scope-id                  # writes a new random 32-hex scopeId (once)
 npm install                           # @servicenow/sdk 4.14.3
 # 2. write the source

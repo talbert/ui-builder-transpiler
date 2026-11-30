@@ -3026,7 +3026,7 @@ Each application also has one `sys_app` row. That row is not one of the 35. [TES
 
 The count by Fluent call is 23 + 6 + 1 + 3 + 2 = 35. [TEST]
 
-The two `sys_module` rows come from the SDK, not from our source. [TEST] Every install adds them. The prompt v1.0 tests of 2026-11-29 counted the rows of each scope in `sys_metadata` after the install: 18 rows for T10/C (15 source rows, the role row of `Acl()` and the two `sys_module` rows) and 14 rows for T12/C (`tests/prompt-v1/T10/C/result.md`). [TEST] So a row count for a scope is the `Record()` rows plus the rows of the other calls, plus 2.
+The two `sys_module` rows come from the SDK, not from our source. [TEST] Every install adds them. The prompt v1.0 tests of 2026-11-29 counted the rows of each scope in `sys_metadata` after the install: 18 rows for T10/C (15 source rows, the role row of `Acl()` and the two `sys_module` rows) and 14 rows for T12/C (`tests/prompt-v1/T10/C/result.md`). [TEST] So a row count for a scope is the `Record()` rows plus the rows of the other calls, plus 2. The prompt v1.4 test T10/C showed that a `sys_user_role` row and `sys_ux_applicability_m2m_screen` rows also count under `sys_metadata`: 17 rows for 17 files (`tests/prompt-v1.4/T10/C/result.md`). [TEST]
 
 | Application | `sys_module.sys_name` |
 |---|---|

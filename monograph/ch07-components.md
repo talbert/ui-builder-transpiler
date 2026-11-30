@@ -170,7 +170,7 @@ This table holds one row per property of a custom element. It extends `var_dicti
 | `sys_ux_lib_component_attr.mandatory`, `.read_only` | Dictionary flags. | `false` [SHARE] |
 | `sys_ux_lib_component_attr.model_id` | A document ID field that the table inherits from `var_dictionary`. Older sets fill it with the component sys_id. | filled [SHARE], empty on the ten `now-button` rows [PDI] |
 
-The `now-button` component has ten rows on our instance. Their `element` values are `label`, `variant`, `size`, `disabled`, `active`, `icon`, `animatedIcon`, `tooltipContent`, `configAria` and `landmark`. [PDI]
+The `now-button` component has ten rows on our instance. Their `element` values are `label`, `variant`, `size`, `disabled`, `active`, `icon`, `animatedIcon`, `tooltipContent`, `configAria` and `landmark`. [PDI] A Button with no `variant` in `propertyValues` renders outlined, and UI Builder shows Variant "Secondary" for it, so the default is `secondary` (prompt v1.4 test T11/C, `tests/prompt-v1.4/T11/C/result.md`). [TEST]
 
 A choice property is still `internal_type = string` here. The list of choices lives only in `sys_ux_macroponent.props`. [SHARE] The package source of the command line tool gives the rule. The tool writes `internal_type` = `boolean` when the `fieldType` is `boolean`. It writes `string` for every other `fieldType`. It sets `max_length` to 255. [NPM]
 

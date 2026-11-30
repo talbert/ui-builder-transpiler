@@ -1,6 +1,6 @@
 # Tools for the UI Builder transpiler prompt (phase 4)
 
-Offline helpers for the two write paths of the prompt (version 1.3): **A** update set XML and **C** Fluent SDK.
+Offline helpers for the two write paths of the prompt (version 1.4): **A** update set XML and **C** Fluent SDK.
 Target: UI Builder 30.1.12 on Brazil (tested on dev435256). Python 3 standard library only, no network.
 Run every tool with `python3 -I`. Rule ids (for example `PJ-004!`) are the ids of `prompt/LEDGER.md` (shipped with the prompt);
 a `!` marks a critical rule. Exit codes of the checkers: **0** clean (notes allowed), **1** warnings, **2** errors.
@@ -34,7 +34,7 @@ a `!` marks a critical rule. Exit codes of the checkers: **0** clean (notes allo
 | `to_fluent.py <records.json> -o <dir>/src/fluent/<name>.now.ts` | Writes `Record()` rows with `$id: Now.ID['<sys_id>']`, JSON fields as template strings with the three escapes of ch13 13.18.10, route and broker ACLs as `Acl()`, `client_action: ''` and the role array on an action assignment, `sys_domain`/`sys_domain_path` when given. Empty fields are left out (FLU-028), except an empty `parent_app` (G1). Imports only the calls the file uses. Then runs the page checks. It does not write `Workspace()`, `UxListMenuConfig()` or `Applicability()`. |
 | `verify_readback.py <records.json> <dir> [--alias <a>]` | Without read-back files: prints the `now-sdk query ... -q "sys_idIN..." -f ...` commands, each with the absolute path of `<dir>` (they run from any folder); route ACL role rows are read only by their ACL (`sys_security_aclIN...`). With them: reports MISSING rows, CHANGED fields (JSON compared parsed), FILLED fields; an `Acl()` role row bound to another role of the same name is a note. `--urls <instance URL>` prints browser `JSONv2` URLs instead (no `now-sdk` needed). |
 | `xml_to_records.py <file.xml or folder> [-o records.json] [--plain]` | Reads an update set file, a plain "Export > XML" record file, or a Fluent build output (`dist/app/update/` or one file of it) back into a record list. |
-| `splice_record_page.py <records.json> --export <export.xml>` | Copies an exported page (a workspace record page) into the stand-in row (`"copy_from_export": true`) under its new sys_id and name; copies its own client scripts when the export has them; stops on relay rows. |
+| `splice_record_page.py <records.json> --export <export.xml> -o <records.spliced.json>` | Copies an exported page (a workspace record page) into the stand-in row (`"copy_from_export": true`) under its new sys_id and name; copies its own client scripts when the export has them; stops on relay rows. Writes a new file and never changes `<records.json>` (v1.4): without `-o` it writes `<records>.spliced.json`, and it refuses `-o` equal to the input, so the splice can run again after a fix of the input. |
 | `catalog.json` | Compact component catalogue (ids, labels, slots, property names) of UI Builder 30.1.12, from test B1-06. |
 | `fluent_template/` | Clean Fluent project skeleton (SDK 4.14.3) with `npm run new-scope-id`, for a **new** app only (to change an installed app, change its own project); see its README for the warnings and commands. |
 | `selftest.sh` | Runs everything on the tested files and the broken fixtures (below). |
@@ -52,45 +52,45 @@ asks for it since v1.3). `--omit-sys-policy` leaves the element out (not run on 
 
 | Id | Sev. | Rule | Check |
 |---|---|---|---|
-| P01 | error | PJ-002! | every JSON field parses (`composition`, `layout`, `data`, `state_properties`, `internal_event_mappings`, `form_factors`, `props`, `required_translations`, ...; screen `event_mappings`, `macroponent_config`) |
-| P02 | error | PJ-002! | each JSON field has the right type (list or object) |
-| P03 | note | PJ-013 | an empty JSON field (UI Builder writes `[]`/`{}`) |
-| P04 | error | PJ-001! | `category` page/sub_page, `extends` = Page Template, `schema_version` 1.0.0 |
-| P05 | error/note | UPG-003! | `sys_policy` with a value (error); empty element (note) |
-| P06 | error | PJ-004!, ID-005!, ID-010! | every node has `eventMappings` (a list), `elementId`, `definition` |
-| P07 | warning/note | PJ-021, PJ-020 | `elementLabel`; the other builder keys (`isHidden`, `preset`, `propertyValues`, `slot`, `styles`): warning on a new-form node, note on an older 13-key node (C16 settled: 9 keys) |
-| P08 | error | PJ-005! | children under `node.composition` instead of `overrides.composition` |
-| P09 | error | ID-005! | `elementId` unique across the whole tree, `overrides.composition` and `conditionals[].item` at every depth |
-| P10 | error/warning | PJ-006!, PJ-023, OVL-008 | `definition.id` is 32 hex for MACROPONENT types and is in the component catalogue or the set; type names for headless viewport, repeater, conditional; legacy Viewport Modal id |
-| P11 | error | LAY-001! | node `styles` only `null` or `{"default":..., "queries":...}` |
-| P12 | error/warning | CMP-002! | no `overrides.layout` on a parent with named slots; child `slot` is a slot of the parent (catalogue `prompt/tools/catalog.json`; skipped with a note when it is missing) |
-| P13 | error | LAY-006! | `overrides.layout` items name children of the same `overrides.composition` |
-| P14 | error | PJ-003! | no `${` or `{0}` in a `TRANSLATION_LITERAL` message |
-| P15 | error | LAY-003!, LAY-002! | `layout` present and has `version` |
-| P16 | error | LAY-006! | every `layout.default.items[].element_id` is a root node |
-| P17 | error/note | LAY-002!, OVL-007 | every root node is in the layout, except overlays (named in a `[component-id$='...']` payload, or a modal/popover/dialog by id, label or catalogue label) |
-| P18 | error | LAY-004! | every `layout.queries` and style `queryId` is a `form_factors` key or `now_medium`/`now_small` |
-| P19 | error | LAY-005! | each form factor has `max-width` and `reference` (macroponent or page) |
-| P20-P23 | error/warning | DATA-007!, DATA-015, DATA-009!, DATA-013 | data `elementId` unique; `definition.type` in COMPOSITE, GRAPHQL, CLIENT_STATE, TRANSFORM, SCRIPTLET, REST, CONTROLLER, DELEGATE; 32-hex id; `readEvaluationMode` EAGER/EXPLICIT; a writing resource (the five stock Create/Update/Delete ids, or a set broker with `mutates_server_data` true) is not EAGER; builder keys of a data entry |
-| P24-P25 | error | SCR-001!, SCR-002! | every `CLIENT_SCRIPT` target / `scriptSysId` names a given script row, and that row's `macroponent` is this page |
-| P26 | warning | EVT-002! | `EVENT` target with `sysId` null |
-| P27-P29 | error/warning | EVT-002!, EVT-010 | a relay target `<scope>.<EVENT>_RELAY_<page>` has its event id in `dispatched_events`, a mapping in the screen `event_mappings`, the event row's `event_name` matches, the relay names this page |
-| P30 | error | DATA-001!, DATA-002! | `DATABROKER_OP`: `parentResourceId` is a data elementId, `dataBrokerId` its definition id, operation REFRESH/EXECUTE |
-| P31-P33 | error/warning | DATA-008!, STATE-001! | binding addresses: data output -> data elementId; state -> `state_properties`; props context -> `props` |
-| P34 | error | OVL-003! | each `[component-id$='x']` names an existing node |
-| P35 | warning | PJ-016 | each `TRANSLATION_LITERAL` message is in `required_translations` |
-| P36 | error | EXP-010! | screen `macroponent` and `screen_type` not empty |
-| P37-P38 | error/warning | SCR-002!, SCR-003! | script row has `macroponent`, `type` default, `function handler(...)`; no `window.`, no GlideAjax |
-| P39 | error | LAY-003! | every non-empty `overrides.layout` has `version` (v1.1: without it the children draw at 0 by 0 px; blind tests T4 to T6) |
-| P40 | error/note | CMP-017! | a REPEATER has `repeatWith` on the node, not in `propertyValues` (v1.1: blind test T3); a stock repeater with a preset and no `repeatWith` is a note |
-| P42 | warning | THM-015 | a theme of one experience (named by `m2m_app_config_theme`) sets the Unified Navigation header variable, not `--now-canvas-header-container--background-color` (v1.1: blind test T9) |
-| P41 | warning | LAY-016 | a node `styles.default.flex` with a 0 basis on a page that stacks in a column query (v1.1: blind test T5) |
-| P43 | error | SCR-025! | a page client script has code outside `function handler` (for example a helper function declared before it); the script then does nothing, with no error (v1.2: blind rerun T4 path C) |
+| CP01 | error | PJ-002! | every JSON field parses (`composition`, `layout`, `data`, `state_properties`, `internal_event_mappings`, `form_factors`, `props`, `required_translations`, ...; screen `event_mappings`, `macroponent_config`) |
+| CP02 | error | PJ-002! | each JSON field has the right type (list or object) |
+| CP03 | note | PJ-013, EDT-004 | an empty JSON field (UI Builder writes `[]`/`{}`); page `bundles` or screen `event_mappings` as empty text (write `[]`, the default since v1.4) |
+| CP04 | error | PJ-001! | `category` page/sub_page, `extends` = Page Template, `schema_version` 1.0.0 |
+| CP05 | error/note | UPG-003! | `sys_policy` with a value (error); empty element (note) |
+| CP06 | error | PJ-004!, ID-005!, ID-010! | every node has `eventMappings` (a list), `elementId`, `definition` |
+| CP07 | warning/note | PJ-021, PJ-020 | `elementLabel`; the other builder keys (`isHidden`, `preset`, `propertyValues`, `slot`, `styles`); the older 13-key form (`isHero`, `isNonDestructive`, `extensionPoints`) is a warning since v1.4 (a note on a `--copied` page; a node-level `items` alone is the Tabs form and is not flagged) (C16 settled: 9 keys) |
+| CP08 | error | PJ-005! | children under `node.composition` instead of `overrides.composition` |
+| CP09 | error | ID-005! | `elementId` unique across the whole tree, `overrides.composition` and `conditionals[].item` at every depth |
+| CP10 | error/warning | PJ-006!, PJ-023, OVL-008 | `definition.id` is 32 hex for MACROPONENT types and is in the component catalogue or the set; type names for headless viewport, repeater, conditional; legacy Viewport Modal id |
+| CP11 | error/warning | LAY-001! | node `styles` only `null` or `{"default":..., "queries":...}` (error); an empty `{}` (warning since v1.4: write `null`) |
+| CP12 | error/warning | CMP-002! | no `overrides.layout` on a parent with named slots; child `slot` is a slot of the parent (catalogue `prompt/tools/catalog.json`; skipped with a note when it is missing) |
+| CP13 | error | LAY-006! | `overrides.layout` items name children of the same `overrides.composition` |
+| CP14 | error | PJ-003! | no `${` or `{0}` in a `TRANSLATION_LITERAL` message |
+| CP15 | error | LAY-003!, LAY-002! | `layout` present and has `version` |
+| CP16 | error | LAY-006! | every `layout.default.items[].element_id` is a root node |
+| CP17 | error/note | LAY-002!, OVL-007 | every root node is in the layout, except overlays (named in a `[component-id$='...']` payload, or a modal/popover/dialog by id, label or catalogue label) |
+| CP18 | error | LAY-004! | every `layout.queries` and style `queryId` is a `form_factors` key or `now_medium`/`now_small` |
+| CP19 | error | LAY-005! | each form factor has `max-width` and `reference` (macroponent or page) |
+| CP20-CP23 | error/warning | DATA-007!, DATA-015, DATA-009!, DATA-013 | data `elementId` unique; `definition.type` in COMPOSITE, GRAPHQL, CLIENT_STATE, TRANSFORM, SCRIPTLET, REST, CONTROLLER, DELEGATE; 32-hex id; `readEvaluationMode` EAGER/EXPLICIT; a writing resource (the five stock Create/Update/Delete ids, or a set broker with `mutates_server_data` true) is not EAGER; builder keys of a data entry |
+| CP24-CP25 | error | SCR-001!, SCR-002! | every `CLIENT_SCRIPT` target / `scriptSysId` names a given script row, and that row's `macroponent` is this page |
+| CP26 | warning | EVT-002! | `EVENT` target with `sysId` null |
+| CP27-CP29 | error/warning | EVT-002!, EVT-010 | a relay target `<scope>.<EVENT>_RELAY_<page>` has its event id in `dispatched_events`, a mapping in the screen `event_mappings`, the event row's `event_name` matches, the relay names this page |
+| CP30 | error | DATA-001!, DATA-002! | `DATABROKER_OP`: `parentResourceId` is a data elementId, `dataBrokerId` its definition id, operation REFRESH/EXECUTE |
+| CP31-CP33 | error/warning | DATA-008!, STATE-001! | binding addresses: data output -> data elementId; state -> `state_properties`; props context -> `props` |
+| CP34 | error | OVL-003! | each `[component-id$='x']` names an existing node |
+| CP35 | warning | PJ-016 | each `TRANSLATION_LITERAL` message is in `required_translations` |
+| CP36 | error | EXP-010! | screen `macroponent` and `screen_type` not empty |
+| CP37-CP38 | error/warning | SCR-002!, SCR-003! | script row has `macroponent`, `type` default, `function handler(...)`; no `window.`, no GlideAjax |
+| CP39 | error | LAY-003! | every non-empty `overrides.layout` has `version` (v1.1: without it the children draw at 0 by 0 px; blind tests T4 to T6) |
+| CP40 | error/note | CMP-017! | a REPEATER has `repeatWith` on the node, not in `propertyValues` (v1.1: blind test T3); a stock repeater with a preset and no `repeatWith` is a note |
+| CP42 | warning | THM-015 | a theme of one experience (named by `m2m_app_config_theme`) sets the Unified Navigation header variable, not `--now-canvas-header-container--background-color` (v1.1: blind test T9) |
+| CP41 | warning | LAY-016 | a node `styles.default.flex` with a 0 basis on a page that stacks in a column query (v1.1: blind test T5) |
+| CP43 | error | SCR-025! | a page client script has code outside `function handler` (for example a helper function declared before it); the script then does nothing, with no error (v1.2: blind rerun T4 path C) |
 
-On a page marked as copied (`--copied`, or `"copied_page": true`), P07, P10, P11, P13, P24, P26 and P30 findings are
+On a page marked as copied (`--copied`, or `"copied_page": true`), CP07, CP10, CP11, CP13, CP24, CP26 and CP30 findings are
 notes: the stock record page of a workspace has older forms that work (flat styles, a transform script named by
 `CLIENT_TRANSFORM_SCRIPT`, controller operations). A `scriptSysId` inside a `CLIENT_TRANSFORM_SCRIPT` value is never
-a handler script of the page: it gives a warning (check it exists on the target), not P24 SCR-001!.
+a handler script of the page: it gives a warning (check it exists on the target), not CP24 SCR-001!.
 
 ### check_update_set.py
 
@@ -101,7 +101,7 @@ a handler script of the page: it gives a warning (check it exists on the target)
 | U03 | error | ENV-004! | the payload parses and has a record element |
 | U04 | error | USP-002! | no field-less rows (only metadata) |
 | U05 | error | ENV-001!, ID-003! | duplicate row names, a sys_id in two tables, duplicate wrapper sys_ids |
-| U06 | (P..) | | every page row through check_page.py |
+| U06 | (CP..) | | every page row through check_page.py |
 | U07 | error/warning | ACT-002!, ACT-003! | `sys_declarative_action_assignment.specificity` present, not empty, an integer (1-3 for `global`); `sys_ux_form_action(_layout).specificity` present |
 | U08 | error | ACC-004! | ACL `active`, `admin_overrides`, `decision_type` present and not empty (`advanced`: warning) |
 | U09 | error/warning | ACC-003!, ACC-006!, DATA-004! | a route ACL has a role row in the set (or a script/condition); a broker ACL is `execute`, named by the broker sys_id, with a role |
@@ -130,7 +130,7 @@ V07 CHANGED field (error, CHK-003!), V08 no read-back file for a table (warning)
 bash prompt/tools/selftest.sh
 ```
 
-It runs (96 cases on 2026-11-30, all pass):
+It runs (104 cases on 2026-11-30, all pass). The tested files written before v1.4 use the older 13-key node form, so their cases run with `--old-nodes`:
 1. `check_update_set.py` on the files imported on dev435256: UIBT-23-XML, UIBT-09, UIBT-100, UIBT-111, UIBT-114 p/w,
    UIBT-107 a/c are clean. Expected findings: UIBT-107 b (flat `styles` on a copied List node, LAY-001!),
    UIBT-107 d (portal with empty `parent_app`, warning), UIBT-114 o (the empty `specificity` that emptied every
@@ -172,7 +172,7 @@ It runs (96 cases on 2026-11-30, all pass):
 
 ## Changes in v1.2 (2026-11-29, from the blind reruns with prompt v1.1)
 
-- `check_page.py`: new error P43 (SCR-025!) for code outside `function handler`; the tab ids of a Tabs node are read from the node-level `items` too (the tested form); with `--copied`, a `schema_version` other than 1.0.0 is a note (the record page that `Workspace()` builds). Run `check_page.py built.json --copied <record page sys_id>` on a path C workspace.
+- `check_page.py`: new error P43 (CP43 since v1.4) (SCR-025!) for code outside `function handler`; the tab ids of a Tabs node are read from the node-level `items` too (the tested form); with `--copied`, a `schema_version` other than 1.0.0 is a note (the record page that `Workspace()` builds). Run `check_page.py built.json --copied <record page sys_id>` on a path C workspace.
 - `to_update_set.py`: writes no file while the record list still holds a `{{placeholder}}` or a stand-in row of `splice_record_page.py`.
 - `verify_readback.py`: a `sys_security_acl_role.sys_user_role` reference with a role `name` (what `Acl()` and the path C build write) is a note V02 when the instance holds another sys_id: the install binds the role by name (FLU-042).
 
@@ -180,5 +180,21 @@ It runs (96 cases on 2026-11-30, all pass):
 
 - `verify_readback.py`: every printed command writes to the absolute path of the read-back folder, so the commands work from the project folder and from the folder of `records.json` (v1.2 reruns T3, T5). A `sys_security_acl_role` row whose ACL is in the record list is read only by its ACL: on path C `Acl()` makes the row under a new sys_id, so a `sys_idIN` query for the record-list id read nothing (ACC-037).
 - `to_fluent.py`: keeps an empty `parent_app` on `sys_ux_page_registry` without `--keep-empty` (a G1 experience needs it empty; FLU-028). Imports only `Record` or `Acl` when the file uses only one of them (an unused import stopped the build with TS6133, v1.2 rerun T7/C).
-- `check_update_set.py`: U12 gives a note, not a warning, for an empty `parent_app` when the set holds the `m2m_app_config_theme` row of that experience (G1, EXP-002!, THM-001!). The U13 and P05 notes now say that the empty `<sys_policy/>` is the tested shape that UPG-003! asks for.
+- `check_update_set.py`: U12 gives a note, not a warning, for an empty `parent_app` when the set holds the `m2m_app_config_theme` row of that experience (G1, EXP-002!, THM-001!). The U13 and P05 (CP05 since v1.4) notes now say that the empty `<sys_policy/>` is the tested shape that UPG-003! asks for.
 - `selftest.sh`: 8 new cases from `tests/prompt-v1.2`; the Fluent build folder case uses the kept build output of UIBT-226 when the git-ignored `dist/` of T11/C is missing (a fresh clone).
+
+## Changes in v1.4 (2026-11-30, from the full rerun with prompt v1.3)
+
+- **Check ids.** The findings of `check_page.py` are now `CP01` to `CP43` (they were `P01` to `P43`). A bare `P01` to `P97` is
+  only a pattern of the prompt (Section 13.2). Old name to new name: add `C` (`P07` is now `CP07`, `P39` is now `CP39`).
+  The ids of `check_update_set.py` (`U..`) and `verify_readback.py` (`V..`) did not change.
+- `check_page.py`: the older 13-key node form (`isHero`, `isNonDestructive`, `extensionPoints`) is a warning CP07, and node
+  `styles` `{}` is a warning CP11 (template A.2 of v1.3 had both). A node-level `items` alone is the Tabs form and is not
+  flagged. `--old-nodes` makes both notes, for a page that exists on the target or a tested file older than v1.4;
+  `check_update_set.py`, `to_update_set.py` and `to_fluent.py` take the same option. `--copied` also makes them notes.
+- `check_page.py`: a page `bundles` or a screen `event_mappings` written as empty text is a note CP03: write `[]`, the one
+  default of the prompt since v1.4 (EXP-026, EDT-004).
+- `splice_record_page.py`: never writes over its input. Without `-o` it writes `<records>.spliced.json`; `-o` equal to the
+  input stops with exit 2. So the splice can run again after a fix of `records.json` (v1.3 rerun T7/A).
+- `selftest.sh`: 8 new cases (old node form and `{}` warnings, the `bundles` note, no bare `P..` id, the two splice
+  cases, and the v1.3 rerun T1 record lists on both paths, which are clean).

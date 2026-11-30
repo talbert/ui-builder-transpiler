@@ -113,6 +113,7 @@ def main():
     ap.add_argument("--user", default="admin")
     ap.add_argument("--omit-sys-policy", action="store_true")
     ap.add_argument("--no-check", action="store_true")
+    ap.add_argument("--old-nodes", action="store_true", help="check_page: older 13-key nodes and styles {} are notes")
     a = ap.parse_args()
     records = U.load_records(a.records)
     # an unfinished record list must not become an importable file (PV11-T8 path A)
@@ -134,6 +135,7 @@ def main():
     if a.no_check:
         sys.exit(1 if problems else 0)
     import check_update_set as CU, check_page as CP
+    CP.OLD_NODES_OK = a.old_nodes
     R = CU.check_update_set(a.out, a.previous, CP.load_catalog(CP.DEFAULT_CATALOG),
                             U.load_records(a.target_rows) if a.target_rows else None,
                             {r["sys_id"] for r in records if r.get("copied_page") is True})

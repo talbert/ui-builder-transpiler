@@ -6,6 +6,10 @@ Usage:
   python3 -I prompt/tools/splice_record_page.py <records.json> --export <export.xml | folder>
         [--source-sys-id <page sys_id in the export>] [--into <sys_id of the stand-in row>] [-o <out.json>]
 
+The tool never writes over <records.json> (v1.4, v1.3 rerun T7/A): a spliced list has no stand-in row left, so a
+second run on it stops. Without -o it writes <records>.spliced.json next to the input; -o equal to the input is
+refused (exit 2). Run to_update_set.py on the spliced file.
+
 The record list holds one stand-in page row that says where the copy goes:
   {"table": "sys_ux_macroponent", "sys_id": "<new 32 hex>", "copy_from_export": true,
    "fields": {"name": "<My Workspace> Record Default"}}
@@ -42,6 +46,11 @@ def main():
     ap.add_argument("--into")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
+    out = a.out or (a.records[:-5] if a.records.endswith(".json") else a.records) + ".spliced.json"
+    if os.path.abspath(out) == os.path.abspath(a.records):
+        print(f"STOP: -o names the input file {a.records}. Write the spliced list to a new file "
+              "(for example -o records.spliced.json): a spliced list has no stand-in row, so a second run on it stops.")
+        sys.exit(2)
     rows = json.load(open(a.records, encoding="utf-8"))
     exp, form = U.any_to_records(a.export)
     pages = [r for r in exp if r["table"] == "sys_ux_macroponent"
@@ -101,7 +110,6 @@ def main():
         f["macroponent"] = new
         rows.append(dict(table="sys_ux_client_script", sys_id=idmap[sid], fields=f))
     named = sorted(set(HEX_IN.findall(json.dumps(fields))) - {new, U.PAGE_TEMPLATE} - set(idmap.values()))
-    out = a.out or a.records
     json.dump(rows, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(f"copied page {old} -> {new} ({fields['name']}) from {form}; {len(scripts)} client script row(s) copied "
           f"under new sys_ids; wrote {out}")
