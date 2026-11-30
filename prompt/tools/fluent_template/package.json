@@ -9,7 +9,6 @@
     "scripts": {
         "new-scope-id": "node -e \"const fs=require('fs');const f='now.config.json';const c=JSON.parse(fs.readFileSync(f,'utf8'));if(/^[0-9a-f]{32}$/.test(c.scopeId)&&!process.argv.includes('--force')){console.log('scopeId is already set: '+c.scopeId+' (add -- --force to replace it)');process.exit(0)}c.scopeId=require('crypto').randomBytes(16).toString('hex');fs.writeFileSync(f,JSON.stringify(c,null,4)+'\\n');console.log('new scopeId '+c.scopeId)\"",
         "build": "now-sdk build",
-        "deploy": "now-sdk install",
         "transform": "now-sdk transform",
         "types": "now-sdk dependencies"
     },

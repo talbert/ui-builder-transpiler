@@ -1078,7 +1078,7 @@ Test UIBT-80 confirms the rule for a second application. Its scope is `x_906694_
 
 Chapter 2 gives the full URL rule.
 
-The URL of the workspace in UI Builder is `/now/builder/ui/experience/<sys_id>`. The sys_id is the `sys_ux_page_registry` sys_id. The author reads it from `keys.ts` after the build. [SDK]
+The URL of the workspace in UI Builder is `/now/builder/ui/experience/<sys_id>`. The sys_id is the `sys_ux_page_registry` sys_id. The author reads it from `keys.ts` after the build. [SDK] [TEST] With a 32-hex `Now.ID` as the `Workspace()` `$id`, the registry sys_id is that id, so the author knows it before the build (prompt v1.9 test T8/C, `tests/prompt-v1.9/results-T7-T8.md`).
 
 ### 13.4.13 Examples
 
@@ -3921,5 +3921,7 @@ The construct tests of prompt v1.0 (2026-11-29, dev435256, SDK 4.14.3) add four 
 | 30 | A `data` value may not be an expression. | `unique_name: 'x_906694_uibm_p8.' + REGISTRY + '.root.global.actionConfigId'` gives TS303 "Failed to parse property" (test T8/C). A bare constant, such as `page: REGISTRY`, is accepted. | Write each value as one literal, or as a bare constant. | 13.10.1 |
 
 Row 30 breaks the two-build method for a value that needs a sys_id from `keys.ts`. If the first build has any error, it writes no `keys.ts`. So leave the dependent `Record()` out of the first build, and its import too, or the unused import stops the build with TS6133. Then fill the literal and build again (test T8/C).
+
+[TEST] For the registry sys_id, one build is enough. In prompt v1.9 test T8/C (2026-11-30, SDK 4.14.3), the `Workspace()` `$id` was a 32-hex `Now.ID['<32 hex>']`. The build and the install used it as the sys_id of the `sys_ux_page_registry` row (`2e36786dfc55baadf73129d4a0f00847`). A `Record()` page property `actionConfigId` named that id as `page` in the same build, and the action showed only in that workspace at run time. So the two builds and the `keys.ts` literal of the two-build method are not needed for this value (`tests/prompt-v1.9/results-T7-T8.md`). The two-build method is still the tested way for a generated child row such as `sys_ux_app_config` (section 13.18.6).
 
 The traps 3, 4, 5 and 13 share one cause: the output of `transform` is not always a source that builds or that equals the input. So treat every `transform` as a change to review. [TEST]

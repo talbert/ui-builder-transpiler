@@ -9,6 +9,8 @@ Usage:
 The tool never writes over <records.json> (v1.4, v1.3 rerun T7/A): a spliced list has no stand-in row left, so a
 second run on it stops. Without -o it writes <records>.spliced.json next to the input; -o equal to the input is
 refused (exit 2). Run to_update_set.py on the spliced file.
+v1.5 (rerun T7/A): the tool prints the number of rows it wrote (`wrote <out>: <n> rows`). Quote that number; the
+splice fills the stand-in row, so the page is not one more row (CHK-017).
 
 The record list holds one stand-in page row that says where the copy goes:
   {"table": "sys_ux_macroponent", "sys_id": "<new 32 hex>", "copy_from_export": true,
@@ -113,6 +115,7 @@ def main():
     json.dump(rows, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(f"copied page {old} -> {new} ({fields['name']}) from {form}; {len(scripts)} client script row(s) copied "
           f"under new sys_ids; wrote {out}")
+    print(f"wrote {out}: {len(rows)} rows (the stand-in row is now the page; quote this number, CHK-017)")
     print(f"the page names {len(named)} other sys_ids; each must exist on the target (true when the page came from "
           "the same instance):")
     for x in named:

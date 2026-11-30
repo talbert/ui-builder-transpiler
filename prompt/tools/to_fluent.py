@@ -22,6 +22,11 @@ Rules applied:
     a reference field may be a constant name only when you write it by hand;
   * a sys_security_acl row of type ux_route or ux_data_broker becomes Acl() with the role names of its
     sys_security_acl_role rows (ACC-014!, FLU-002!); the role rows are then not written (Acl() makes them).
+    `active`, `admin_overrides`, `advanced` and `decision_type` stay in the record list (ACC-004!) but are left out of
+    Acl() on purpose: Acl() builds active true, admin_overrides true, advanced false and decision_type allow itself
+    (ACC-033; read back so on every path C run, for example the v1.8 rerun T4/C and T10/C). Only `decisionType` for
+    deny is written. Another value of active, admin_overrides or advanced does not reach the Acl(): a WARN line says so
+    (v1.9).
 After writing, every page in the list runs through check_page.py (FLU-012!) unless --no-check.
 """
 import argparse, json, os, re, sys
@@ -138,6 +143,11 @@ def build(records, keep_empty=False):
                 lines.append(f"    description: {quote(U.field_text(f['description']))},")
             if not roles:
                 notes.append(f"ACL {i} has no role (ACC-006!)")
+            # v1.9 (ACC-004!, ACC-033): the Acl() defaults are active true, admin_overrides true, advanced false
+            for k, want in (("active", "true"), ("admin_overrides", "true"), ("advanced", "false")):
+                if k in f and U.field_text(f[k]).lower() not in (want, ""):
+                    notes.append(f"ACL {i}: `{k}` = `{U.field_text(f[k])}` does not reach Acl(), which sets {want} (ACC-033); "
+                                 "write the default, or write the ACL as Record()")
             out.append("Acl({\n" + "\n".join(lines) + "\n})\n")
             continue
         body = []

@@ -177,7 +177,8 @@ P2="$(cd "$TOOLS/../.." && pwd)/tests/prompt-v1.1"
 if [ -d "$P2" ]; then
     mkdir -p "$WORK/v12"
     expect 2 "ERROR CP43 \(SCR-025!\)" "T4/C: helper function before handler makes the script do nothing (SCR-025!)" -- $CP "$P2/T4/C/records.json"
-    expect 0 "RESULT: clean" "T4/A: handler with destructured parameters is not flagged" -- $CP "$P2/T4/A/records.json"
+    expect 0 "^0$" "T4/A: handler with destructured parameters is not flagged (no CP43; since v1.9 its form state gets CP44)" -- bash -c \
+        "$CP '$P2/T4/A/records.json' | grep -c 'CP43' || true"
     expect 0 "RESULT: clean" "T6/A: tab ids from the node-level items (no false slot warning)" -- $CP "$P2/T6/A/records.json"
     expect 0 "RESULT: clean" "T8/C: Workspace() record page with --copied (schema_version and stock forms are notes)" -- \
         $CP "$P2/T8/C/built.json" --copied aebcb65f89e044a3a93d0763d1f87e85
@@ -203,7 +204,7 @@ if [ -d "$P3" ]; then
     expect 0 "^0$" "T6/C: no sys_idIN query for the Acl() role row of the record list (ACC-037)" -- bash -c \
         "$PY $TOOLS/verify_readback.py $P3/T6/C/records.json $WORK/v13/none/ --commands-only | grep -c 'query sys_security_acl_role .*sys_idIN' || true"
     expect 0 "> /.*/v13/rel/sys_ux_page_registry.json" "verify_readback prints absolute read-back paths (T3-1, T5-1)" -- bash -c \
-        "cd $WORK/v13 && $PY $TOOLS/verify_readback.py $P3/T6/C/records.json rel/ --commands-only"
+        "cd $WORK/v13 && $PY $TOOLS/verify_readback.py $P3/T6/C/records.json rel/ --commands-only --alias pdi"
     expect 0 "parent_app: ''" "to_fluent keeps an empty parent_app (G1, FLU-028)" -- bash -c \
         "$PY $TOOLS/to_fluent.py $P3/T9/C/records.json -o $WORK/v13/g1.now.ts --no-check && cat $WORK/v13/g1.now.ts"
     expect 0 "import \{ Acl \} from" "to_fluent imports only Acl for an ACL-only list (TS6133, T7/C)" -- bash -c \
@@ -225,6 +226,199 @@ if [ -d "$P4" ]; then
 else
     echo "SKIP  tests/prompt-v1.3 not here: v1.4 checks on the v1.3 rerun skipped"
 fi
+
+# v1.5: checks from the full rerun with v1.4 (tests/prompt-v1.4) and the v1.5 tool fixes
+echo "== v1.5"
+P5="$(cd "$TOOLS/../.." && pwd)/tests/prompt-v1.4"
+mkdir -p "$WORK/v15"
+# v1.6 changed this case: without --alias the commands use the default alias (note V10, exit 0); see "== v1.6"
+expect 0 "NOTE V10 \(CHK-017\)" "verify_readback without --alias: note V10 (default alias) and exit 0 (v1.5 fix 6b, changed in v1.6 fix 1)" -- \
+    $PY "$TOOLS/verify_readback.py" "$FX/good/t23x_records.json" "$WORK/v15/none"
+expect 0 "^0$" "verify_readback with --alias: no <alias> left in the commands (v1.5 fix 6b)" -- bash -c \
+    "$PY $TOOLS/verify_readback.py $FX/good/t23x_records.json $WORK/v15/none --alias pdi | grep -c '<alias>' || true"
+expect 0 "manifest: .*/t23x-v15\.manifest\.json" "to_update_set prints the manifest path (v1.5 fix 6c)" -- \
+    $PY "$TOOLS/to_update_set.py" "$FX/good/t23x_records.json" -o "$WORK/v15/t23x-v15.xml" --name "UIBM selftest v15" --stamp "2026-11-30 12:00:00" --old-nodes
+if [ -d "$P5" ]; then
+    expect 0 "sent .itil. \(by name\)" "V02 names the role of the record list, not an empty value (v1.5 fix 5, rerun T1/C)" -- \
+        $PY "$TOOLS/verify_readback.py" "$P5/T1/C/records.json" "$P5/T1/C/readback/"
+    cp -R "$P5/T1/C/readback" "$WORK/v15/rb" && : > "$WORK/v15/rb/sys_ux_macroponent.json"
+    expect 1 "WARN  V09 \(CHK-001!\).*EMPTY" "an empty read-back file is V09 EMPTY (v1.5 fix 5, rerun T6/A)" -- \
+        $PY "$TOOLS/verify_readback.py" "$P5/T1/C/records.json" "$WORK/v15/rb"
+    expect 0 "^0$" "an empty read-back file gives no V01 MISSING (v1.5 fix 5, rerun T6/A)" -- bash -c \
+        "$PY $TOOLS/verify_readback.py $P5/T1/C/records.json $WORK/v15/rb | grep -c 'V01' || true"
+else
+    echo "SKIP  tests/prompt-v1.4 not here: v1.5 checks on the v1.4 rerun skipped"
+fi
+if [ -d "$P1" ]; then
+    expect 0 "wrote .*t7_v15\.json: [0-9]+ rows" "splice_record_page prints the row count it wrote (v1.5 fix 6a, rerun T7/A)" -- \
+        $PY "$TOOLS/splice_record_page.py" "$WORK/v11/t7_standin.json" --export "$P1/T7/A/record-page-export.xml" -o "$WORK/v15/t7_v15.json"
+fi
+
+# v1.6: checks from the full rerun with v1.5 (tests/prompt-v1.5) and the v1.6 tool fixes (fix 1: the now-sdk alias)
+echo "== v1.6"
+P6="$(cd "$TOOLS/../.." && pwd)/tests/prompt-v1.5"
+mkdir -p "$WORK/v16"
+VR6="$PY $TOOLS/verify_readback.py"
+$VR6 "$FX/good/t23x_records.json" "$WORK/v16/none" > "$WORK/v16/default_cmds.txt" 2>&1
+$VR6 "$FX/good/t23x_records.json" "$WORK/v16/none" --alias pdi > "$WORK/v16/pdi_cmds.txt" 2>&1
+expect 0 "^0$" "no --alias: no command has -a and none holds <alias> (default alias, v1.6 fix 1)" -- bash -c \
+    "grep -E -c ' -a |<alias>' '$WORK/v16/default_cmds.txt' || true"
+expect 0 "^11$" "--alias pdi: every query command has -a pdi (v1.6 fix 1)" -- bash -c \
+    "grep -c '^npx now-sdk query .* -a pdi ' '$WORK/v16/pdi_cmds.txt'"
+expect 2 "ERROR V11 \(CHK-017\)" "--alias '<alias>' is refused: error V11, exit 2 (v1.6 fix 1, rerun T1/C-nametaken)" -- \
+    $VR6 "$FX/good/t23x_records.json" "$WORK/v16/none" --alias "<alias>"
+expect 2 "ERROR V11 \(CHK-017\)" "--alias YOUR_ALIAS is refused: error V11, exit 2 (v1.6 fix 1, rerun T6/C)" -- \
+    $VR6 "$FX/good/t23x_records.json" "$WORK/v16/none" --alias YOUR_ALIAS
+expect 0 "^0$" "a refused placeholder alias prints no command (v1.6 fix 1)" -- bash -c \
+    "$VR6 $FX/good/t23x_records.json $WORK/v16/none --alias '<your alias>' | grep -c 'now-sdk query' || true"
+expect 0 "RESULT: clean" "--check-commands: a saved file with -a pdi and one with no -a (default alias) are clean (v1.6 fix 1)" -- \
+    $VR6 --check-commands "$WORK/v16/pdi_cmds.txt" "$WORK/v16/default_cmds.txt"
+printf '%s\n' 'npx now-sdk install -a <alias> 2>&1 | tee install.log' \
+    'npx now-sdk query syslog -a <your alias> -q "x" -f "message"' 'npx now-sdk transform --auth YOUR_ALIAS' > "$WORK/v16/bad_cmds.txt"
+expect 2 "3 error\(s\)" "--check-commands: <alias>, <your alias> and YOUR_ALIAS in a saved file are 3 V11 errors (v1.6 fix 1)" -- \
+    $VR6 --check-commands "$WORK/v16/bad_cmds.txt"
+if [ -d "$P6" ]; then
+    expect 2 "ERROR V11 \(CHK-017\).*YOUR_ALIAS" "--check-commands on the saved file of rerun T6/C (YOUR_ALIAS): V11, exit 2 (v1.6 fix 1)" -- \
+        $VR6 --check-commands "$P6/T6/C/verify_commands.txt"
+    expect 0 "RESULT: clean" "--check-commands on the saved file of rerun T1/C (-a pdi): clean (v1.6 fix 1)" -- \
+        $VR6 --check-commands "$P6/T1/C/verify_commands.txt"
+    expect 0 "RESULT: clean" "fluent_template/README.md commands hold no placeholder alias (v1.6 fix 1)" -- \
+        $VR6 --check-commands "$TOOLS/fluent_template/README.md"
+else
+    echo "SKIP  tests/prompt-v1.5 not here: v1.6 checks on the v1.5 rerun skipped"
+fi
+
+# v1.7: checks from the full rerun with v1.6 (tests/prompt-v1.6): path A read-back forms, the template order, tool texts
+echo "== v1.7"
+mkdir -p "$WORK/v17"
+VR7="$PY $TOOLS/verify_readback.py"
+$VR7 "$FX/good/t23x_records.json" "$WORK/v17/none" --global --alias pdi > "$WORK/v17/global_cmds.txt" 2>&1
+$VR7 "$FX/good/t23x_records.json" "$WORK/v17/none" --urls https://dev12345.service-now.com > "$WORK/v17/urls.txt" 2>&1
+expect 0 "^11$" "--global: 11 query commands start with now-sdk (no npx) and have -a pdi (v1.7 fix 3)" -- bash -c \
+    "grep -c '^now-sdk query .* -a pdi ' '$WORK/v17/global_cmds.txt'"
+expect 0 "^0$" "--global: no command starts with npx (v1.7 fix 3)" -- bash -c "grep -c '^npx ' '$WORK/v17/global_cmds.txt' || true"
+expect 0 "^11$" "--urls: 11 browser JSONv2 URLs, the path A default (v1.7 fix 3)" -- bash -c \
+    "grep -c '^https://dev12345.service-now.com/.*JSONv2&sysparm_query=' '$WORK/v17/urls.txt'"
+expect 0 "^0$" "--urls: no now-sdk command and no V10 note (v1.7 fix 3)" -- bash -c \
+    "grep -E -c 'now-sdk query|V10' '$WORK/v17/urls.txt' || true"
+expect 0 "--check-commands" "--global with a saved file: --check-commands is clean (v1.7 fix 3)" -- bash -c \
+    "$VR7 --check-commands '$WORK/v17/global_cmds.txt' | grep -q 'RESULT: clean' && echo --check-commands"
+expect 0 "^order ok$" "fluent_template/README.md: npm install, then the pre-flight query, then new-scope-id (v1.7 fix 2)" -- bash -c \
+    "awk '/^npm install/{i=NR} /^npx now-sdk query sys_app/{q=NR} /^npm run new-scope-id/{s=NR} END{if(i&&q&&s&&i<q&&q<s)print \"order ok\"; else print \"bad\", i, q, s}' '$TOOLS/fluent_template/README.md'"
+expect 0 "_2" "fluent_template/README.md: a taken scope gets _2 on the app part, at most 18 characters (v1.7 fix 1)" -- bash -c \
+    "grep -q '18 characters' '$TOOLS/fluent_template/README.md' && grep -o 'x_<vendor>_<app>_2' '$TOOLS/fluent_template/README.md' | head -1 | sed 's/.*_2/_2/'"
+expect 0 "V01 to V12" "verify_readback.py docstring names V01 to V12 (v1.7 fix 5, v1.8 fix 1)" -- $PY "$TOOLS/verify_readback.py" --help
+expect 0 "version 1\.9" "tools README names prompt version 1.9 (v1.7 fix 5, v1.8, v1.9)" -- head -3 "$TOOLS/README.md"
+
+# v1.8: checks from the full rerun with v1.7 (tests/prompt-v1.7): the instance host, __status, the template
+echo "== v1.8"
+P7="$ROOT/tests/prompt-v1.7"
+mkdir -p "$WORK/v18"
+VR8="$PY $TOOLS/verify_readback.py"
+expect 2 "ERROR V12 \(CHK-017\)" "--urls --instance '<instance>' is refused: error V12, exit 2 (v1.8 fix 1)" -- \
+    $VR8 "$FX/good/t23x_records.json" "$WORK/v18/none" --urls --instance "<instance>"
+expect 2 "ERROR V12 \(CHK-017\)" "--urls https://<instance>.service-now.com (the v1.7 form) is refused: V12 (v1.8 fix 1, rerun T9/A)" -- \
+    $VR8 "$FX/good/t23x_records.json" "$WORK/v18/none" --urls "https://<instance>.service-now.com"
+expect 2 "ERROR V12 \(CHK-017\)" "--urls with no host is refused: V12 (v1.8 fix 1)" -- \
+    $VR8 "$FX/good/t23x_records.json" "$WORK/v18/none" --urls
+expect 2 "ERROR V12 \(CHK-017\)" "--instance your-instance is refused: V12 (v1.8 fix 1)" -- \
+    $VR8 "$FX/good/t23x_records.json" "$WORK/v18/none" --urls --instance your-instance
+expect 0 "^0$" "a refused placeholder host prints no URL (v1.8 fix 1)" -- bash -c \
+    "$VR8 $FX/good/t23x_records.json $WORK/v18/none --urls --instance '<instance>' | grep -c 'JSONv2' || true"
+$VR8 "$FX/good/t23x_records.json" "$WORK/v18/none" --urls --instance dev12345.service-now.com > "$WORK/v18/urls.txt" 2>&1
+$VR8 "$FX/good/t23x_records.json" "$WORK/v18/none" --instance dev12345 > "$WORK/v18/urls_short.txt" 2>&1
+expect 0 "^11$" "--urls --instance dev12345.service-now.com: 11 URLs on that host (v1.8 fix 1)" -- bash -c \
+    "grep -c '^https://dev12345.service-now.com/.*JSONv2&sysparm_query=' '$WORK/v18/urls.txt'"
+expect 0 "^11$" "--instance dev12345 alone: 11 URLs on dev12345.service-now.com (v1.8 fix 1)" -- bash -c \
+    "grep -c '^https://dev12345.service-now.com/.*JSONv2&sysparm_query=' '$WORK/v18/urls_short.txt'"
+expect 0 "RESULT: clean" "--check-commands on a URL file with a real host: clean (v1.8 fix 1)" -- \
+    $VR8 --check-commands "$WORK/v18/urls.txt"
+printf '%s\n' 'https://<instance>/sys_ux_page_registry_list.do?sysparm_query=path=abc' \
+    'https://<instance>.service-now.com/sys_ux_screen.do?JSONv2&sysparm_query=sys_idIN0' \
+    'python3 -I verify_readback.py records.json rb --urls --instance <your instance>' > "$WORK/v18/bad_urls.txt"
+expect 2 "3 error\(s\)" "--check-commands: <instance> in 3 saved lines is 3 V12 errors (v1.8 fix 1)" -- \
+    $VR8 --check-commands "$WORK/v18/bad_urls.txt"
+if [ -f "$P7/T9/A/readback_urls.txt" ]; then
+    expect 2 "ERROR V12 \(CHK-017\)" "--check-commands on the URL file of rerun T9/A (<instance> in 11 URLs): V12, exit 2 (v1.8 fix 1)" -- \
+        $VR8 --check-commands "$P7/T9/A/readback_urls.txt"
+else
+    echo "SKIP  tests/prompt-v1.7 not here: the T9/A URL file check skipped"
+fi
+mkdir -p "$WORK/v18/rb"
+$PY -c "
+import json, glob, os, sys
+for f in glob.glob(os.path.join(sys.argv[1], '*.json')):
+    d = json.load(open(f))
+    rows = (d.get('records') or d.get('result') or []) if isinstance(d, dict) else d
+    for r in rows:
+        r['__status'] = 'success'
+    json.dump({'records': rows}, open(os.path.join(sys.argv[2], os.path.basename(f)), 'w'))
+" "$FX/readback_good" "$WORK/v18/rb"
+expect 0 "RESULT: clean" "a JSONv2 read-back with __status on every row: clean (v1.8 fix 5, rerun T1/A)" -- \
+    $VR8 "$FX/good/t23x_records.json" "$WORK/v18/rb"
+expect 0 "^0$" "a JSONv2 read-back with __status on every row: no V06 note names __status (v1.8 fix 5, rerun T1/A)" -- bash -c \
+    "$VR8 '$FX/good/t23x_records.json' '$WORK/v18/rb' | grep -c '__status' || true"
+expect 0 "^no deploy$" "fluent_template/package.json has no deploy script (no install runs silently on the default alias; v1.8 fix 5)" -- \
+    $PY -c "import json,sys; s=json.load(open(sys.argv[1]))['scripts']; print('no deploy' if 'deploy' not in s and not any('install' in v for v in s.values()) else 'deploy: '+str(s))" "$TOOLS/fluent_template/package.json"
+expect 0 "^rule ok$" "fluent_template/README.md: one new-name rule (<app name> 2 in both branches) and the exact shortening (v1.8 fix 3; v1.9 fix 5: the first word)" -- bash -c \
+    "grep -q 'shorten the FIRST word of the app part' '$TOOLS/fluent_template/README.md' && grep -q 'x_<vendor>_abc_j1n_2' '$TOOLS/fluent_template/README.md' && [ \$(grep -c '\"<app name> 2\"' '$TOOLS/fluent_template/README.md') -ge 2 ] && ! grep -q 'prefix and the purpose' '$TOOLS/fluent_template/README.md' && echo 'rule ok'"
+expect 0 "^placeholder ok$" "fluent_template/README.md: a generator's own build puts the scopeId placeholder back (v1.8 fix 2)" -- bash -c \
+    "grep -q 'RUN_npm_run_new-scope-id' '$TOOLS/fluent_template/README.md' && echo 'placeholder ok'"
+
+# v1.9: checks from the full rerun with v1.8 (tests/prompt-v1.8): the form state (T4), tool texts, ACL defaults
+echo "== v1.9"
+P8="$ROOT/tests/prompt-v1.8"
+P7B="$ROOT/tests/prompt-v1.7"
+mkdir -p "$WORK/v19"
+CP9="$PY $TOOLS/check_page.py"
+if [ -f "$P8/T4/A/records.json" ]; then
+    expect 1 "WARN  CP44 \(STATE-006!\).*not bound" "rerun T4/A of v1.8 (Input fills a state, no value binding): CP44 (v1.9 fix 1)" -- $CP9 "$P8/T4/A/records.json"
+    expect 1 "WARN  CP44 \(STATE-006!\).*nothing clears" "rerun T4/A of v1.8 (no clear of the state after the create): CP44 (v1.9 fix 1)" -- $CP9 "$P8/T4/A/records.json"
+    expect 1 "WARN  CP44 \(STATE-006!\).*nothing clears" "rerun T4/C of v1.8: CP44 on path C too (v1.9 fix 1)" -- $CP9 "$P8/T4/C/records.json"
+    # the tester's fix of T4/A: the clear in the success script, and the value bound to the state
+    $PY -c "
+import json, sys
+recs = json.load(open(sys.argv[1]))
+for r in recs:
+    f = r['fields']
+    if r['table'] == 'sys_ux_client_script' and 'if (out.ok) {' in str(f.get('script', '')):
+        f['script'] = f['script'].replace('if (out.ok) {', \"if (out.ok) {\n        api.setState('shortDescription', '');\", 1)
+    if r['table'] == 'sys_ux_macroponent':
+        c = f['composition']; s = isinstance(c, str); c = json.loads(c) if s else c
+        def fix(ns):
+            for n in ns or []:
+                if n.get('elementId') == 'input_1':
+                    n['propertyValues']['value'] = {'type': 'STATE_BINDING', 'binding': {'address': ['shortDescription']}}
+                fix((n.get('overrides') or {}).get('composition'))
+        fix(c); f['composition'] = json.dumps(c) if s else c
+json.dump(recs, open(sys.argv[2], 'w'))
+" "$P8/T4/A/records.json" "$WORK/v19/t4a_fixed.json"
+    expect 0 "^0$" "rerun T4/A with the clear and the value binding (the tested form): no CP44 (v1.9 fix 1)" -- bash -c \
+        "$CP9 '$WORK/v19/t4a_fixed.json' | grep -c 'CP44' || true"
+else
+    echo "SKIP  tests/prompt-v1.8 not here: the T4 CP44 checks skipped"
+fi
+if [ -f "$P7B/T4/A/records.json" ]; then
+    expect 0 "RESULT: clean" "rerun T4/A of v1.7 (value bound to the state and cleared after the create, passed N): clean (v1.9 fix 1)" -- $CP9 "$P7B/T4/A/records.json"
+else
+    echo "SKIP  tests/prompt-v1.7 not here: the T4/A clean check skipped"
+fi
+expect 0 "--urls --instance <host>" "verify_readback.py: the npx header names --urls --instance <host>, not --urls <instance URL> (v1.9 fix 4)" -- bash -c \
+    "$PY '$TOOLS/verify_readback.py' '$FX/good/t23x_records.json' '$WORK/v19/rb' --alias pdi | head -3"
+expect 0 "^0$" "no '--urls <instance URL>' left in the tools (v1.9 fix 4)" -- bash -c \
+    "grep -h -- '--urls <instance URL>' '$TOOLS/verify_readback.py' '$TOOLS/README.md' | grep -v -c 'still said' || true"
+expect 0 "^0$" "tools/README.md: npm run deploy only in history notes (v1.9 fix 4)" -- bash -c \
+    "grep -n 'npm run deploy' '$TOOLS/README.md' | grep -v -c 'removed' || true"
+expect 0 "^cleanup ok$" "fluent_template/README.md: the full clean-up list after a generator's own build (v1.9 fix 2)" -- bash -c \
+    "r='$TOOLS/fluent_template/README.md'; grep -q '\.now/' \$r && grep -q 'keys.ts' \$r && grep -q 'node_modules/' \$r && grep -q 'package-lock.json' \$r && echo 'cleanup ok'"
+expect 0 "^no lock$" "fluent_template ships no package-lock.json and no keys.ts (the clean-up deletes both; v1.9 fix 2)" -- bash -c \
+    "[ ! -e '$TOOLS/fluent_template/package-lock.json' ] && [ ! -e '$TOOLS/fluent_template/src/fluent/generated/keys.ts' ] && echo 'no lock'"
+printf '%s\n' '[{"table":"sys_security_acl","sys_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","fields":{"name":"x.123456.abc.*","type":"ux_route","operation":"read","active":"true","admin_overrides":"true","advanced":"false","decision_type":"allow"}},{"table":"sys_security_acl_role","sys_id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","fields":{"sys_security_acl":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sys_user_role":{"value":"","name":"itil"}}}]' > "$WORK/v19/acl_ok.json"
+expect 0 "^defaults ok$" "to_fluent.py: Acl() without the four ACL fields, no WARN for the defaults (v1.9 fix 6, ACC-004!, ACC-033)" -- bash -c \
+    "$PY '$TOOLS/to_fluent.py' '$WORK/v19/acl_ok.json' -o '$WORK/v19/acl_ok.now.ts' --no-check | grep -q WARN && exit 1; grep -q 'Acl({' '$WORK/v19/acl_ok.now.ts' && ! grep -qE 'active|admin_overrides|adminOverrides|advanced|decisionType' '$WORK/v19/acl_ok.now.ts' && echo 'defaults ok'"
+sed 's/"admin_overrides":"true"/"admin_overrides":"false"/' "$WORK/v19/acl_ok.json" > "$WORK/v19/acl_bad.json"
+expect 1 "WARN .*admin_overrides.*does not reach Acl\(\)" "to_fluent.py: admin_overrides false in the record list: a WARN (v1.9 fix 6)" -- \
+    $PY "$TOOLS/to_fluent.py" "$WORK/v19/acl_bad.json" -o "$WORK/v19/acl_bad.now.ts" --no-check
 
 echo
 echo "SELFTEST: $pass passed, $fail failed   (work files: $WORK)"

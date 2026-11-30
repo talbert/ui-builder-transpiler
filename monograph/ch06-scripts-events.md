@@ -2270,6 +2270,8 @@ Test T4 of prompt v1.0 (2026-11-29) used `status` = `success`, which is not in t
 
 Test T12 of prompt v1.2 (2026-11-29) sent this event with `api.emit('NOW_UXF_PAGE#ADD_NOTIFICATIONS', {items: [...]})` from a page client script. [TEST] It worked in four scopes: Global, a named global app, an `x_` app from an update set, and a Fluent `x_` app. So the event is not only for Global pages. The item had `status` = `info` and `icon` = `circle-info-outline`. It showed a light blue banner at the top centre of the page, with an info icon and a dismiss X. A second click sent the same notification `id` while the first banner still showed. The page still had one banner, not two (tested on the Global page). The detail is in `tests/prompt-v1.2/results-T12.md`.
 
+[TEST] The text alone has the same effect. In prompt v1.9 test T4 (2026-11-30, both paths), a second empty Save sent a message with the same text as the red message already on screen. The page did not add a second `now-alert`; the same element stayed, so the user saw no change. Close the first message before you check the second one (`tests/prompt-v1.9/results-T4.md`).
+
 A user can dismiss an alert only when `action.type` is `dismiss`. [VID h24e-6Db9Y8 11:07] The value must be an array. The handler rejected an object without array brackets. [VID ak2cGXClaJ0 45:06]
 
 `sn_uxf_page.NOW_UXF_PAGE#REMOVE_NOTIFICATIONS` takes `items`, an array of objects with `id`. `sn_uxf_page.NOW_UXF_PAGE#CLEAR_NOTIFICATIONS` takes no payload and clears all notifications. [PDI]

@@ -180,7 +180,7 @@ One class video shows the classic steps for an update set. [VID 9CVzoJrA3_I 81:3
 1. Open Local Update Sets, choose New, and choose "Submit and make current".
 2. Do the work. Then set the update set to Complete.
 3. Choose "Export to XML".
-4. On the target instance, open Retrieved Update Sets and choose "Import update set from XML". That link opens `/upload.do?sysparm_referring_url=sys_remote_update_set_list.do&sysparm_target=sys_remote_update_set`. Without `sysparm_target=sys_remote_update_set` the same page says "File ... uploaded" but makes no retrieved update set and no attachment. [TEST] (prompt v1.1 reruns, `tests/prompt-v1.1/results-T5.md`)
+4. On the target instance, open Retrieved Update Sets and choose "Import update set from XML". That link opens `/upload.do?sysparm_referring_url=sys_remote_update_set_list.do&sysparm_target=sys_remote_update_set`. Without `sysparm_target=sys_remote_update_set` the same page says "File ... uploaded" but makes no retrieved update set and no attachment. [TEST] (prompt v1.1 reruns, `tests/prompt-v1.1/results-T5.md`) Only one commit can run at a time on an instance. A second Commit fails at once with "Another update operation is being performed"; the set stays Previewed, and a retry works (prompt v1.6 test T10/A, `tests/prompt-v1.6/T10/A/result.md`). [TEST]
 5. Choose Preview, and then Commit.
 
 Section 16.4 describes the file that step 3 makes.
@@ -918,6 +918,7 @@ The notes are in `notes/instance/import-tests.md`. Chapter 18, section 18.2.1, g
 - The rows of that local set keep the `payload_hash` and `update_guid` of the file. [TEST]
 - The committed records keep `sys_created_on`, `sys_updated_on`, `sys_created_by` and `sys_mod_count` from the payload. They do not get the commit time. [TEST]
 - A set for a scoped app, uploaded while the session scope was Global, made its local update set in that app. [TEST]
+- [TEST] An upload of a file whose remote sys_id is already in `sys_remote_update_set` (state `loaded`) made no second retrieved set. Prompt v1.9 test T3 saw this once, on 2026-11-30; it is not proved as a rule. Open the loaded set and preview it instead (`tests/prompt-v1.9/results-T3.md`).
 
 **What the import does not check.**
 

@@ -25,7 +25,7 @@ you commit.
 import base64, gzip, os, re, subprocess, sys
 
 ALLOW_HOSTS = {                      # personal developer instances and placeholders
-    "dev435256", "dev203052", "dev391418", "apprepo",
+    "dev435256", "dev203052", "dev391418", "apprepo", "dev12345", "dev1",
     "instance", "yourinstance", "your-instance", "myinstance", "example", "host",
     "developer", "docs", "www", "store", "support", "nowlearning", "signon",
 }

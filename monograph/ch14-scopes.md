@@ -246,6 +246,8 @@ ServiceNow scopes usually start with `sn_`. Not all do. The instance has 766 `sy
 
 `sys_scope.scope` is at most 18 characters on the instance. [PDI] 218 scope strings are exactly 18 characters long. [PDI] Many of them are shortened names, such as `sn_uibtk_props_pan` and `sn_rec_list_menu_c`. [PDI] The SDK schema says the same: "Truncated by instance after 18 characters". [SDK]
 
+The prompt v1.7 rerun (2026-11-30) installed a Fluent app under the 18-character scope `x_906694_uibm_m1_2`. The project was first built for the taken scope `x_906694_uibm_m1`; the scope and app name were then changed in `now.config.json`, with the same `scopeId`. The install was clean, the page ran, and the old app on the taken scope was not touched (`tests/prompt-v1.7/T1/C-taken/result.md`). [TEST] So the `_2` form of a taken scope works, and a scope string of exactly 18 characters installs.
+
 Many store applications hold one component package each. [PDI] Their `sys_scope.name` is a package name such as `@servicenow/now-uxf-page`. [PDI] These rows often have `private=true` and `can_edit_in_studio=false`. [PDI]
 
 Almost all out-of-box UX content is case C. [PDI] For example, `sys_ux_macroponent` has 192 Global rows and 3,540 scoped rows. [PDI]

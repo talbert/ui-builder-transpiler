@@ -1,6 +1,6 @@
 # Tools for the UI Builder transpiler prompt (phase 4)
 
-Offline helpers for the two write paths of the prompt (version 1.4): **A** update set XML and **C** Fluent SDK.
+Offline helpers for the two write paths of the prompt (version 1.9): **A** update set XML and **C** Fluent SDK.
 Target: UI Builder 30.1.12 on Brazil (tested on dev435256). Python 3 standard library only, no network.
 Run every tool with `python3 -I`. Rule ids (for example `PJ-004!`) are the ids of `prompt/LEDGER.md` (shipped with the prompt);
 a `!` marks a critical rule. Exit codes of the checkers: **0** clean (notes allowed), **1** warnings, **2** errors.
@@ -30,13 +30,13 @@ a `!` marks a critical rule. Exit codes of the checkers: **0** clean (notes allo
 |---|---|
 | `check_page.py <page.json> [--target-rows <rows.json>] [--copied <ids>]` | Lints one page: `{"page": {...}, "screen": {...}, "client_scripts": [...], "events": [...], "brokers": [...]}`, a bare `sys_ux_macroponent` row, or a record list (every page in it, with the rows around it). |
 | `check_update_set.py <file.xml> [--previous <earlier.xml>] [--target-rows <rows.json>] [--copied <ids>]` | Lints an update set file; runs every page row through `check_page.py`. `--target-rows`: rows on the target that a change file leaves out. `--copied`: copied stock pages. |
-| `to_update_set.py <records.json> -o <out.xml> --name "<set>" [scope options] [--previous <earlier.xml>]` | Writes the update set file in the exact shape of the tested files (port of `tests/import/gen.py`, `_J-backlog1/jlib.py`, `_K-backlog2/klib.py`: sorted fields, entity-escaped payload, `sys_translated_text` tail, Java hash, wrapper fields). Then runs the check. Writes `<out>.manifest.json` (guids and hashes for a later `--previous`). With `--previous`, a changed row keeps `sys_created_on`/`sys_created_by` of the earlier file and gets `sys_mod_count` + 1. |
-| `to_fluent.py <records.json> -o <dir>/src/fluent/<name>.now.ts` | Writes `Record()` rows with `$id: Now.ID['<sys_id>']`, JSON fields as template strings with the three escapes of ch13 13.18.10, route and broker ACLs as `Acl()`, `client_action: ''` and the role array on an action assignment, `sys_domain`/`sys_domain_path` when given. Empty fields are left out (FLU-028), except an empty `parent_app` (G1). Imports only the calls the file uses. Then runs the page checks. It does not write `Workspace()`, `UxListMenuConfig()` or `Applicability()`. |
-| `verify_readback.py <records.json> <dir> [--alias <a>]` | Without read-back files: prints the `now-sdk query ... -q "sys_idIN..." -f ...` commands, each with the absolute path of `<dir>` (they run from any folder); route ACL role rows are read only by their ACL (`sys_security_aclIN...`). With them: reports MISSING rows, CHANGED fields (JSON compared parsed), FILLED fields; an `Acl()` role row bound to another role of the same name is a note. `--urls <instance URL>` prints browser `JSONv2` URLs instead (no `now-sdk` needed). |
+| `to_update_set.py <records.json> -o <out.xml> --name "<set>" [scope options] [--previous <earlier.xml>]` | Writes the update set file in the exact shape of the tested files (port of `tests/import/gen.py`, `_J-backlog1/jlib.py`, `_K-backlog2/klib.py`: sorted fields, entity-escaped payload, `sys_translated_text` tail, Java hash, wrapper fields). Then runs the check. Writes the manifest `<out without .xml>.manifest.json` (guids and hashes for a later `--previous`) and prints its path on a `manifest:` line, after the line `wrote <out>: <n> bytes, <n> rows`. With `--previous`, a changed row keeps `sys_created_on`/`sys_created_by` of the earlier file and gets `sys_mod_count` + 1. |
+| `to_fluent.py <records.json> -o <dir>/src/fluent/<name>.now.ts` | Writes `Record()` rows with `$id: Now.ID['<sys_id>']`, JSON fields as template strings with the three escapes of ch13 13.18.10, route and broker ACLs as `Acl()` (without `active`, `admin_overrides`, `advanced`, `decision_type`: `Acl()` sets the defaults itself, ACC-033; `decisionType` only for deny; a WARN when the record list has another value, v1.9), `client_action: ''` and the role array on an action assignment, `sys_domain`/`sys_domain_path` when given. Empty fields are left out (FLU-028), except an empty `parent_app` (G1). Imports only the calls the file uses. Then runs the page checks. It does not write `Workspace()`, `UxListMenuConfig()` or `Applicability()`. |
+| `verify_readback.py <records.json> <dir> [--alias <a>] [--global \| --urls --instance <host>]` | Without read-back files: prints the `npx now-sdk query ... -q "sys_idIN..." -f ...` commands, each with the absolute path of `<dir>`; route ACL role rows are read only by their ACL (`sys_security_aclIN...`). With them: reports MISSING rows, CHANGED fields (JSON compared parsed), FILLED fields; an `Acl()` role row bound to another role of the same name is a note. Where to run: the `npx` commands from the Fluent project folder after `npm install` (path C). **Path A** has no project: `--global` (v1.7; the easier way) prints `now-sdk query` with no `npx`, for a global install (`npm install -g @servicenow/sdk`), which runs from any folder and writes the files; `--urls --instance <host>` (the fallback; v1.7, `--instance` v1.8) prints browser `JSONv2` URLs on that host to open and save by hand (no `now-sdk`, no alias). `--instance` takes `dev12345.service-now.com`, `dev12345` or `https://dev12345.service-now.com`; a missing or placeholder host (`<instance>`, `your-instance`) is refused: error V12, exit 2, no URLs (v1.8). `--alias` is the user's alias (prompt question A8); without it the commands have no `-a`, so `now-sdk` uses the default alias: note V10, exit 0 (v1.6). A placeholder `--alias` (`<alias>`, `YOUR_ALIAS`) is refused: error V11, exit 2. `--check-commands <file> ...` checks saved command and URL files for a placeholder alias (V11) and a placeholder host such as `<instance>` (V12, v1.8). The `__status` key of each row of a `JSONv2` file is not a field: it is never reported as V06 (v1.8). A read-back file that is empty or not JSON is V09 (EMPTY), not MISSING. |
 | `xml_to_records.py <file.xml or folder> [-o records.json] [--plain]` | Reads an update set file, a plain "Export > XML" record file, or a Fluent build output (`dist/app/update/` or one file of it) back into a record list. |
-| `splice_record_page.py <records.json> --export <export.xml> -o <records.spliced.json>` | Copies an exported page (a workspace record page) into the stand-in row (`"copy_from_export": true`) under its new sys_id and name; copies its own client scripts when the export has them; stops on relay rows. Writes a new file and never changes `<records.json>` (v1.4): without `-o` it writes `<records>.spliced.json`, and it refuses `-o` equal to the input, so the splice can run again after a fix of the input. |
+| `splice_record_page.py <records.json> --export <export.xml> -o <records.spliced.json>` | Copies an exported page (a workspace record page) into the stand-in row (`"copy_from_export": true`) under its new sys_id and name; copies its own client scripts when the export has them; stops on relay rows. Writes a new file and never changes `<records.json>` (v1.4): without `-o` it writes `<records>.spliced.json`, and it refuses `-o` equal to the input, so the splice can run again after a fix of the input. Prints `wrote <out>: <n> rows` (v1.5). |
 | `catalog.json` | Compact component catalogue (ids, labels, slots, property names) of UI Builder 30.1.12, from test B1-06. |
-| `fluent_template/` | Clean Fluent project skeleton (SDK 4.14.3) with `npm run new-scope-id`, for a **new** app only (to change an installed app, change its own project); see its README for the warnings and commands. |
+| `fluent_template/` | Clean Fluent project skeleton (SDK 4.14.3) with `npm run new-scope-id`, for a **new** app only (to change an installed app, change its own project); see its README for the warnings and commands. Order (v1.7): set `scope` and `name`, `npm install`, the FLU-043 pre-flight, then `npm run new-scope-id`. `package.json` has no `deploy` script (removed in v1.8): install with `npx now-sdk install`, with `-a` and the alias name, or with no `-a` for the default alias. |
 | `selftest.sh` | Runs everything on the tested files and the broken fixtures (below). |
 
 Scope options of `to_update_set.py` (ledger ID-007!): Global `--scope global` (default). Named app in global scope:
@@ -86,6 +86,7 @@ asks for it since v1.3). `--omit-sys-policy` leaves the element out (not run on 
 | CP42 | warning | THM-015 | a theme of one experience (named by `m2m_app_config_theme`) sets the Unified Navigation header variable, not `--now-canvas-header-container--background-color` (v1.1: blind test T9) |
 | CP41 | warning | LAY-016 | a node `styles.default.flex` with a 0 basis on a page that stacks in a column query (v1.1: blind test T5) |
 | CP43 | error | SCR-025! | a page client script has code outside `function handler` (for example a helper function declared before it); the script then does nothing, with no error (v1.2: blind rerun T4 path C) |
+| CP44 | warning | STATE-006! | a field component whose `VALUE_SET` writes a client state (the "Set client state parameter" handler with a literal `propName`, or a page script that sets the state from `event.payload.value`) has no `value` bound to that state; or, on a page that writes (an `EXECUTE` operation or a script that calls `.execute(`), nothing clears the state (`api.setState('<name>', '')` or the handler with a literal empty value). A reopened modal then shows an empty field while the state keeps the last text, and a second Save with an empty field sends it (v1.9: rerun of v1.8, test T4 on both paths) |
 
 On a page marked as copied (`--copied`, or `"copied_page": true`), CP07, CP10, CP11, CP13, CP24, CP26 and CP30 findings are
 notes: the stock record page of a workspace has older forms that work (flat styles, a transform script named by
@@ -122,7 +123,14 @@ a handler script of the page: it gives a warning (check it exists on the target)
 
 V01 MISSING row (error, CHK-001!), V02 role row made by `Acl()` under another sys_id (note), V03 other class, V04
 `sys_policy` on the instance, V05 field not read, V06 FILLED field (warning when sent empty, note when not sent),
-V07 CHANGED field (error, CHK-003!), V08 no read-back file for a table (warning).
+V07 CHANGED field (error, CHK-003!), V08 no read-back file for a table (warning), V09 EMPTY: a read-back file is empty or
+not JSON, so its rows are not checked; run its command again (warning, v1.5), V10 no `--alias` was given, so the
+printed commands have no `-a` and use the default alias (note, exit 0; v1.5 printed `<alias>` and exited 1; changed in
+v1.6), V11 a placeholder alias (`<alias>`, `<your alias>`, `YOUR_ALIAS`, `[-a <alias>]`) in `--alias` or, with
+`--check-commands`, in a saved command file (error, exit 2, v1.6), V12 a missing or placeholder instance host
+(`<instance>`, `<your instance>`, `your-instance`, `{{instance}}`) in `--urls`/`--instance` or, with `--check-commands`,
+in a saved command or URL file (error, exit 2, v1.8). `--urls` and `--global` (v1.7) change only the printed form; the
+findings are the same.
 
 ## Self-test
 
@@ -130,7 +138,7 @@ V07 CHANGED field (error, CHK-003!), V08 no read-back file for a table (warning)
 bash prompt/tools/selftest.sh
 ```
 
-It runs (104 cases on 2026-11-30, all pass). The tested files written before v1.4 use the older 13-key node form, so their cases run with `--old-nodes`:
+It runs (157 cases on 2026-11-30, all pass). The tested files written before v1.4 use the older 13-key node form, so their cases run with `--old-nodes`:
 1. `check_update_set.py` on the files imported on dev435256: UIBT-23-XML, UIBT-09, UIBT-100, UIBT-111, UIBT-114 p/w,
    UIBT-107 a/c are clean. Expected findings: UIBT-107 b (flat `styles` on a copied List node, LAY-001!),
    UIBT-107 d (portal with empty `parent_app`, warning), UIBT-114 o (the empty `specificity` that emptied every
@@ -182,6 +190,74 @@ It runs (104 cases on 2026-11-30, all pass). The tested files written before v1.
 - `to_fluent.py`: keeps an empty `parent_app` on `sys_ux_page_registry` without `--keep-empty` (a G1 experience needs it empty; FLU-028). Imports only `Record` or `Acl` when the file uses only one of them (an unused import stopped the build with TS6133, v1.2 rerun T7/C).
 - `check_update_set.py`: U12 gives a note, not a warning, for an empty `parent_app` when the set holds the `m2m_app_config_theme` row of that experience (G1, EXP-002!, THM-001!). The U13 and P05 (CP05 since v1.4) notes now say that the empty `<sys_policy/>` is the tested shape that UPG-003! asks for.
 - `selftest.sh`: 8 new cases from `tests/prompt-v1.2`; the Fluent build folder case uses the kept build output of UIBT-226 when the git-ignored `dist/` of T11/C is missing (a fresh clone).
+
+## Changes in v1.9 (2026-11-30, from the full rerun with prompt v1.8)
+
+- `check_page.py`: new warning CP44 (STATE-006!): an Input whose `VALUE_SET` writes a client state needs its `value`
+  bound to the state, and a page that writes needs a clear of the state (rerun T4 of v1.8 failed on both paths: an
+  empty Save after a good Save sent the old text and made a second incident). The v1.8 T4 record lists give two
+  CP44 warnings each; the v1.7 T4/A record list (bound and cleared) is clean.
+- `verify_readback.py`: the header of the printed `npx` commands names the path A forms `--urls --instance <host>`
+  and `--global` (it still said `--urls <instance URL>`; rerun T3/C, T9/A, T12/C).
+- `to_fluent.py`: the docstring says why `Acl()` has no `active`, `admin_overrides`, `advanced` and `decision_type`
+  (ACC-004!, ACC-033); a WARN line when the record list has another value for one of the first three.
+- `fluent_template/README.md`: the full clean-up list after a generator's own build (`dist/`, `target/`, `.now/`,
+  `src/fluent/generated/keys.ts`, `node_modules/`, `package-lock.json`, logs) and the row count from that build; the
+  shortening of a scope past 18 characters cuts the first word of the app part, never its end, and checks the result
+  against the `_<n>` form of another app.
+- `README.md`: version 1.9; CP44; the `fluent_template/` row says that the `deploy` script is removed; the `to_fluent.py` row.
+- `selftest.sh`: new cases (v1.9 block).
+
+## Changes in v1.8 (2026-11-30, from the full rerun with prompt v1.7)
+
+- `verify_readback.py`: new `--instance <host>` (with `--urls`, or alone): the browser URLs use that host. A missing
+  or placeholder host is error V12 (exit 2, no URLs), like V11 for the alias (v1.7 rerun T1/A, T5/A, T9/A, T10/A,
+  T12/A: every URL kept `<instance>` and the tool took it with exit 0). `--check-commands` reports `<instance>` in a
+  saved command or URL file as V12. The `__status` key of a `JSONv2` row is no longer a V06 note (rerun T1/A).
+  `--urls https://<host>` still works.
+- `fluent_template/package.json`: the `deploy` script is removed: it ran `now-sdk install` with no `-a`, so on the
+  default alias with no word about it (rerun T3/C). `fluent_template/README.md`: warning 3 says so; one new-name rule
+  for both cases of the pre-flight (`_<n>` and "<app name> <n>"), the exact way to shorten a scope past 18 characters,
+  and what a generator that builds the project for its own checks does (the `scopeId` placeholder back, no `dist/`).
+- `README.md`: version 1.8; V12; the `verify_readback.py` row.
+- `selftest.sh`: new cases (v1.8 block); the v1.7 `--urls` case now uses the host `dev12345.service-now.com`
+  (`example` is a placeholder host now).
+
+## Changes in v1.7 (2026-11-30, from the full rerun with prompt v1.6)
+
+- `verify_readback.py`: new `--global`: the commands start with `now-sdk query` (no `npx`), for a path A user with a
+  global `now-sdk`; the tests ran every read this way from folders with no project. The header line of the printed
+  commands says where to run them; `--urls` (browser URLs, no SDK) is now the path A default of the prompt (v1.6
+  rerun T1/A, T6/A, T12/A: `npx now-sdk` from a folder with no project). Docstring: the current behaviour first, V01
+  to V11, a short history.
+- `fluent_template/README.md`: `npm install` comes before the FLU-043 pre-flight (`npx` needs the SDK), and
+  `npm run new-scope-id` after it (v1.6 rerun T1/C: the check compared a `scopeId` that did not exist yet). New
+  name rule: `_2`, `_3` ... on the app part of a taken scope, at most 18 characters; a new app name from the user's
+  prefix and the purpose. Note that `npm run deploy` uses the default alias (the `deploy` script was removed in v1.8).
+- `README.md`: version 1.7; the `verify_readback.py` and `fluent_template/` rows.
+- `selftest.sh`: new cases (v1.7 block).
+
+## Changes in v1.6 (2026-11-30, from the full rerun with prompt v1.5)
+
+- `verify_readback.py`: no `--alias` now means the default alias: the commands have no `-a`, the tool prints note V10
+  and exits 0 (v1.5 printed `<alias>` and exited 1, and answers then made up aliases or kept `YOUR_ALIAS`; v1.5 rerun
+  T1/C-nametaken, T3/C, T4/C, T6/C, T10/C, T12/C). A placeholder `--alias` is error V11 (exit 2, no commands).
+  New `--check-commands <file> ...`: reads saved command files and reports each placeholder alias as V11.
+- `fluent_template/README.md`: the commands have no `-a` (default alias) and say how to add one; it no longer tells
+  the user to make an alias. The FLU-043 pre-flight is step 1, with the rule for a new name when the scope or only
+  the name is taken.
+- `selftest.sh`: 10 new cases (v1.6 block); the v1.5 V10 case now expects note V10 and exit 0.
+
+## Changes in v1.5 (2026-11-30, from the full rerun with prompt v1.4)
+
+- `verify_readback.py`: the V02 note names the role of the record list (`itil` (by name)) and the role sys_id on the
+  instance; it printed an empty value (`not :`, `sent ```) when the record list named the role by name only (v1.4 rerun
+  T1/C, T2/C, T9/C, T11/C). A read-back file that is empty or not JSON is now V09 EMPTY with the hint to run its command
+  again; it was reported as MISSING rows (V01) (rerun T6/A). Without `--alias` the commands hold `<alias>`: the tool
+  prints warning V10 at the top and exits 1 (rerun T8/C saved such a file).
+- `splice_record_page.py`: prints `wrote <out>: <n> rows` (rerun T7/A: an answer said 31 rows for a file of 30).
+- `to_update_set.py`: prints `manifest: <path>` (reruns T10/A, T12/A: answers wrote `<name>.xml.manifest.json`).
+- `selftest.sh`: 7 new cases (V02 text, V09 and no V01 on an empty file, V10 and its exit code, no `<alias>` with `--alias`, the splice row count, the manifest line). One old case now gives `--alias pdi`.
 
 ## Changes in v1.4 (2026-11-30, from the full rerun with prompt v1.3)
 

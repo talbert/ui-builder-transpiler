@@ -170,7 +170,7 @@ This table holds one row per property of a custom element. It extends `var_dicti
 | `sys_ux_lib_component_attr.mandatory`, `.read_only` | Dictionary flags. | `false` [SHARE] |
 | `sys_ux_lib_component_attr.model_id` | A document ID field that the table inherits from `var_dictionary`. Older sets fill it with the component sys_id. | filled [SHARE], empty on the ten `now-button` rows [PDI] |
 
-The `now-button` component has ten rows on our instance. Their `element` values are `label`, `variant`, `size`, `disabled`, `active`, `icon`, `animatedIcon`, `tooltipContent`, `configAria` and `landmark`. [PDI] A Button with no `variant` in `propertyValues` renders outlined, and UI Builder shows Variant "Secondary" for it, so the default is `secondary` (prompt v1.4 test T11/C, `tests/prompt-v1.4/T11/C/result.md`). [TEST]
+The `now-button` component has ten rows on our instance. Their `element` values are `label`, `variant`, `size`, `disabled`, `active`, `icon`, `animatedIcon`, `tooltipContent`, `configAria` and `landmark`. [PDI] A Button with no `variant` in `propertyValues` renders outlined, and UI Builder shows Variant "Secondary" for it, so the default is `secondary` (prompt v1.4 test T11/C, `tests/prompt-v1.4/T11/C/result.md`). [TEST] A Button `tooltipContent` is drawn in the SEISMIC-HOIST overlay. While the pointer rests on a button in a stack, its tooltip covers the button just above it, and a click there with no pointer move hits the tooltip, not the button (prompt v1.5 test T11, `tests/prompt-v1.5/results-T1-T2-T11.md`). [TEST] An Input whose value is bound to a client state shows empty again on the next modal open after a script clears that state (prompt v1.5 test T4, `tests/prompt-v1.5/results-T4.md`). [TEST] The prompt v1.8 test T4 showed the other side: if nothing clears the state, the Input in a Custom modal is still empty when the modal opens again, but the client state keeps the last text. Clearing the empty field, or typing a character and deleting it, sends no `NOW_INPUT#VALUE_SET`. So a second Save with an empty field sent the old text and made a second incident on both paths (`tests/prompt-v1.8/results-T4.md`). [TEST] After a create, clear the state (or bind the Input `value` to it and clear it). [TEST] Prompt v1.9 test T4 (2026-11-30, UI Builder 30.1.12) tested the open side too, on both paths: the first target of the open button was a "Set client state parameter" that set `shortDescription` to "", and the Input `value` was bound to that state. The field and the state were empty at every open, also after the user typed text and closed the modal with X, so an empty Save made no incident (`tests/prompt-v1.9/results-T4.md`).
 
 A choice property is still `internal_type = string` here. The list of choices lives only in `sys_ux_macroponent.props`. [SHARE] The package source of the command line tool gives the rule. The tool writes `internal_type` = `boolean` when the `fieldType` is `boolean`. It writes `string` for every other `fieldType`. It sets `max_length` to 255. [NPM]
 
@@ -1942,6 +1942,8 @@ So the row-to-column switch works with one `layout.queries` entry. Do not give t
 
 The prompt v1.2 rerun of test T5 (2026-11-29) gave the same card sizes to 0.1 pixel, on both paths (update set and Fluent). [TEST] The window was 1512 pixels wide. The computed `flex` of each card was `0 1 auto`, and the gap was 16 pixels. So flex-row cards take their content width by default. Equal widths are still not tested. The detail is in `tests/prompt-v1.2/results-T5.md`.
 
+[TEST] Prompt v1.9 test T5 (2026-11-30, path C) found the exact switch point of the `max-width: 640` query on `reference: macroponent`. In an iframe with no side frame, 900 px and 660 px gave the row, and 640 px gave the column (each card 640 by 88 pixels). So the query switches at a page area of 640 px (`tests/prompt-v1.9/results-T5.md`).
+
 ### 7.6.8 Auto reflow
 
 Auto reflow stacks a layout when the screen is narrow. The docs tie it to an accessibility rule: content must work at 400% zoom, which is 320 CSS pixels wide. [DOC] A community video says the same breakpoints serve tablets and phones. [VID NVLiXXY1BDc 42:00]
@@ -3160,6 +3162,8 @@ Test UIBT-35 wrote the whole chain by hand. [TEST] A relay row `MODAL_SELECTED_R
 | The relay | The relay row `MODAL_SELECTED_RELAY_<page sys_id>` with ten `props` in the 7-key form (`fieldType`, `interfaceApiName`, `label`, `mandatory`, `name`, `readOnly`, `typeMetadata`), plus one `sys_ux_screen.event_mappings` entry that maps the relay to `sn_canvas_core.MODAL_SELECTED` with one `EVENT_PAYLOAD_BINDING` per key | Fluent (T4/C) |
 
 The first form needs fewer rows. The detail is in `tests/prompt-v1.1/T4/A/result.md` and `tests/prompt-v1.1/T4/C/result.md`.
+
+[TEST] A client script can close the modal through the relay too. In prompt v1.9 test T4 (2026-11-30), on path C, the success script called `api.emit` with the page's relay `MODAL_SELECTED_RELAY_<page sys_id>` and `showModal` = `false`, and the Custom modal closed after the good Save (`tests/prompt-v1.9/T4/C/result.md`).
 
 Deleting a modal leaves its handlers. The builder must point them to another modal. [VID EkVXnbJxhko 29:42]
 

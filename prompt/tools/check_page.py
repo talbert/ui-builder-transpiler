@@ -455,6 +455,8 @@ def check_page(page, ctx, R):
                 msg = o["value"].get("message")
                 if msg and msg not in have:
                     R.add("CP35", "warning", "PJ-016", f"message `{msg}` is not in `required_translations`", q)
+    # ---- CP44 an Input that writes a client state for a later write (STATE-006!, v1.9; rerun of v1.8, T4) ----
+    input_state_checks(comp, parsed, scripts, sys_id, R)
     # ---- screens (EXP-010!) ----
     for s in screens:
         sp = f"sys_ux_screen {U.field_text(s.get('sys_id', ''))}"
@@ -488,6 +490,68 @@ def check_page(page, ctx, R):
                 R.add("CP38", "warning", "SCR-003!", "script uses `window` (a client script has none)", sp)
             if "GlideAjax" in code:
                 R.add("CP38", "warning", "SCR-003!", "script calls GlideAjax; use a transform broker", sp)
+
+
+STATE_SET_EVENT = "sn_uxf.MACROPONENT_STATE_UPDATE_REQUESTED"
+SET_FROM_PAYLOAD_RX = r"""setState\(\s*['"](\w+)['"]\s*,\s*[^)]*event\.payload\.value"""
+CLEAR_RX = r"""setState\(\s*['"]{name}['"]\s*,\s*(?:''|""|null)\s*\)"""
+
+
+def input_state_checks(comp, parsed, scripts, sys_id, R):
+    """CP44 (STATE-006!): a field component whose VALUE_SET writes a client state (the "Set client state parameter"
+    handler with a literal propName, or a page script that sets the state from `event.payload.value`) needs (a) its
+    `value` bound to that state and, on a page that writes (an EXECUTE operation or a script that calls
+    `.execute(`), (b) a clear of the state (`api.setState('<name>', '')`, or the handler with a literal empty value).
+    Without (b) a reopened modal shows an empty field while the state keeps the last text, and a second Save with an
+    empty field sends the old text (prompt v1.8 rerun, test T4, both paths)."""
+    page_scripts = {k: U.field_text(s.get("script", "")) for k, s in scripts.items()
+                    if not sys_id or U.field_text(s.get("macroponent", "")) in ("", sys_id)}
+    # writes on this page
+    writes = False
+    for o, _ in iter_values({"c": comp, "i": parsed.get("internal_event_mappings")}):
+        op = o.get("operation") if o.get("type") == "DATABROKER_OP" else None
+        if isinstance(op, dict) and op.get("operationName") == "EXECUTE":
+            writes = True
+    writes = writes or any(re.search(r"\.execute\(", c) for c in page_scripts.values())
+    # literal clears by the set-state handler anywhere on the page
+    handler_clears = set()
+    for o, _ in iter_values({"c": comp, "i": parsed.get("internal_event_mappings")}):
+        ev = o.get("event") if o.get("type") == "EVENT" else None
+        if isinstance(ev, dict) and ev.get("apiName") == STATE_SET_EVENT:
+            cont = ((ev.get("payload") or {}).get("container") or {})
+            pn, val = cont.get("propName") or {}, cont.get("value") or {}
+            if pn.get("type") == "JSON_LITERAL" and val.get("type") == "JSON_LITERAL" and val.get("value") in ("", None):
+                handler_clears.add(pn.get("value"))
+    for node, p, _, _ in walk(comp, "composition"):
+        if not isinstance(node, dict):
+            continue
+        set_names = set()
+        for em in node.get("eventMappings") or []:
+            if not isinstance(em, dict) or not str(em.get("sourceEventApiName") or "").endswith("#VALUE_SET"):
+                continue
+            for t in em.get("targets") or []:
+                if not isinstance(t, dict):
+                    continue
+                ev = t.get("event") if t.get("type") == "EVENT" else None
+                if isinstance(ev, dict) and ev.get("apiName") == STATE_SET_EVENT:
+                    cont = ((ev.get("payload") or {}).get("container") or {})
+                    pn, val = cont.get("propName") or {}, cont.get("value") or {}
+                    if pn.get("type") == "JSON_LITERAL" and val.get("type") == "EVENT_PAYLOAD_BINDING":
+                        set_names.add(pn.get("value"))
+                cs = (t.get("clientScript") or {}).get("sysId") if t.get("type") == "CLIENT_SCRIPT" else None
+                if cs and cs in page_scripts:
+                    set_names.update(re.findall(SET_FROM_PAYLOAD_RX, page_scripts[cs]))
+        for name in sorted(n for n in set_names if n):
+            val = (node.get("propertyValues") or {}).get("value") or {}
+            addr = ((val.get("binding") or {}).get("address") or []) if isinstance(val, dict) else []
+            if not (isinstance(val, dict) and val.get("type") == "STATE_BINDING" and addr[:1] == [name]):
+                R.add("CP44", "warning", "STATE-006!", f"`{node.get('elementId')}` writes the client state `{name}` on VALUE_SET, "
+                      f"but its `value` is not bound to it; bind `propertyValues.value` to STATE_BINDING [\"{name}\"]", p)
+            if writes and name not in handler_clears and not any(re.search(CLEAR_RX.format(name=re.escape(name)), c)
+                                                                    for c in page_scripts.values()):
+                R.add("CP44", "warning", "STATE-006!", f"nothing clears the client state `{name}` that `{node.get('elementId')}` fills: "
+                      f"a second Save with an empty field sends the old text. Add api.setState('{name}', '') to the success "
+                      "script (and clear it when a modal opens)", p)
 
 
 def top_level_code(code, fname="handler"):

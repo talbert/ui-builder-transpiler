@@ -24,7 +24,8 @@ its stock forms as notes.
 --omit-sys-policy: leave the <sys_policy/> element out of every payload (rule UPG-003!). The default writes it
 empty, as every tested file did.
 After writing, the file runs through check_update_set.py (unless --no-check); the exit code is the check's.
-A manifest <out>.manifest.json lists the sys_ids, update_guids and hashes (keep it for a later --previous).
+A manifest lists the sys_ids, update_guids and hashes (keep it for a later --previous). Its name is <out> without
+its extension plus .manifest.json (my_page.xml -> my_page.manifest.json); v1.5: the tool prints it on a `manifest:` line.
 """
 import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -130,8 +131,11 @@ def main():
     open(a.out, "w", encoding="utf-8").write(xml)
     man = dict(update_set=a.name, set_sys_id=w.set_id, scope=w.S, generated_utc=w.now,
                rows=[dict(name=k, update_guid=g, payload_hash=h) for k, (g, h) in w.guids.items()])
-    json.dump(man, open(os.path.splitext(a.out)[0] + ".manifest.json", "w"), indent=1)
+    man_path = os.path.splitext(a.out)[0] + ".manifest.json"
+    json.dump(man, open(man_path, "w"), indent=1)
     print(f"wrote {a.out}: {len(xml)} bytes, {len(w.rows)} rows")
+    # v1.5 (rerun T10/A, T12/A): answers named the manifest `<name>.xml.manifest.json`; print the real name (CHK-017)
+    print(f"manifest: {man_path} (keep it for a later --previous; quote this name and the row count above)")
     if a.no_check:
         sys.exit(1 if problems else 0)
     import check_update_set as CU, check_page as CP
