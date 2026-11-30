@@ -1123,6 +1123,7 @@ Notes from the videos.
 
 - The `level` of a Heading changes the semantic level only. It does not change the look. [VID Akpc0xarW6s 76:34] The Heading takes its look from the theme. Use Heading most of the time. [VID ak2cGXClaJ0 17:17]
 - Stylized text gives full control: the HTML tag and its own CSS. It does not take mixed content, such as text plus an icon. [VID ak2cGXClaJ0 17:17] It has no click event. [VID f9LgeUoMEE0 3:14]
+- A Stylized text with no `tag` renders as `h1`. [TEST] In prompt v1.3 test T3 (2026-11-30), path A set no `tag`, so the body text was larger than the Heading above it. Path C set `tag` `p`, and the text rendered as `p`. So set `tag` (for example `p`) for body text. The detail is in `tests/prompt-v1.3/T3/A/result.md` and `tests/prompt-v1.3/T3/C/result.md`.
 - One report: an emoji in the text of a Stylized text component made the page load blank in the editor. The run-time page was fine. A revert of the macroponent version did not help, because a client script of the page (`sys_ux_client_script`) set the emoji again. The thread names the support article KB0967338, which we did not read. [COMM] ([thread](https://www.servicenow.com/community/developer-forum/ui-builder-page-corrupted-please-help-me-recover-it/m-p/1863875), 2022 to 2023, with replies of a ServiceNow employee) Test UIBW-09 did not reproduce it on UI Builder 30.1.12. [TEST] A Stylized text with the literal "Literal emoji: 😀 🚀 ❤️ 👨‍👩‍👧 end" was written with the Table API. A second one got an emoji text from `api.setState`. The row read back with every emoji intact. The runtime showed both texts. The editor opened with no repair prompt, and the stage showed the emoji. Test UIBS-41 closed the open part: it typed "UIBM X3 emoji 🐶✅ café" in a Heading label in the editor and saved in UI Builder. [TEST] The builder kept the text intact in the `TRANSLATION_LITERAL` `message` and in `required_translations`, and the runtime showed it. The report is from 2022 to 2023 and may be out of date.
 - Rich text renders an HTML value. The editor has **Edit HTML**. The value can also be bound to a field. [VID qZfch57NrbY 23:55] A debug trick binds the HTML to `JSON.stringify(api.state)`. [VID NjvDtO5U8X0 24:38]
 - A Text link with a filled link property makes the browser load a new page. Leave the link empty to handle the click with an event handler. [VID SAydCzulFzk 1:35]
@@ -1144,6 +1145,8 @@ The Button has one event. Its label is "Button clicked". [PDI] [VID Akpc0xarW6s 
 The `variant` chooses which theme values the button uses. The theme defines what the values mean. [VID 3KDrbJK25FA 51:21] Do not put two primary buttons on one screen. [VID ak2cGXClaJ0 35:13] A later release adds the AI variants. [VID CwGXfXsxQdU 4:42]
 
 Button iconic is a clickable icon. The Icon component is not clickable. [VID Lmdcura6wz4 40:12]
+
+A Button `label` can hold a character outside ASCII. [TEST] In prompt v1.3 tests T2 and T11 (2026-11-30), a counter page had a "−" button, the minus sign U+2212. The label was stored in `composition` as the JSON escape `−`. It worked on both paths, the update set (path A) and the Fluent install (path C). The button showed a real minus sign, and its text was code point 2212. The heading showed a negative count with an ASCII hyphen ("-1"); that is the number format of the platform. The detail is in `tests/prompt-v1.3/results-T1-T2-T11.md`.
 
 ### 7.4.4 Inputs and selection
 
@@ -1582,6 +1585,8 @@ The top keys of a layout object:
 
 A layout with no content is `{}`. A wrapper macroponent has `layout = {}`. [SHARE]
 
+**`version` is needed in `overrides.layout` too.** [TEST] The construct tests of prompt v1.0 (2026-11-29, dev435256, UI Builder 30.1.12) wrote Containers and a Custom modal whose `overrides.layout` had only the key `default`. The pages imported and installed with no error. At run time every child was 0x0 pixels: the children were in the DOM, inside the `sn-layout` element, but nothing showed, and the console had no error. UI Builder opened the page with no repair prompt, but the content tree showed an extra group node for each child, named after its `element_id` (for example Container 1 > "heading_1" > Heading 1). A PATCH that added `"version": "3.1.0"` to each `overrides.layout` made the children show. This was the cause of the failure in all six runs of tests T4, T5 and T6. The detail is in `tests/prompt-v1/T4/A/result.md`, `tests/prompt-v1/T5/A/result.md` and `tests/prompt-v1/T6/A/result.md`. So the rule "write `version`" holds for every layout object: the page `layout` and each `overrides.layout`. An `overrides.layout` of `null` is a different case: it worked on a repeater (test UIBT-33, section 7.11.2). [TEST]
+
 The keys of a layout part:
 
 | Key | What it holds | Values seen |
@@ -1920,6 +1925,22 @@ A property change at Medium wrote a query with `"queryId":"now_medium"`. A chang
 **The cascade in the editor.** At Small the panel shows the 900 px values with a "900px" tag and the 1280 px value with a "1280px" tag. At Medium the 900 px values do not apply.
 
 The empty pages that the Table API tests copy from "UIBM Gen C" have the same form as a **Build responsive** page. Not tested: the delete of a breakpoint, and item styles in `layout.queries`.
+
+#### Row on wide, column on phone (prompt v1.0 test T5)
+
+Test T5 of prompt v1.0 put three cards side by side on a wide screen and stacked them on a phone. [TEST] It ran on 2026-11-29 on dev435256, UI Builder 30.1.12. The tester measured the page in an iframe 1200 pixels wide and in an iframe 375 pixels wide, with `getBoundingClientRect`. The detail is in `tests/prompt-v1/T5/A/result.md`.
+
+| Part | Form | Result |
+|---|---|---|
+| Row on wide, column on narrow | The page layout `default` is a flex row. One `layout.queries` entry for `custom_ff_1` sets `flex-direction: column`. | Works. Three cards in one row at 1200 px. One card per row at 375 px. [TEST] |
+| Card padding | `padding: 16px` in the node `styles.default` of each card Container | Works. [TEST] |
+| Equal widths | `flex: 1 1 0px` and `min-width: 0` on each card | Works on wide. On narrow it fails: in the column the basis 0 becomes a height basis, so each card is only 34 pixels high (its padding), and the 30-pixel heading overflows the card border. [TEST] |
+| `disable_auto_reflow` = true on the screen | | No visible effect. The stacking came from the query. [TEST] |
+| Cards with no `flex` (prompt v1.1 rerun) | Each card a Container with `padding: 16px`, no `flex` on the item | Works in both modes. In the row each card is as wide as its title (77.8, 76.1 and 92.4 pixels, all 88 pixels high), so the widths are **not** equal. At 375 px each card is 375 by 88 pixels, with the title inside: the cards keep their height. [TEST] `tests/prompt-v1.1/T5/A/result.md` |
+
+So the row-to-column switch works with one `layout.queries` entry. Do not give the items `flex: 1 1 0px` when the parent turns into a column. No form for equal widths that also works in the column was tested. Two candidates are `flex: 1 1 auto` on the items, or a `queries` entry in the node `styles` that changes `flex` at `custom_ff_1`. [UNSURE] The rerun with prompt v1.1 used no `flex` at all: it settles the card height on a phone, but the row then has content widths (row "Cards with no `flex`" above). The cards in this test also needed `version` in their own `overrides.layout` (section 7.6.2).
+
+The prompt v1.2 rerun of test T5 (2026-11-29) gave the same card sizes to 0.1 pixel, on both paths (update set and Fluent). [TEST] The window was 1512 pixels wide. The computed `flex` of each card was `0 1 auto`, and the gap was 16 pixels. So flex-row cards take their content width by default. Equal widths are still not tested. The detail is in `tests/prompt-v1.2/results-T5.md`.
 
 ### 7.6.8 Auto reflow
 
@@ -2559,6 +2580,8 @@ The types of `repeatWith` in the samples:
 
 Test UIBT-33 wrote a repeater node by hand, and it works. [TEST] The node had `definition` = `{"id":"REPEATER","type":"REPEATER"}`, `repeatWith` = a `STATE_BINDING` on a client state parameter of type `json`, `propertyValues` = `{}` and one Heading in `overrides.composition`. `overrides.layout` was `null`. The page showed one Heading for each of the three items. UI Builder showed "Repeater 1" with Data array = `rows`. Delete and Undo worked in the editor.
 
+**`repeatWith` is a key of the node, not a property.** [TEST] In test T3 of prompt v1.0 (2026-11-29) both generated answers put `repeatWith` inside `propertyValues`. Every check before run time was clean: preview, commit, build, install and the offline page checker. The page showed "No content available", and UI Builder showed Data array = `null`, with no repair prompt and no error. One hand fix moved `repeatWith` out of `propertyValues` to the top level of the `REPEATER` node, with `propertyValues` = `{}`. Then the ten cards showed. The same run confirmed four more parts of the repeater page: a Card Base Container with `interaction` = `click` fires `NOW_CARD#CLICKED`; a `NAV_ITEM_SELECTED` handler with a `REPEATER_ITEM_BINDING` of `["sys_id","value"]` opens the detail page of the clicked item; the card's `overrides.layout` in the root layout form works; and `encodedQuery` = `CONCAT("sys_id=", <page property sysId>)` works. The detail is in `tests/prompt-v1/T3/A/result.md`.
+
 ### 7.11.3 The item binding
 
 A child reads the current item with `REPEATER_ITEM_BINDING`.
@@ -2947,6 +2970,11 @@ The Contextual sidebar works the same way. Its tabs are viewports. UI Builder ca
 
 ### 7.13.4 What the builder writes for each tab kind (test B1-15)
 
+**Only the selected tab is in the page at first.** [TEST] The prompt v1.1 rerun of test T6 (2026-11-29, UI Builder 30.1.12) put a headless viewport with a sub-page in the second of two tabs. Before the second tab was clicked, the viewport was not in the DOM at all. About 0.25 seconds after the click, the sub-page showed its count. After a tab had been shown once, its content stayed in the DOM at 0 by 0 pixels when the user went back to the first tab. The page loaded the viewport with a load request on its own `MACROPONENT_READY`, before the viewport existed, and that request still took effect. The v1.0 runs of the same test had seen the hidden tab's text in the DOM only because their broken layout drew every child at 0 by 0 pixels. So a check of a tab's content must click the tab first. The detail is in `tests/prompt-v1.1/T6/A/result.md` and `tests/prompt-v1.1/T6/C/result.md`.
+
+**The sub-page data call goes out on the first click only.** [TEST] The prompt v1.2 rerun of test T6 (2026-11-29) watched the network on both paths. The sub-page in the second tab had a "Look up multiple records" data resource with `limit` 1000. Before the click there was no data call. About 20 ms after the first click, one `POST /api/now/v1/batch` call ran. The look-up did not use `graphql`. The `graphql` calls of the page load carried no incident data. A second click on the tab, after a visit to the first tab, made no new data call. The page showed `results.length` = 166, and the live count of active incidents was 166. So the count was not cut at the default page size of 100. The sub-page bundle (`/uxpf/en/<macroponent>.jsdbx`) was fetched at page load, before the click. The detail is in `tests/prompt-v1.2/T6/A/result.md` and `tests/prompt-v1.2/T6/C/result.md`.
+
+
 Test B1-15 added a Tabs component and three kinds of tab in UI Builder 30.1.12. [TEST] The test read what the builder writes. It did not run the pages.
 
 **The Tabs node.** Its `definition` is `{"id":"b324da974cef96f2db1d484cfeda4e3e","type":"MACROPONENT_VIEWPORT"}`. The node has 12 keys. Two of them are `items` and `extensionPoints` (`[]`). It has 19 `propertyValues`. `activeRoute` holds a copy of the first item with no type wrapper. `overrides.layout` is `null`. The children are in `overrides.composition`, each with `slot` = the tab id. When the tester added the component, the preset picker opened by itself. It offered "Record page main tabset" and "Record page sidebar tabset". On a responsive page the editor also added a breakpoint (section 7.6.7).
@@ -3069,6 +3097,8 @@ UI Builder names a new custom modal "Custom 1". [VID 9cmCOxE2gaY 34:13] The Shar
 
 Test UIBT-35 wrote this node by hand, and it works. [TEST] The node had `definition.id` = `9c2e3b0978b3250ef3081204f151026a`, the nine properties above and `styles` = `null`. Its two children were in `overrides.composition`, each with `slot` = `null`. The node had its own `overrides.layout`. UI Builder showed "Modal size Medium" and "Defer modal content loading" on. A deferred modal is in the DOM at load, with no size.
 
+That `overrides.layout` must hold `"version": "3.1.0"`. [TEST] In test T4 of prompt v1.0 the generated Custom modal had an `overrides.layout` with no `version`. The modal opened with its header, but the body was empty: the Input and the Button were 0x0 pixels, so Save could not be clicked. After a PATCH that added `version`, the modal showed the field and the button, and Save created the incident. The node needed no other property than `size`. The detail is in `tests/prompt-v1/T4/A/result.md`. Section 7.6.2 has the general rule.
+
 A modal can hold a Viewport component in place of a page collection. [VID PwZLd2phUZQ 57:47]
 
 On a responsive page, a narrow modal stacked a footer of two columns in one video. [VID NxDBVxHlNJU 50:53]
@@ -3121,6 +3151,15 @@ A stored handler that opens a custom modal on page load:
 The source event `sn_uxf_page.CANVAS_MODAL#CLOSED` appears six times in the Share sample. [SHARE]
 
 Test UIBT-35 wrote the whole chain by hand. [TEST] A relay row `MODAL_SELECTED_RELAY_<page sys_id>` was in `dispatched_events`. A button had an `EVENT` target to the relay with the ten-key payload. `modalId` was `[component-id$='custom_modal_1']`, `showModal` was `true` and `headerLabel` was the title. `sys_ux_screen.event_mappings` mapped the relay to `sn_canvas_core.MODAL_SELECTED` (sys_id `882eed4091382d3a41f1bb3f382ae089`) with ten pass-through keys. The modal opened with the header and the body. The same relay with `showModal` = `false` closed it. UI Builder showed the handler as "Open or close modal dialog" > "Open Custom modal 1".
+
+**Two tested ways to open and close a custom modal.** [TEST] The prompt v1.1 rerun of test T4 (2026-11-29) used one way on each path, and both opened the modal with its field and Save button and closed it after the save:
+
+| Form | Rows | Path in the test |
+|---|---|---|
+| A handled page event | One `sys_ux_event` row per action (`UIBM_Q4_OPEN_MODAL`, `UIBM_Q4_CLOSE_MODAL`, `props` `[]`), listed in the page's `handled_events`. The button fires the page event; the page's `internal_event_mappings` entry `global.<event_name>` fires `sn_canvas_core.MODAL_SELECTED` with a `JSON_LITERAL` payload of the ten keys. No relay row and no screen mapping. | Update set (T4/A) |
+| The relay | The relay row `MODAL_SELECTED_RELAY_<page sys_id>` with ten `props` in the 7-key form (`fieldType`, `interfaceApiName`, `label`, `mandatory`, `name`, `readOnly`, `typeMetadata`), plus one `sys_ux_screen.event_mappings` entry that maps the relay to `sn_canvas_core.MODAL_SELECTED` with one `EVENT_PAYLOAD_BINDING` per key | Fluent (T4/C) |
+
+The first form needs fewer rows. The detail is in `tests/prompt-v1.1/T4/A/result.md` and `tests/prompt-v1.1/T4/C/result.md`.
 
 Deleting a modal leaves its handlers. The builder must point them to another modal. [VID EkVXnbJxhko 29:42]
 

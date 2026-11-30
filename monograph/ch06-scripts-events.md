@@ -250,6 +250,8 @@ There are two kinds:
 - A **handler script** runs when an event fires. `sys_ux_client_script.type` is `default`.
 - A **transform script** returns the value of one component property. `sys_ux_client_script.type` is `transform`. UI Builder shows it as a scripted property value.
 
+**Nothing may stand outside the function.** [TEST] In the prompt v1.1 rerun of test T4 (2026-11-29, dev435256, UI Builder 30.1.12), three handler scripts began with a helper function `function note(...) {...}` and then `function handler(...) {...}`. Each script did nothing when its event fired: no message, no state change, no data call and no console error. The next target of the same event mapping still ran, so the modal closed as if all was well. With the helper moved inside `handler`, the same three scripts worked. So the `script` field holds one `handler` function, with comments before it at most; helpers go inside it or into a client script include. The detail is in `tests/prompt-v1.1/T4/C/result.md`.
+
 ### 6.3.2 Fields
 
 The table `sys_ux_client_script` has the label "UX Client Script". Its parent is `sys_metadata`. The instance holds 12,258 rows in 103 scopes. [PDI]
@@ -1449,6 +1451,9 @@ The table has the label "UX Event". Its parent is `sys_metadata`. The instance h
 
 ### 6.8.3 The API name: `<scope>.<event_name>`
 
+The name is in the field `event_name`; the table has no `name` field. A pre-flight query for a free event name therefore reads `event_name=<name>`. [TEST] (prompt v1.1 rerun of test T6, `tests/prompt-v1.1/T6/A/result.md`)
+
+
 JSON on a page refers to an event by its API name. The API name is the scope name, a dot, and `sys_ux_event.event_name`. The row does not store it. [PDI] [GH] [SHARE]
 
 | Scope | `event_name` | API name |
@@ -2260,6 +2265,10 @@ The sources disagree on the item shape. The docs sample for the handler is `{"ty
 | the builder shape: `MAP_CONTAINER` > `items` `LIST_CONTAINER` > `MAP_CONTAINER` with `content` (`TRANSLATION_LITERAL`), `header`, `icon`, `status` "positive" | green alert with bold header and text, and no close button |
 
 So the `type`/`message` item got a close button by itself. The builder shape with no `action` key got none. Three alerts at once are stacked under a bar "Show alerts" / "Dismiss All". [TEST] The page property `alert_auto_dismiss_config` decides whether an alert of a status goes away by itself (test UIBT-137, chapter 17c, F-WSP-038). [TEST]
+
+Test T4 of prompt v1.0 (2026-11-29) used `status` = `success`, which is not in the schema list above. [TEST] The alert showed the text with a check icon, in a neutral outlined look, not green. The detail is in `tests/prompt-v1/T4/A/result.md`. For a green alert use `positive`, as the builder shape in the table does. The rerun of test T4 with prompt v1.1 showed `status` = `warning` with an empty `icon` as a yellow alert with no icon. [TEST] The detail is in `tests/prompt-v1.1/T4/A/result.md`. The rerun of test T4 with prompt v1.2 showed `status` = `critical` as a red message. [TEST] The detail is in `tests/prompt-v1.2/T4/A/result.md`.
+
+Test T12 of prompt v1.2 (2026-11-29) sent this event with `api.emit('NOW_UXF_PAGE#ADD_NOTIFICATIONS', {items: [...]})` from a page client script. [TEST] It worked in four scopes: Global, a named global app, an `x_` app from an update set, and a Fluent `x_` app. So the event is not only for Global pages. The item had `status` = `info` and `icon` = `circle-info-outline`. It showed a light blue banner at the top centre of the page, with an info icon and a dismiss X. A second click sent the same notification `id` while the first banner still showed. The page still had one banner, not two (tested on the Global page). The detail is in `tests/prompt-v1.2/results-T12.md`.
 
 A user can dismiss an alert only when `action.type` is `dismiss`. [VID h24e-6Db9Y8 11:07] The value must be an array. The handler rejected an object without array brackets. [VID ak2cGXClaJ0 45:06]
 

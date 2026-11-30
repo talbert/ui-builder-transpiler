@@ -1,0 +1,16 @@
+[
+ {
+  "table": "sys_ux_client_script",
+  "sys_id": "5f1c0d2b8a7e4c3b9d6e1f2a3b4c5d6e",
+  "fields": {
+   "name": "Escape probe",
+   "macroponent": "7c381e4468390c5214ad48a8c5d47c70",
+   "type": "default",
+   "target": "macroponent",
+   "script_api_version": "2.0.0",
+   "includes": "",
+   "required_translations": "[]",
+   "script": "function handler({api, event, helpers, imports}) {\n    const re = /\\d+\\s/;\n    const t = `${api.state.x}`;\n    api.setState('msg', \"it's <b>&amp;</b> \" + re.source + '\\\\' + t);\n}"
+  }
+ }
+]

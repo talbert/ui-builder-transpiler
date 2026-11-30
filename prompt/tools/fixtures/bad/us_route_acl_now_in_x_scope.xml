@@ -1,0 +1,657 @@
+<?xml version="1.0" encoding="UTF-8"?><unload unload_date="2026-11-29 12:00:00">
+<sys_remote_update_set action="INSERT_OR_UPDATE">
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<application_name>UIBM Scope Test A</application_name>
+<application_scope>x_906694_uibm_a</application_scope>
+<application_version>0.0.1</application_version>
+<collisions/>
+<commit_date/>
+<deleted/>
+<description/>
+<inserted/>
+<name>bad ACL name form</name>
+<origin_sys_id/>
+<parent display_value=""/>
+<release_date/>
+<remote_base_update_set display_value=""/>
+<remote_parent_id/>
+<remote_sys_id>3b65182431141b83a0c6988a56c1bd1b</remote_sys_id>
+<state>loaded</state>
+<summary/>
+<sys_class_name>sys_remote_update_set</sys_class_name>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>43c86fcb3d614947b1eca314dd9c5d79</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<update_set display_value=""/>
+<update_source display_value=""/>
+<updated/>
+</sys_remote_update_set>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_app_config_b3cd2b4ad6fbb1865b6c22f0cc3f8540</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_app_config"&gt;&lt;sys_ux_app_config action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;custom_icon/&gt;&lt;default_route_type/&gt;&lt;description/&gt;&lt;disable_auto_reflow&gt;false&lt;/disable_auto_reflow&gt;&lt;encode_query_string&gt;false&lt;/encode_query_string&gt;&lt;icon/&gt;&lt;landing_path&gt;home&lt;/landing_path&gt;&lt;name&gt;UIBM T23X&lt;/name&gt;&lt;prefetch_limits/&gt;&lt;sys_class_name&gt;sys_ux_app_config&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_app_config_b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;/sys_ux_app_config&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=b3cd2b4ad6fbb1865b6c22f0cc3f8540"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>1164919209</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>9231d4720a4782577822cc572da39e9d</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d9250c0000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X</target_name>
+<type>UX App Configuration</type>
+<update_domain>global</update_domain>
+<update_guid>1f220ab8a5fe49c9193610ba959fee61</update_guid>
+<update_guid_history>1f220ab8a5fe49c9193610ba959fee61:1164919209</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_page_registry_3bf81579fd70098a461e39abda7ef55d</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_page_registry"&gt;&lt;sys_ux_page_registry action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_panel&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/admin_panel&gt;&lt;admin_panel_table&gt;sys_ux_app_config&lt;/admin_panel_table&gt;&lt;auth_routes/&gt;&lt;page/&gt;&lt;parent_app&gt;c86a62e2c7022010099a308dc7c26022&lt;/parent_app&gt;&lt;path&gt;uibm-t23x&lt;/path&gt;&lt;root_macroponent&gt;c276387cc331101080d6d3658940ddd2&lt;/root_macroponent&gt;&lt;sys_class_name&gt;sys_ux_page_registry&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;3bf81579fd70098a461e39abda7ef55d&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_page_registry_3bf81579fd70098a461e39abda7ef55d&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;title&gt;UIBM T23X&lt;/title&gt;&lt;/sys_ux_page_registry&gt;&lt;/record_update&gt;</payload>
+<payload_hash>1332729278</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>2e726d37e666318fcd4f907dc8b8d137</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d9250d0000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X</target_name>
+<type>UX Application</type>
+<update_domain>global</update_domain>
+<update_guid>680f701b00735c3563ca584e2b4ad5f2</update_guid>
+<update_guid_history>680f701b00735c3563ca584e2b4ad5f2:1332729278</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_page_property_88176234115ca2b20c5ea1615964914d</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_ux_page_property"&gt;&lt;sys_ux_page_property action="INSERT_OR_UPDATE"&gt;&lt;choices/&gt;&lt;description/&gt;&lt;name&gt;chrome_header&lt;/name&gt;&lt;order&gt;1000&lt;/order&gt;&lt;page&gt;3bf81579fd70098a461e39abda7ef55d&lt;/page&gt;&lt;required_translations&gt;[ ]&lt;/required_translations&gt;&lt;route/&gt;&lt;suffix/&gt;&lt;sys_class_name&gt;sys_ux_page_property&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;global&lt;/sys_domain_path&gt;&lt;sys_id&gt;88176234115ca2b20c5ea1615964914d&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;chrome_header&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_page_property_88176234115ca2b20c5ea1615964914d&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;type&gt;json&lt;/type&gt;&lt;unique_name&gt;global.3bf81579fd70098a461e39abda7ef55d.root.global.chrome_header&lt;/unique_name&gt;&lt;value&gt;{
+  "privatePage": {
+    "userPrefsEnabled": false,
+    "searchEnabled": false,
+    "currentScreenLinkConfiguration": {},
+    "globalTools": {
+      "collapsingMenuId": 0,
+      "primaryItems": [],
+      "secondaryItems": []
+    }
+  },
+  "publicPage": {
+    "menuEnabled": false,
+    "searchEnabled": false,
+    "logoRoute": {},
+    "actionButtons": []
+  }
+}&lt;/value&gt;&lt;/sys_ux_page_property&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=88176234115ca2b20c5ea1615964914d"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>1604500693</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>f507c740c7613b877291053265ab8d89</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d9250e0000001</sys_recorded_at>
+<table/>
+<target_name>chrome_header</target_name>
+<type>UX Page Property</type>
+<update_domain>global</update_domain>
+<update_guid>c3deff3f1dcf0494fbd329a7908b8d38</update_guid>
+<update_guid_history>c3deff3f1dcf0494fbd329a7908b8d38:1604500693</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_page_property_9b3643431a4c9bc50879fb0b75fba925</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_ux_page_property"&gt;&lt;sys_ux_page_property action="INSERT_OR_UPDATE"&gt;&lt;choices/&gt;&lt;description/&gt;&lt;name&gt;chrome_footer&lt;/name&gt;&lt;order&gt;1000&lt;/order&gt;&lt;page&gt;3bf81579fd70098a461e39abda7ef55d&lt;/page&gt;&lt;required_translations&gt;[ ]&lt;/required_translations&gt;&lt;route/&gt;&lt;suffix/&gt;&lt;sys_class_name&gt;sys_ux_page_property&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;global&lt;/sys_domain_path&gt;&lt;sys_id&gt;9b3643431a4c9bc50879fb0b75fba925&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;chrome_footer&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_page_property_9b3643431a4c9bc50879fb0b75fba925&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;type&gt;json&lt;/type&gt;&lt;unique_name&gt;global.3bf81579fd70098a461e39abda7ef55d.root.global.chrome_footer&lt;/unique_name&gt;&lt;value&gt;{
+  "public_page": {
+    "enable_footer_topbar": false,
+    "footer_topbar_options": {},
+    "enable_footer_bar": false,
+    "footer_bar_options": {}
+  }
+}&lt;/value&gt;&lt;/sys_ux_page_property&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=9b3643431a4c9bc50879fb0b75fba925"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>2085311049</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>305d12e728be2012ef03df7ab85aee76</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d9250f0000001</sys_recorded_at>
+<table/>
+<target_name>chrome_footer</target_name>
+<type>UX Page Property</type>
+<update_domain>global</update_domain>
+<update_guid>b42b1eacfccd4d7d3ba7ba6dd3146a1d</update_guid>
+<update_guid_history>b42b1eacfccd4d7d3ba7ba6dd3146a1d:2085311049</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_screen_type_4613a2c1627121cfb7f3ab2a11739a97</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_screen_type"&gt;&lt;sys_ux_screen_type action="INSERT_OR_UPDATE"&gt;&lt;description/&gt;&lt;name&gt;UIBM T23X Home&lt;/name&gt;&lt;sys_class_name&gt;sys_ux_screen_type&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;4613a2c1627121cfb7f3ab2a11739a97&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Home&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_screen_type_4613a2c1627121cfb7f3ab2a11739a97&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;/sys_ux_screen_type&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=4613a2c1627121cfb7f3ab2a11739a97"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-2004130956</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>4a13c2ca2734afea8ae0d624cabbba68</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925100000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Home</target_name>
+<type>UX Screen Collection</type>
+<update_domain>global</update_domain>
+<update_guid>3e2e8cc93256b66b3063e18f08fe5cb2</update_guid>
+<update_guid_history>3e2e8cc93256b66b3063e18f08fe5cb2:-2004130956</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_app_route_54d1e92fb67c27b9c8044f4a6da68762</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_app_route"&gt;&lt;sys_ux_app_route action="INSERT_OR_UPDATE"&gt;&lt;app_config&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/app_config&gt;&lt;description/&gt;&lt;extension_point/&gt;&lt;fields/&gt;&lt;icon/&gt;&lt;interoperable&gt;false&lt;/interoperable&gt;&lt;name&gt;UIBM T23X Home&lt;/name&gt;&lt;optional_parameters/&gt;&lt;order&gt;0&lt;/order&gt;&lt;parent_macroponent&gt;c276387cc331101080d6d3658940ddd2&lt;/parent_macroponent&gt;&lt;parent_macroponent_composition_element_id/&gt;&lt;route_type&gt;home&lt;/route_type&gt;&lt;screen_type&gt;4613a2c1627121cfb7f3ab2a11739a97&lt;/screen_type&gt;&lt;sys_class_name&gt;sys_ux_app_route&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;54d1e92fb67c27b9c8044f4a6da68762&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Home&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_app_route_54d1e92fb67c27b9c8044f4a6da68762&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;/sys_ux_app_route&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=54d1e92fb67c27b9c8044f4a6da68762"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>1669864283</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>4b3c01e8fc802275681c5f431b6cdcc9</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925110000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Home</target_name>
+<type>UX App Route</type>
+<update_domain>global</update_domain>
+<update_guid>33564a78a8b26b4f9f5122edbfa6c762</update_guid>
+<update_guid_history>33564a78a8b26b4f9f5122edbfa6c762:1669864283</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_macroponent_7c381e4468390c5214ad48a8c5d47c70</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_macroponent"&gt;&lt;sys_ux_macroponent action="INSERT_OR_UPDATE"&gt;&lt;associated_types/&gt;&lt;bundles/&gt;&lt;category&gt;page&lt;/category&gt;&lt;component_dependencies/&gt;&lt;composition&gt;[
+    {
+        "definition": {
+            "id": "1f6e0643eca7a637e36bd7833549ec9e",
+            "type": "MACROPONENT"
+        },
+        "elementId": "heading_1",
+        "elementLabel": "Heading 1",
+        "eventMappings": [],
+        "extensionPoints": [],
+        "isHero": false,
+        "isHidden": {
+            "type": "JSON_LITERAL",
+            "value": null
+        },
+        "isNonDestructive": false,
+        "items": [],
+        "overrides": null,
+        "propertyValues": {
+            "hasNoMargin": {
+                "type": "JSON_LITERAL",
+                "value": false
+            },
+            "label": {
+                "transform": {
+                    "operands": {
+                        "container": [
+                            {
+                                "type": "JSON_LITERAL",
+                                "value": "Clicks: "
+                            },
+                            {
+                                "binding": {
+                                    "address": [
+                                        "clickCount"
+                                    ]
+                                },
+                                "type": "STATE_BINDING"
+                            }
+                        ],
+                        "type": "LIST_CONTAINER"
+                    },
+                    "operator": "CONCAT"
+                },
+                "type": "CLIENT_TRANSFORM"
+            },
+            "level": {
+                "type": "JSON_LITERAL",
+                "value": "1"
+            },
+            "variant": {
+                "type": "JSON_LITERAL",
+                "value": "header-primary"
+            },
+            "wontWrap": {
+                "type": "JSON_LITERAL",
+                "value": false
+            }
+        },
+        "slot": null,
+        "styles": {}
+    },
+    {
+        "definition": {
+            "id": "d37ce8abca89d02905fed903c8e34d8e",
+            "type": "MACROPONENT"
+        },
+        "elementId": "button_1",
+        "elementLabel": "Button 1",
+        "eventMappings": [
+            {
+                "eventMappingId": "uibt01_button_1_clicked",
+                "isConfiguration": false,
+                "offRowStorageId": null,
+                "sourceEventApiName": "sn_button.NOW_BUTTON#CLICKED",
+                "sourceEventCorrelationId": null,
+                "sourceEventDefinition": {
+                    "apiName": "sn_button.NOW_BUTTON#CLICKED",
+                    "id": null,
+                    "type": "UXEVENT"
+                },
+                "sourceEventSysId": null,
+                "targets": [
+                    {
+                        "broker": null,
+                        "clientScript": {
+                            "payload": {
+                                "type": "JSON_LITERAL",
+                                "value": {}
+                            },
+                            "sysId": "ed9758caccc87c0c5f208255db4dfdfd"
+                        },
+                        "conditional": null,
+                        "declarativeAction": null,
+                        "event": null,
+                        "operation": null,
+                        "targetId": "uibt01_target_script",
+                        "type": "CLIENT_SCRIPT"
+                    },
+                    {
+                        "broker": null,
+                        "clientScript": null,
+                        "conditional": null,
+                        "declarativeAction": null,
+                        "event": null,
+                        "operation": {
+                            "dataBrokerId": "b997a84053021010cbc2ddeeff7b1228",
+                            "operationName": "REFRESH",
+                            "parentResourceId": "look_up_records_1",
+                            "payload": {
+                                "type": "JSON_LITERAL",
+                                "value": {}
+                            }
+                        },
+                        "targetId": "uibt01_target_refresh",
+                        "type": "DATABROKER_OP"
+                    }
+                ]
+            }
+        ],
+        "extensionPoints": [],
+        "isHero": false,
+        "isHidden": {
+            "type": "JSON_LITERAL",
+            "value": null
+        },
+        "isNonDestructive": false,
+        "items": [],
+        "overrides": null,
+        "propertyValues": {
+            "label": {
+                "type": "TRANSLATION_LITERAL",
+                "value": {
+                    "code": null,
+                    "comment": "",
+                    "message": "Count"
+                }
+            }
+        },
+        "slot": null,
+        "styles": {}
+    }
+]&lt;/composition&gt;&lt;da_relay_models/&gt;&lt;data&gt;[
+    {
+        "definition": {
+            "id": "b997a84053021010cbc2ddeeff7b1228",
+            "type": "COMPOSITE"
+        },
+        "elementId": "look_up_records_1",
+        "elementLabel": "Look Up Records 1",
+        "eventMappings": [],
+        "inputValues": {
+            "encodedQuery": {
+                "type": "JSON_LITERAL",
+                "value": "active=true"
+            },
+            "limit": {
+                "type": "JSON_LITERAL",
+                "value": "10"
+            },
+            "offset": {
+                "type": "JSON_LITERAL",
+                "value": null
+            },
+            "orderBy": {
+                "type": "JSON_LITERAL",
+                "value": "sys_updated_on"
+            },
+            "queryCategory": {
+                "type": "JSON_LITERAL",
+                "value": ""
+            },
+            "returnFieldMetadata": {
+                "type": "JSON_LITERAL",
+                "value": false
+            },
+            "returnFields": {
+                "type": "JSON_LITERAL",
+                "value": "number,short_description"
+            },
+            "sortType": {
+                "type": "JSON_LITERAL",
+                "value": "desc"
+            },
+            "table": {
+                "type": "JSON_LITERAL",
+                "value": "incident"
+            }
+        },
+        "readEvaluationMode": "EAGER"
+    }
+]&lt;/data&gt;&lt;description/&gt;&lt;disable_auto_reflow&gt;false&lt;/disable_auto_reflow&gt;&lt;dispatched_events/&gt;&lt;ext_controller_dep/&gt;&lt;extends&gt;19be392623033300f4b4c50947bf65ba&lt;/extends&gt;&lt;extension_point/&gt;&lt;form_factors&gt;{
+    "custom_ff_1": {
+        "max-width": 640,
+        "reference": "macroponent"
+    }
+}&lt;/form_factors&gt;&lt;handled_events/&gt;&lt;interactions/&gt;&lt;interfaces/&gt;&lt;internal_event_mappings&gt;{}&lt;/internal_event_mappings&gt;&lt;keyboard_shortcuts&gt;{}&lt;/keyboard_shortcuts&gt;&lt;layout&gt;{
+    "default": {
+        "children": null,
+        "items": [
+            {
+                "element_id": "heading_1",
+                "styles": {}
+            },
+            {
+                "element_id": "button_1",
+                "styles": {}
+            }
+        ],
+        "root": null,
+        "rules": null,
+        "styles": {
+            "flex-direction": "column"
+        },
+        "templateId": "5832fd4d53c31010e6bcddeeff7b12db",
+        "type": "flex"
+    },
+    "queries": [
+        {
+            "layout": {
+                "items": [],
+                "styles": {
+                    "flex-direction": "column",
+                    "height": "auto",
+                    "min-width": null
+                },
+                "type": "flex"
+            },
+            "queryId": "custom_ff_1"
+        }
+    ],
+    "version": "3.1.0"
+}&lt;/layout&gt;&lt;macroponent_dependencies/&gt;&lt;name&gt;UIBM T23X Home default&lt;/name&gt;&lt;output_prop_mapping/&gt;&lt;props&gt;[]&lt;/props&gt;&lt;required_sys_props/&gt;&lt;required_translations&gt;[
+    {
+        "message": "Count",
+        "code": "",
+        "comment": ""
+    }
+]&lt;/required_translations&gt;&lt;root_component/&gt;&lt;root_component_config/&gt;&lt;root_component_definition/&gt;&lt;schema_version&gt;1.0.0&lt;/schema_version&gt;&lt;state_persistence_config/&gt;&lt;state_properties&gt;[
+    {
+        "description": "",
+        "fieldType": "number",
+        "initialValue": {
+            "type": "JSON_LITERAL",
+            "value": 0
+        },
+        "label": "clickCount",
+        "name": "clickCount",
+        "shape": "",
+        "valueType": "number"
+    }
+]&lt;/state_properties&gt;&lt;style_config&gt;{}&lt;/style_config&gt;&lt;sys_class_name&gt;sys_ux_macroponent&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;7c381e4468390c5214ad48a8c5d47c70&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Home default&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_macroponent_7c381e4468390c5214ad48a8c5d47c70&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;/sys_ux_macroponent&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=7c381e4468390c5214ad48a8c5d47c70"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-1306382813</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>5cd6d28a1f5e34a51aa550de2d397ee9</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925120000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Home default</target_name>
+<type>UX Macroponent Definition</type>
+<update_domain>global</update_domain>
+<update_guid>91223a748b1ca9cfe4883d509c9a1bd3</update_guid>
+<update_guid_history>91223a748b1ca9cfe4883d509c9a1bd3:-1306382813</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_client_script_ed9758caccc87c0c5f208255db4dfdfd</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_client_script"&gt;&lt;sys_ux_client_script action="INSERT_OR_UPDATE"&gt;&lt;controller_preset/&gt;&lt;includes/&gt;&lt;macroponent&gt;7c381e4468390c5214ad48a8c5d47c70&lt;/macroponent&gt;&lt;name&gt;UIBM T23X Count click&lt;/name&gt;&lt;preset/&gt;&lt;required_translations&gt;[]&lt;/required_translations&gt;&lt;script&gt;/**
+ * @param {params} params
+ * @param {api} params.api
+ * @param {any} params.event
+ * @param {any} params.imports
+ * @param {ApiHelpers} params.helpers
+ */
+function handler({api, event, helpers, imports}) {
+    api.setState('clickCount', api.state.clickCount + 1);
+}&lt;/script&gt;&lt;script_api_version&gt;2.0.0&lt;/script_api_version&gt;&lt;sys_class_name&gt;sys_ux_client_script&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;ed9758caccc87c0c5f208255db4dfdfd&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Count click&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_client_script_ed9758caccc87c0c5f208255db4dfdfd&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;target&gt;macroponent&lt;/target&gt;&lt;type&gt;default&lt;/type&gt;&lt;/sys_ux_client_script&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=ed9758caccc87c0c5f208255db4dfdfd"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-1923941229</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>247d31467ed0b36d5050bf04852ec757</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925130000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Count click</target_name>
+<type>UX Client Script</type>
+<update_domain>global</update_domain>
+<update_guid>261fd9780b7f4c63398b25eec034e5bf</update_guid>
+<update_guid_history>261fd9780b7f4c63398b25eec034e5bf:-1923941229</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_screen_6c03cf37a0864bf4eb79d4b9b834b3c3</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_ux_screen"&gt;&lt;sys_ux_screen action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;app_config&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/app_config&gt;&lt;description/&gt;&lt;disable_auto_reflow&gt;true&lt;/disable_auto_reflow&gt;&lt;disable_interoperable&gt;false&lt;/disable_interoperable&gt;&lt;event_mappings/&gt;&lt;macroponent&gt;7c381e4468390c5214ad48a8c5d47c70&lt;/macroponent&gt;&lt;macroponent_config&gt;{
+    "bare": {
+        "type": "JSON_LITERAL",
+        "value": true
+    },
+    "headerLevel": {
+        "type": "JSON_LITERAL",
+        "value": "1"
+    },
+    "headingOnlyVisibleToScreenReaders": {
+        "type": "JSON_LITERAL",
+        "value": false
+    },
+    "interceptNotifications": {
+        "type": "JSON_LITERAL",
+        "value": false
+    },
+    "label": {
+        "type": "JSON_LITERAL",
+        "value": ""
+    },
+    "propagateNotifications": {
+        "type": "JSON_LITERAL",
+        "value": false
+    },
+    "scrollable": {
+        "type": "JSON_LITERAL",
+        "value": "y"
+    }
+}&lt;/macroponent_config&gt;&lt;name&gt;UIBM T23X Home default&lt;/name&gt;&lt;order&gt;0&lt;/order&gt;&lt;parent_macroponent&gt;c276387cc331101080d6d3658940ddd2&lt;/parent_macroponent&gt;&lt;required_translations&gt;[ ]&lt;/required_translations&gt;&lt;rollback_screen/&gt;&lt;screen_condition/&gt;&lt;screen_type&gt;4613a2c1627121cfb7f3ab2a11739a97&lt;/screen_type&gt;&lt;sys_class_name&gt;sys_ux_screen&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;/&lt;/sys_domain_path&gt;&lt;sys_id&gt;6c03cf37a0864bf4eb79d4b9b834b3c3&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Home default&lt;/sys_name&gt;&lt;sys_overrides/&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_screen_6c03cf37a0864bf4eb79d4b9b834b3c3&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;/sys_ux_screen&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=6c03cf37a0864bf4eb79d4b9b834b3c3"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-1787642163</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>848fec844dc7a9339a78f7334890b8a0</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925140000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Home default</target_name>
+<type>UX Screen</type>
+<update_domain>global</update_domain>
+<update_guid>65e92db431d81e64e14f5b6fefdbf4eb</update_guid>
+<update_guid_history>65e92db431d81e64e14f5b6fefdbf4eb:-1787642163</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_uib_screen_test_values_00907925ee2fa78c2fb057b43926943e</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_uib_screen_test_values"&gt;&lt;sys_uib_screen_test_values action="INSERT_OR_UPDATE"&gt;&lt;macroponent/&gt;&lt;macroponent_config/&gt;&lt;screen&gt;6c03cf37a0864bf4eb79d4b9b834b3c3&lt;/screen&gt;&lt;sys_class_name&gt;sys_uib_screen_test_values&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;00907925ee2fa78c2fb057b43926943e&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name/&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_uib_screen_test_values_00907925ee2fa78c2fb057b43926943e&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;/sys_uib_screen_test_values&gt;&lt;/record_update&gt;</payload>
+<payload_hash>521999878</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>99c836ee61b2478b1265fb593d0f6721</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925150000001</sys_recorded_at>
+<table/>
+<target_name/>
+<type>UIB Test Values</type>
+<update_domain>global</update_domain>
+<update_guid>ca72d3ecd3056d2490b587d0edccbd29</update_guid>
+<update_guid_history>ca72d3ecd3056d2490b587d0edccbd29:521999878</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_security_acl_e5be44094fd837b25f5c1eb0124b4982</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;advanced&gt;false&lt;/advanced&gt;&lt;applies_to/&gt;&lt;condition/&gt;&lt;controlled_by_refs/&gt;&lt;decision_type&gt;allow&lt;/decision_type&gt;&lt;description/&gt;&lt;local_or_existing&gt;Existing&lt;/local_or_existing&gt;&lt;name&gt;now.uibm-t23x.*&lt;/name&gt;&lt;operation display_value="read"&gt;read&lt;/operation&gt;&lt;script/&gt;&lt;security_attribute/&gt;&lt;sys_class_name&gt;sys_security_acl&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;e5be44094fd837b25f5c1eb0124b4982&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;now.uibm-t23x.*&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_security_acl_e5be44094fd837b25f5c1eb0124b4982&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;type display_value="ux_route"&gt;b9eb8a1b873303002941b53046cb1234&lt;/type&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-584362886</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>285fcbe3100d9626d6fa552ae8800992</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925160000001</sys_recorded_at>
+<table>now.uibm-t23x.*</table>
+<target_name>now.uibm-t23x.*</target_name>
+<type>Access Control</type>
+<update_domain>global</update_domain>
+<update_guid>2b0006b1a4d7de2f9a998742bb3567b8</update_guid>
+<update_guid_history>2b0006b1a4d7de2f9a998742bb3567b8:-584362886</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="UIBM Scope Test A">6388e0404f5e45199962da3ba184869c</application>
+<category>customer</category>
+<comments/>
+<name>sys_security_acl_role_ceee30f70093ade475557cc3629837ba</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_class_name&gt;sys_security_acl_role&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-29 12:00:00&lt;/sys_created_on&gt;&lt;sys_id&gt;ceee30f70093ade475557cc3629837ba&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;now.uibm-t23x.*.canvas_user&lt;/sys_name&gt;&lt;sys_package display_value="UIBM Scope Test A" source="x_906694_uibm_a"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="UIBM Scope Test A"&gt;6388e0404f5e45199962da3ba184869c&lt;/sys_scope&gt;&lt;sys_security_acl display_value="now.uibm-t23x.*"&gt;e5be44094fd837b25f5c1eb0124b4982&lt;/sys_security_acl&gt;&lt;sys_update_name&gt;sys_security_acl_role_ceee30f70093ade475557cc3629837ba&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-29 12:00:00&lt;/sys_updated_on&gt;&lt;sys_user_role display_value="canvas_user" name="canvas_user"&gt;8536f54bc713330072b211d4d8c26080&lt;/sys_user_role&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-1700209648</payload_hash>
+<remote_update_set display_value="bad ACL name form">43c86fcb3d614947b1eca314dd9c5d79</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-29 12:00:00</sys_created_on>
+<sys_id>e277cdaf239c3cf04f4b6edc133a1b9c</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-29 12:00:00</sys_updated_on>
+<sys_recorded_at>1a225d925170000001</sys_recorded_at>
+<table>now.uibm-t23x.*</table>
+<target_name>now.uibm-t23x.*.canvas_user</target_name>
+<type>Access Roles</type>
+<update_domain>global</update_domain>
+<update_guid>4299f6cbc763499fe7362b87062f3edf</update_guid>
+<update_guid_history>4299f6cbc763499fe7362b87062f3edf:-1700209648</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+</unload>

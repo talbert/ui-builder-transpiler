@@ -1,0 +1,21 @@
+{
+    "name": "uib-fluent-app",
+    "version": "0.0.1",
+    "description": "",
+    "license": "UNLICENSED",
+    "imports": {
+        "#now:*": "./@types/servicenow/fluent/*/index.js"
+    },
+    "scripts": {
+        "new-scope-id": "node -e \"const fs=require('fs');const f='now.config.json';const c=JSON.parse(fs.readFileSync(f,'utf8'));if(/^[0-9a-f]{32}$/.test(c.scopeId)&&!process.argv.includes('--force')){console.log('scopeId is already set: '+c.scopeId+' (add -- --force to replace it)');process.exit(0)}c.scopeId=require('crypto').randomBytes(16).toString('hex');fs.writeFileSync(f,JSON.stringify(c,null,4)+'\\n');console.log('new scopeId '+c.scopeId)\"",
+        "build": "now-sdk build",
+        "deploy": "now-sdk install",
+        "transform": "now-sdk transform",
+        "types": "now-sdk dependencies"
+    },
+    "devDependencies": {
+        "@servicenow/sdk": "4.14.3",
+        "@servicenow/glide": "27.0.5",
+        "typescript": "5.5.4"
+    }
+}

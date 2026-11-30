@@ -39,7 +39,7 @@ Some facts come from the owner's notes on a global named application that he bui
 | `sys_metadata` | Application File | none | The parent of every tracked configuration record. [PDI] |
 | `sys_scope_privilege` | Cross scope privilege | `sys_metadata` | One declared cross-scope access. [PDI] |
 
-The Table API returns 403 ("Failed API level ACL Validation") for `sys_package` and `sys_store_app`. [PDI] The notes read both through dot-walks and through `sys_scope`. [PDI]
+The Table API returns 403 ("Failed API level ACL Validation") for `sys_package` and `sys_store_app`. [PDI] The notes read both through dot-walks and through `sys_scope`. [PDI] So `now-sdk query sys_store_app` cannot read the version of UI Builder. Read `sys_scope` with `scope=sn_ui_builder` and the field `version` instead. Every run of the prompt v1.0 tests read 30.1.12 that way (`tests/prompt-v1/T12/A-named/result.md`). [TEST]
 
 ### 14.2.2 Scope fields on every UX row
 
@@ -396,6 +396,7 @@ The rules that follow from the table:
 - The tests UIBT-80 and UIBT-82 show this again. The scope `x_906694_uibm_tf` gives `/x/906694/<path>/`. Two experiences of that application share the prefix. [TEST]
 - UI Builder shows the same prefix in its URL path field: `/now/uibm-t03/` for case B and `/x/906694/uibm-t80/` for case C. [TEST]
 - The platform serves a store application with an `sn_` scope under `/now/`. [PDI]
+- One `path` can serve two experiences, one under each prefix. [TEST] The prompt v1.0 tests of 2026-11-29 wrote the paths `uibm-p1` to `uibm-p10` both in Global (update set) and in an `x_906694_` application (Fluent). Each `/now/<path>` URL opened the Global page, and each `/x/906694/<path>` URL opened the scoped page. Nothing clashed at import, install, run time or in UI Builder (`tests/prompt-v1/T10/C/result.md`, `tests/prompt-v1/T5/C/result.md`). So the path is unique per URL root, not per instance. Section 14.7 says where the platform checks the path.
 - No source confirms the URL prefix for other vendor prefixes. [UNSURE] Section 14.5.2 gives the rule for the ACL name of such scopes.
 
 The Fluent SDK documentation gives `/now/<path>` as the example URL. That is wrong for an `x_` application on this instance. [TEST]
@@ -435,7 +436,26 @@ So "No roles found" has two kinds of case.
 
 So the Roles label of UI Builder is wrong for `x_` scope pages in both directions. Read `sys_security_acl` by name. [TEST]
 
+The prompt v1.0 tests of 2026-11-29 show the third case without a wrong ACL in the experience itself. [TEST] The scoped experience can borrow the role label of a Global experience with the same `path`.
+
+| Test | Scope of the experience | Route ACL pair | Roles text in UI Builder |
+|---|---|---|---|
+| T2/C | `x_906694_uibm_p2` (Fluent) | `x.906694.uibm-p2.*`. The Global experience T2/A has `now.uibm-p2.*` with `itil`. | "itil" |
+| T10/C | `x_906694_uibm_p10` (Fluent) | `x.906694.uibm-p10.*`. The Global experience T10/A has `now.uibm-p10.*` with `uibm_p10_viewer`. | "uibm_p10_viewer" |
+| T12/A-scoped | `x_906694_uibm_a` (update set), path `uibm-p12a` | `x.906694.uibm-p12a.*` with `itil`. No `now.uibm-p12a.*` exists. | "No roles found" |
+| T12/A-named | Named app in global scope, path `uibm-p12b` | `now.uibm-p12b.*` with `itil` | "itil" |
+| T8/C (prompt v1.1 rerun) | `x_906694_uibm_q8` (Fluent), path `uibm-q8` | `x.906694.uibm-q8.*` with `itil`. The Global experience of T8/A has the same path, with no `now.uibm-q8.*` ACL. | "No roles found" (the ACL works at run time) |
+| T10/C (prompt v1.2 rerun) | `x_906694_uibm_v10` (Fluent), path `uibm-v10` | `x.906694.uibm-v10.*` with its own role `x_906694_uibm_v10.uibm_v10_viewer`. The Global experience T10/A has `now.uibm-v10.*` with `uibm_v10a_viewer`. | "uibm_v10a_viewer" (the run time used the experience's own ACL) |
+| T4/C (prompt v1.3 rerun) | `x_906694_uibm_w4` (Fluent), path `uibm-w4` | `x.906694.uibm-w4.*` with `itil`, made by `Acl()` with the role by name. The Global experience T4/A has `now.uibm-w4.*` with `itil`. | "itil" (prompt v1.3 test T4, `tests/prompt-v1.3/T4/C/result.md`) [TEST] |
+
+This fits the cause of test UIBT-112: UI Builder looks up `now.<path>.*` in every scope, and here that ACL belongs to the Global experience. So "No roles found" is not always the label of an `x_` experience. The detail is in `tests/prompt-v1/T10/C/result.md` and `tests/prompt-v1/results-T1-T3.md`.
+
+The prompt v1.2 rerun of T10 made this clear, because the two paths had two different role names. [TEST] The "Roles" field of the experience reads the route ACL by path, not by scope. The detail is in `tests/prompt-v1.2/results-T10.md`.
+
 **The access rule is the same in every scope case.** Tests UIBT-106 and UIBT-112 opened pages of case A, case B and case C with real logins of test users. [TEST]
+
+**A cross-scope insert from a Fluent broker.** [TEST] In the prompt v1.1 rerun of test T4 (2026-11-29), a mutating transform broker in `x_906694_uibm_q4` inserted rows into the Global table `incident` when an admin pressed Save. `sys_db_object.access` of `incident` was empty, not `public`. The platform made three `sys_scope_privilege` rows with status "allowed" on the first use. So a pre-flight that demands `access` = `public` stops a write that works. A write as a user without admin was not tested. The detail is in `tests/prompt-v1.1/T4/C/result.md`.
+
 
 - The user needs a role of the experience's own route ACL. With no own route ACL, the `*` ACL decides, and the user needs `canvas_user`.
 - The most specific ACL name decides alone: the route name, then the wide name with `.*`, then `*`. The ACLs do not combine.
@@ -549,6 +569,8 @@ A specific ACL `now.<path>.*` wins over `*`. A user with only `canvas_user` got 
 
 A read shows a value in `sys_ux_applicability.api_name` and `sys_ux_client_script_include.api_name`, even after an application install. [TEST] The built XML of the Fluent application did not hold these values. [TEST] The platform does not store them. Both are calculated fields: `sys_dictionary.virtual` is `true` (test UIBT-226). [TEST] A read computes `<scope>.<name>`. A query `api_name=<value>` finds no row, and `api_nameISEMPTY` finds the row. Only a Table API insert stored a value that nobody wrote. Section 14.7 has the detail.
 
+Two audiences can have the same `name` in two scopes. [TEST] In the prompt v1.2 rerun of test T10, both paths made the audience "UIBM V10 Agents", one in Global and one in `x_906694_uibm_v10`. Both rows imported and stayed active. Their `api_name` values differ by the scope prefix: `global.` and `x_906694_uibm_v10.`. This does not settle the case of two rows with one stored `api_name`. The detail is in `tests/prompt-v1.2/results-T10.md`.
+
 `sys_ux_data_broker_transform.api_name` stayed empty after the Fluent install, in case B and in case C. [TEST] The table inherits the field from `sys_ux_data_broker`. [PDI] A business rule named "Calculate Data Broker API Name" exists on `sys_ux_data_broker`. It is active and runs before insert and update. [TEST] [PDI] It did not run on the application install. [TEST] So a broker written by an install has no `api_name` unless the source sets it. [TEST]
 
 In Share update sets, brokers made in UI Builder have `api_name` = `<scope string>.<name>`. Spaces and punctuation stay, as in `x_1738992_forge.Create / Update User Preference (Forge)`. [SHARE]
@@ -576,6 +598,7 @@ A video states the rule for client script includes: the API name comes from the 
 | B, Fluent test | empty [TEST] |
 | B, Table API insert (test UIBT-116) | `global.33b6ec87bea0475f0188cd6d9f0db68e.root.global.uibmT116Prop` [TEST] |
 | B, update set commit with `unique_name` left out (test UIBT-116) | empty [TEST] |
+| B, update set commit with the app sys_id as the first part (prompt v1.0 test T12/A-named) | `e50fc91ae89342c9bb1e4b6cf36f6751.c30436b3e260224d38245b7c9e1e1f22.root.global.chrome_header`, stored as written. The app's `sys_app.source` is `global`, and a platform-filled row of the same app reads `global.cdc4025650925aaef2904032846b5fe4.root.global.chrome_footer`. No effect at run time or in UI Builder. [TEST] |
 | C, UI Builder test | `x_906694_tt10.2ae1f47183f01310d6401665eeaad345.root.global.chrome_footer` [TEST] |
 | C, Cafeteria Management repository | `x_1183263_servic_0.5190fb4d532996109dac70c0a0490efa.root.global.listConfigId` [GH] |
 | C, Share file from 2023 | `x_104095_dashboa_0.28cf74962f8121101dc093acf699b623.root.chrome_header` [SHARE] |
@@ -660,7 +683,7 @@ Whether a page finds an audience or an include by a computed name is not tested.
 
 So a generator must check `sys_ux_data_broker.api_name` and `sys_ux_client_script_include.api_name` on the target before it writes. After a commit it must read `sys_update_set_log` for rows with the status Error. The state "committed" does not prove that every row was written. After a Fluent install it must read `syslog` for "Duplicate entry". The text "Installation completed" does not prove it either (test UIBT-226). [TEST]
 
-The platform blocks a path collision. The business rule "Enforce unique URL path" on `sys_ux_page_registry` aborts the save. [PDI] The rule compares the raw `path` value with every other registry row. [PDI] It does not read the scope or the URL prefix. [PDI] So the rule covers the whole instance. A `/now/foo` experience and an `/x/<vendor>/foo` experience cannot both exist. [PDI] The rule also rejects a path that equals another path with the last part removed, and the other way round. [PDI] The rule runs on insert and on update, when `path` changes. [PDI] Its message is `A record with the same URL path or sub path already exists`. [PDI] One pair of rows on the instance still shares `mobile_card_builder/patterns`, so some load path does not run the rule. [PDI]
+The platform blocks a path collision. The business rule "Enforce unique URL path" on `sys_ux_page_registry` aborts the save. [PDI] The rule compares the raw `path` value with every other registry row. [PDI] It does not read the scope or the URL prefix. [PDI] So where the rule runs, it covers the whole instance: a save that runs it cannot make a `/now/foo` experience next to an `/x/<vendor>/foo` experience. [PDI] The rule does not run on a commit or an install (below). The prompt v1.0 tests made such pairs that way, and both experiences work, one under each prefix (section 14.5.1, `tests/prompt-v1/T10/C/result.md`). [TEST] So the run time needs a path to be free only under its own URL root. The rule also rejects a path that equals another path with the last part removed, and the other way round. [PDI] The rule runs on insert and on update, when `path` changes. [PDI] Its message is `A record with the same URL path or sub path already exists`. [PDI] One pair of rows on the instance still shares `mobile_card_builder/patterns`, so some load path does not run the rule. [PDI]
 
 An update set commit does not run the rule (test UIBT-104). [TEST] The test committed a second experience with the `path` of an existing one, `uibm-t104a`. The preview showed 0 problems. The commit succeeded. Two active `sys_ux_page_registry` rows then had the same `path`. The URL opened the new experience, which has the higher sys_id. The first experience was not reachable by URL. No warning showed. [TEST]
 So a generator must check the path itself before it writes an update set. A Fluent install does not run the rule either (test UIBT-226). [TEST] Two registry rows with the `path` `uibm-t226-twin` were stored in one install, with no message. Which row takes the URL was not looked at; it needs a browser. [UNSURE] The rules "Disallow >1 page registries per UX App" and "Check base url path depth" did not run on the install either. [TEST]
@@ -758,6 +781,11 @@ The tests UIBT-80, UIBT-82 and UIBT-83 show the same for pages from a Fluent ins
 - The only way to edit is the button "Edit in original scope". [TEST] By the documentation, that changes the current application of the platform session too. [DOC] One test run did not see that change (below). [PDI]
 
 So UI Builder opens a page of another scope read-only until the author presses "Edit in original scope". We did not press the button on 2026-11-27, because other tests were writing in Global in the same session. [TEST]
+
+The prompt v1.0 tests of 2026-11-29 used this read-only view as their editor check. [TEST] The testers opened each page by the editor URL `/now/builder/ui/edit/experience/<sys_ux_page_registry sys_id>/<sys_ux_app_route sys_id>/<sys_ux_screen sys_id>`, with the application picker of UI Builder left on Global. Pages of a named global app, of an `x_` app made by update set and of the Fluent apps of tests T2, T5, T7 to T10 and T12 all opened read-only with the banner "Different application scope ... Edit in original scope", with no repair prompt and the full content tree. So a check that only reads the page does not need the application to be selected first. The testers did not select it, because a change of the picker can change the current application of a shared session. The detail is in `tests/prompt-v1/T12/A-named/result.md` and `tests/prompt-v1/results-T7-T9.md`. Two more facts came from those runs. [TEST]
+
+- `/now/builder/ui/experience/<sys_ux_app_config sys_id>` stays blank. The experience page needs the `sys_ux_page_registry` sys_id.
+- The first open of a workspace record page in the editor took 40 to 90 seconds.
 
 Test UIBT-83 pressed the button on 2026-11-28, on the page "UIBM T80 Home". [TEST] The banner changed to "You are editing in the UIBM T80 Fluent application scope." It has a Cancel button. The scope picker in the UI Builder header still showed "Global". We changed one heading text and pressed Save. The Save made three `sys_update_xml` rows in the update set "Default" of the application scope. The rows are the page (`sys_ux_macroponent`), the screen (`sys_ux_screen`) and a new `sys_uib_screen_test_values` row. [TEST]
 

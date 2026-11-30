@@ -180,10 +180,12 @@ One class video shows the classic steps for an update set. [VID 9CVzoJrA3_I 81:3
 1. Open Local Update Sets, choose New, and choose "Submit and make current".
 2. Do the work. Then set the update set to Complete.
 3. Choose "Export to XML".
-4. On the target instance, open Retrieved Update Sets and choose "Import update set from XML".
+4. On the target instance, open Retrieved Update Sets and choose "Import update set from XML". That link opens `/upload.do?sysparm_referring_url=sys_remote_update_set_list.do&sysparm_target=sys_remote_update_set`. Without `sysparm_target=sys_remote_update_set` the same page says "File ... uploaded" but makes no retrieved update set and no attachment. [TEST] (prompt v1.1 reruns, `tests/prompt-v1.1/results-T5.md`)
 5. Choose Preview, and then Commit.
 
 Section 16.4 describes the file that step 3 makes.
+
+"Export > XML" on a record form or a list is a different file. [TEST] Tests T7 and T8 of prompt v1.0 (2026-11-29) exported a workspace record page (`sys_ux_macroponent`) that way. The export URL is `sys_ux_macroponent_list.do?UNL&...`. The file is a plain `<unload>` record file: `<unload unload_date="..."><sys_ux_macroponent action="INSERT_OR_UPDATE">...`, the record itself, with no `sys_remote_update_set` element and no `sys_update_xml` rows. A tool that reads only update set files finds no page in it. An update set export of the same page would need the user to make a set current and capture the page first. So say which of the two exports a step needs, and let a tool that reads exports accept both forms. The detail is in `tests/prompt-v1/T7/A/result.md`.
 ServiceNow ships some learning content in this form.
 The "UI Builder 101" articles come with an update set. [VID DRFW2SRc2c8 23:36]
 The "Agent Scratchpad" page collection ships as an update set too. [VID sWBpJKOoWrs 23:39]
@@ -464,7 +466,7 @@ Two name fields stayed empty after the Fluent install. [TEST]
 |---|---|---|
 | `sys_ux_page_property.unique_name` | `x_906694_tt10.2ae1f47183f01310d6401665eeaad345.root.global.chrome_footer` [TEST] | empty [TEST] |
 | `sys_ux_data_broker_transform.api_name` | not tested | empty [TEST] |
-| `sys_ux_applicability.api_name` | not tested | A read shows `x_906694_uibm_a.UIBM Scoped Audience`. The value is calculated, not stored (test UIBT-226). [TEST] |
+| `sys_ux_applicability.api_name` | not tested | A read shows `x_906694_uibm_a.UIBM Scoped Audience`. The value is calculated, not stored (test UIBT-226). [TEST] Correction: this is for a source that does not write `api_name`. A written value is stored as written (prompt v1.3 test T10). [TEST] |
 | `sys_ux_client_script_include.api_name` | not tested | A read shows `x_906694_uibm_a.UIBMProbeInclude`. The value is calculated, not stored (test UIBT-226). [TEST] |
 
 The business rules "UxPage Property Unique Name" and "Calculate Data Broker API Name" did not run on install. [TEST] Test UIBT-226 saw no business rule run in five Fluent installs. [TEST] The install does apply dictionary defaults; a commit does not. Chapter 18, section 18.8.1, compares the write paths.
@@ -974,7 +976,7 @@ These rules follow. [TEST]
 - The error does not come from the dates. The file row was newer than the local row, and the preview still reported the error.
 - A changed row previews clean when its `update_guid_history` names the `update_guid` of the local version.
 - An unchanged row never collides. This held with a new `update_guid`, another `payload_hash` and other dates.
-- A commit of a second import overwrites `sys_created_on` with the value of the payload.
+- A commit of a second import overwrites `sys_created_on` with the value of the payload. Test T11 of prompt v1.0 (2026-11-29) saw this on a real change of a page. The writer put the generation time into `sys_created_on` and `sys_updated_on` and `0` into `sys_mod_count`. The commit stored all three, so the page's created date moved from the T2 create time to the T11 generation time, and `sys_mod_count` stayed 0 (`tests/prompt-v1/T11/A/result.md`). [TEST] So for a changed row, write `sys_created_on` and `sys_created_by` as the target holds them. Whether a payload with no dates keeps the target's created date on an update is not tested; on a new row it gets the commit time (section 16.4.11). [UNSURE] After an import, `sys_mod_count` is not a change marker.
 - So `update_guid` is optional for a first import only. A generator must keep the `update_guid` of each row that it wrote. It needs the value for the next file.
 
 **Seen again in test UIBT-142.** A file that switched two ACL rows off had no `update_guid_history` of the local rows. The preview gave 4 errors "Found a local update that is newer than this one". A second file with the local pairs committed clean. [TEST] `sys_update_preview_problem.status` cannot be set through the Table API: the answer is 200, and the value does not change. [TEST] The first retrieved set, "UIBM T142 public off", stays in the state `previewed` and must not be committed.
@@ -1292,6 +1294,14 @@ All of these rows come from server scripts in transform brokers and script inclu
 No row comes from the UX records themselves. [SHARE]
 A page that uses only platform data resources ships no `sys_scope_privilege` row. [SHARE]
 Our Fluent install made 0 `sys_scope_privilege` rows. [TEST]
+The install itself makes none, but the first cross-scope write at run time can make them. [TEST] In prompt v1.2 test T4 (2026-11-29, `tests/prompt-v1.2/T4/C2/result.md`), a mutating broker in `x_906694_uibm_t4` inserted an `incident`. That first insert made 3 `sys_scope_privilege` rows, all with status "allowed". The table `incident` had an empty `sys_db_object.access`, and the write still worked.
+Prompt v1.3 test T4 (2026-11-30, `tests/prompt-v1.3/T4/C/result.md`) names the 3 rows. [TEST] The first insert from the broker in `x_906694_uibm_w4` into the Global table `incident`, as admin, made these rows, all with status "allowed":
+
+| `target_name` | `operation` |
+|---|---|
+| `GlideRecord.setValue` | `execute` |
+| `GlideRecord.insert` | `execute` |
+| `incident` | `create` |
 
 ## 16.6 Typical import failures
 
@@ -1771,6 +1781,7 @@ That is true for UI Builder rows and for Fluent rows in our tests. [TEST]
 `sys_package` and `sys_store_app` returned HTTP 403 through the Table API on the PDI. [PDI]
 The 403 belongs to the user of the `now-sdk` tool. [PDI] A read on 2026-11-28 gave 403 again for `sys_store_app` and for `sys_upgrade_history_log`, with the text "Failed API level ACL Validation". [PDI]
 A browser session of `admin` can read both tables through the Table API. [PDI]
+To read the installed version of a store app with `now-sdk query`, read its `sys_scope` row: `sys_store_app` extends `sys_scope`, and the field `version` is readable there. Every run of the prompt v1.0 tests of 2026-11-29 read UI Builder 30.1.12 from `sys_scope` with `scope=sn_ui_builder` (`tests/prompt-v1/results-T10-T12.md`). [TEST]
 
 ### 16.8.3 Read-only pages in UI Builder
 
@@ -2563,6 +2574,7 @@ The pattern of the version numbers is in chapter 1, section 1.7.3: `<family>.0.x
 | The issues badge with a count of errors and warnings | 26.2.70 | [COMM]; seen on 30.1.12 [TEST] (section 16.14.1) |
 | A "Find and fix issue" alert for too many controllers or data brokers on a page, from version 29.4.29. This is reported by a search summary. dev435256 does hold a rule "Too many data brokers on the page" (section 16.9.9). | not confirmed | [UNSURE] [PDI] |
 | The error "referencing a sys_ux_event record ... that no longer exists" | Seen by users on Zurich | [COMM] |
+| The same error for a `NAV_ITEM_SELECTED` target, only while the editor loads. The `sys_ux_event` row ("Open page or URL") exists. The error went away after the full load. Seen in prompt v1.3 test T3 (2026-11-30) on both paths, on a busy instance, about 20 to 30 seconds after the open. So read the issues badge only after the full load. | Seen on 30.1.12 | [TEST] (`tests/prompt-v1.3/results-T3.md`) |
 | "Compare versions" in the page menu. It shows the history of the customer's own variant only. | stated in April 2026 | [COMM] |
 | No tool compares a duplicate with the updated original. | stated in April 2026 | [COMM] |
 
@@ -3269,9 +3281,9 @@ In UI Builder 30.1.12, Save is disabled on a page that was only opened. [TEST] S
 - Ticking and unticking a page property on an empty page.
 - Dismissing an issue card (16.14.1).
 
-After such a step the page counts as unsaved. The browser then asks "Leave site?" on navigation. [TEST]
+After such a step the page counts as unsaved. The browser then asks "Leave site?" on navigation. [TEST] The guard can stay after the Save. In test T9 of prompt v1.0 (2026-11-29) the tester selected a Button and saved. Save was then disabled again, but the tab still asked "Leave site?". The browser tools could not navigate or close the tab for about 10 minutes; a later close worked, and no change was lost (`tests/prompt-v1/T9/A/result.md`). [TEST]
 
-So a test step "Save with no change" is not possible as written. The tester must first select a component, or delete one and press Undo. Chapter 18, section 18.13.2, uses this step as check S.
+So a test step "Save with no change" is not possible as written. The tester must first select a component, or delete one and press Undo. Chapter 18, section 18.13.2, uses this step as check S. The prompt v1.0 tests of 2026-11-29 met the same limit again (`tests/prompt-v1/results-T1-T3.md`). [TEST] On a page of another scope there is a second limit: the page is read-only, and a Save first needs "Edit in original scope", which can change the current application of the session (chapter 14, section 14.8.2).
 
 Undo and redo arrived in Vancouver. [VID PdfKkQXckoU 16:30] [VID DRFW2SRc2c8 25:06]
 The notes also hold a release list compiled from seven videos. This chapter calls it the compiled release list.

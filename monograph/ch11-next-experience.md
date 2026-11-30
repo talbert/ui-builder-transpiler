@@ -2468,6 +2468,9 @@ No GitLab repository that we found ships a `sys_ux_style` row. All style example
 
 ### 11.13.16 The colour model and generators
 
+**One key for the primary button.** [TEST] In the prompt v1.1 rerun of test T9 (2026-11-29), a theme for one Portal App Shell experience set only `--now-color--primary-1` (`0, 121, 107`) and `--now-canvas-header-container--background-color` (`38, 50, 56`). The primary button was `rgb(0, 121, 107)` and the header `rgb(38, 50, 56)`, on both paths. The Coral theme of the platform shell was the same before and after. The detail is in `tests/prompt-v1.1/results-T9.md`.
+
+
 The theme-tools repository holds a colour generator. It shows how seed colours become scales. ServiceNow does not publish the platform's own algorithm. So this is a model and not the product code. [GH] [VID enjB3abGMjs 13:55]
 
 | Group | Hook prefix | Scale indexes |
@@ -2619,7 +2622,9 @@ Header defaults in the repository data: [GH]
 
 The instance has the same first two values in Polaris "Colors". [PDI]
 
-So the smallest way to recolour the header is one hook: `--now-unified-nav_header--background-color`, or the seed `--now-color_chrome--brand`. [GH] [VID zuITYAOBlUU 22:15] One video uses a style with only a header colour to mark non-production instances. [VID 5Ilx2y9mJAs 1:22]
+So the smallest way to recolour the header is one hook: `--now-unified-nav_header--background-color`, or the seed `--now-color_chrome--brand`. [GH] [VID zuITYAOBlUU 22:15] This holds for the Unified Navigation header only.
+
+**A portal page reads another hook.** [TEST] Test T9 of prompt v1.0 (2026-11-29, dev435256) gave one experience on the Portal App Shell `1e3d29d9…` its own theme, with `--now-color--primary-0` to `--now-color--primary-3` and `--now-unified-nav_header--background-color` = `38, 50, 56`. The page is served alone, with no Unified Navigation frame. The primary colour applied: the button was teal. The header stayed white, `rgb(255, 255, 255)`. The page root did hold the value of the unified navigation hook, but the portal header does not use it. The header is `.sn-canvas-header-container` inside `sn-canvas-header`, and its CSS reads `--now-canvas-header-container--background-color`. A PATCH that added `"--now-canvas-header-container--background-color": "38, 50, 56"` to the theme made the header `rgb(38, 50, 56)`. The platform shell theme did not change at any step. So on a portal page, set `--now-canvas-header-container--background-color`. The Base Agent Workspace theme above uses the same hook. The test also shows that this non-deprecated Portal App Shell takes an experience theme, and that a value with spaces, `38, 50, 56`, works. The detail is in `tests/prompt-v1/T9/A/result.md`. One video uses a style with only a header colour to mark non-production instances. [VID 5Ilx2y9mJAs 1:22]
 
 `--now-unified-nav_menu--background-image-alpha` = `0` hides the wave image in the menu. [VID zuITYAOBlUU 22:15] The spelling is right: 7 `sys_ux_style` rows hold exactly this key (read-only case UIBT-148). [PDI] Four rows have the value `0`, among them two "Dark" variants. Three rows have the value `1`. [PDI] Nobody looked at the effect of `0` in a browser for this read.
 
@@ -2840,6 +2845,7 @@ Branding is the logo, the favicon, the colours and the login page. The records c
 | Goal | Records | Evidence |
 |---|---|---|
 | Header colour | One hook, such as `--now-unified-nav_header--background-color`, in a `sys_ux_style` on the shell theme | [PDI] [GH] |
+| Header colour of a portal page (Portal App Shell, served alone) | `--now-canvas-header-container--background-color` in the experience theme. The unified navigation hook has no effect there (prompt v1.0 test T9, section 11.13.16). | [TEST] |
 | Brand colours | The `base` seeds `--now-color--primary`, `--now-color--secondary`, `--now-color--neutral`, `--now-color_chrome--brand` | [SHARE] |
 | Logo of a workspace theme | `sys_ux_theme_asset` (image, with attachment) plus `sys_ux_theme_m2m_asset` with `{ "position": "header_logo" }`. It shows only in an experience with an empty `parent_app` that is served alone (test UIBT-63). | [PDI] [SHARE] [TEST] |
 | Logo of a style-based theme | `sys_ux_theme_asset` plus `m2m_style_asset` with `{ "position": "header_logo" }` | [GH] |

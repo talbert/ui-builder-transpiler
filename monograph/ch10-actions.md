@@ -2566,9 +2566,15 @@ Steps to find a fault, in order. [VID gIePb4VuGaY 24:05]
 5. Check that the event name has no apostrophe.
 6. Test the right page variant.
 
+**Test of the prompt v1.1 rerun T8.** [TEST] On 2026-11-29 a form button of type `client_script` with `experience_restricted` = true worked on both paths (update set and Fluent). It showed only on incidents whose short description started with "UIBM Q8", and only in its own workspace; it did not show in Service Operations Workspace or in the workspace of test T7. Two workspaces held action configurations of the same name, each with an `incident` form action layout of the same name, and each workspace kept its own button. The detail is in `tests/prompt-v1.1/T8/A/result.md` and `tests/prompt-v1.1/T8/C/result.md`.
+
+**Test of the prompt v1.2 rerun T8: two actions with one name.** [TEST] On 2026-11-29 two `sys_declarative_action_assignment` rows had the same `action_name`, `uibm_v8_ping`. One was in Global and one was in `x_906694_uibm_v8`. Each had `experience_restricted` = true and was tied to the action configuration of its own workspace. Both imported or installed with no error. Each workspace showed exactly one button, its own. Neither button showed in the T7 workspaces or in Service Operations Workspace. The detail is in `tests/prompt-v1.2/results-T7-T8.md`.
+
 ## 10.17 Fluent SDK support
 
 The Fluent SDK 4.14.3 has no API for declarative actions. It has no API for list actions, related list actions or action assignments. [SDK] `Record()` writes these rows. The install runs none of the action business rules: it computes no `specificity` and makes no helper row (test UIBT-226, section 10.13). [TEST]
+
+A `Record()` of `sys_declarative_action_assignment` must set `client_action`, even for an action that does not use it. [TEST] Test T8/C of prompt v1.0 (2026-11-29) wrote a form button of the type `client_script` with no `client_action`. The build failed with TS2741 "Missing mandatory sys_declarative_action_assignment field: client_action". With `client_action: ''` it built, the XML held `<client_action/>`, and the row read back with the field empty. This fits the dictionary, which marks the field mandatory although 230 of 706 rows leave it empty (section 10.4). The same test found that a `data` value must be a literal or a bare constant: a string joined with `+` fails with TS303. After both fixes the button showed only on the test incidents in the workspace and showed its message. The detail is in `tests/prompt-v1/T8/C/result.md`. Chapter 13, section 13.20, rows 29 and 30, has both traps.
 
 `UiAction({ workspace: {...} })` writes the workspace fields of `sys_ui_action`. [SDK]
 

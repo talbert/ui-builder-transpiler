@@ -1030,6 +1030,37 @@ A user with both test roles and `itil` got incident rows from G and G2. [TEST]
 - The table ACLs cut the data of a GraphQL data broker. Field ACLs were not tested. [UNSURE]
 - A composite data broker fails with status 500 when an inner transform data broker refuses.
 
+### 15.4.13 Access by role in four scope cases: prompt v1.0 tests T10 and T12
+
+The checks ran on 2026-11-29 on dev435256, with UI Builder 30.1.12, by impersonation. [TEST] The admin session came from the "Open instance" link of the developer portal. No password was typed or set. Three test users were made with no password: `uibm.p10.viewer` (role `uibm_p10_viewer`), `uibm.p10.agent` (`uibm_p10_viewer` and `itil`) and `uibm.p10.itil` (`itil` only). Each check called `POST /api/now/ui/impersonate/<user sys_id>`, opened the URL and took a screenshot. The session went back to `admin` at the end. The detail is in `tests/prompt-v1/results-T10-T12.md`, last section.
+
+The pages:
+
+- T10/A is a Global experience from an update set. Its route ACL `now.uibm-p10.*` names `uibm_p10_viewer`. Its page has two variants: "Agent" (order 100) with the audience "UIBM P10 Agents", and the default variant (order 200). The audience has `role_names` = `itil` and an empty `roles` field.
+- T10/C is the same experience from a Fluent source in `x_906694_uibm_p10`, with the ACL `x.906694.uibm-p10.*`. Its own role row was dropped at install, so its ACL names the role of T10/A (chapter 13, section 13.8.3).
+- T12 has four experiences with one page each, all with a route ACL that names `itil`: Global (update set), a named app in global scope (update set), an `x_` app (update set) and a Fluent app.
+
+| User | `/now/uibm-p10/home` (T10/A) | `/x/906694/uibm-p10/home` (T10/C) | The four T12 pages |
+|---|---|---|---|
+| Viewer | "Viewer view" | "Viewer view" | Access Denied on all four |
+| Agent | "Agent view" | "Agent view" | page on all four |
+| Itil only | Access Denied | Access Denied | not run |
+
+What the run proves. [TEST]
+
+- A variant audience by role works on a `/now/` experience and on an `/x/<vendor>/` experience. An audience with only `role_names` filled picks its variant.
+- The route ACL refuses a user without its role in all four scope cases: Global, a named global app, an `x_` app and a Fluent app. Each refusal was the "Access Denied" page of section 15.4.9, with the text "Security constraints prevent access to requested page".
+- The route ACL decides before the audience. The user with only `itil` matches the "Agent" audience, but is refused by the ACL.
+- Impersonation by `POST /api/now/ui/impersonate/<user sys_id>` is a working test method for these checks. It needs no password.
+- On the first sign-in, each user saw a "Work your way" tour dialog over the page. It is not part of the page under test. A tester must close it, or read past it, before reading the page.
+
+The prompt v1.2 rerun repeated these checks on 2026-11-29, with all 17 checks as expected. [TEST] This time each path of T10 had its own role: `uibm_v10a_viewer` for path A and `x_906694_uibm_v10.uibm_v10_viewer` for path C. Two results are new.
+
+- The two roles do not open each other's page. A user with only the path A role got Access Denied on the path C page, and the other way round.
+- A user with only `itil` opened all four T12 pages. A user without `itil` got Access Denied on all four.
+
+The detail is in `tests/prompt-v1.2/results-N.md`.
+
 ## 15.5 Table ACLs and data broker ACLs
 
 These two kinds of ACL answer different questions.
@@ -1881,7 +1912,8 @@ Impersonation is the platform feature that lets an admin act as another user.
 
 - The UI Builder preview runs under your own session and not under the impersonated user. Test personas and session behaviour in the real workspace. [VID VL4xMBPMKRs 0:02]
 - To test an audience, impersonate a user with the role and open the real URL. [VID -OicoBuL4pY 6:23] [VID Eq1vCWp611g 6:20]
-- The tests UIBT-07, UIBT-09 and UIBT-27 used impersonation by a REST call: `POST /api/now/ui/impersonate/<sys_id>`. The test users have no password. The route ACL, the audience and the data broker ACL all followed the impersonated user. [TEST]
+- The tests UIBT-07, UIBT-09 and UIBT-27 used impersonation by a REST call: `POST /api/now/ui/impersonate/<sys_id>`. The test users have no password. The route ACL, the audience and the data broker ACL all followed the impersonated user. [TEST] The prompt v1.0 tests T10 and T12 used the same call on 2026-11-29 for variant and route ACL checks in four scope cases (section 15.4.13). [TEST]
+- A user who signs in for the first time sees a "Work your way" tour dialog over the page. It came up for each impersonated test user on 2026-11-29 (section 15.4.13). [TEST]
 - A test that needs a real login needs a test user with a password. The Table API sets `sys_user.user_password` only with the URL parameter `sysparm_input_display_value=true`. [TEST] The password policy of the instance applies silently. On dev435256 the policy text is "Password must contain at least 1 special character(s)." The Table API gives no error for a password that breaks the policy. The password is then not usable, and the login fails. [TEST] The test user `uibm.t.session` was made this way for the save conflict test (Chapter 16, section 16.10.2).
 - **Preview** opens an overlay for the current variant. **Open URL path** asks the server, which checks audience and conditions. [DOC]
 - Preview does not support inactive variants or sub pages of a page collection. [DOC]

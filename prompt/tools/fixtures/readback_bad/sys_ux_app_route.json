@@ -1,0 +1,34 @@
+{
+ "ok": true,
+ "hasMore": false,
+ "records": [
+  {
+   "screen_type": "4613a2c1627121cfb7f3ab2a11739a97",
+   "parent_macroponent_composition_element_id": "",
+   "icon": "",
+   "description": "",
+   "extension_point": "",
+   "sys_updated_on": "2026-11-28 03:30:38",
+   "sys_class_name": "sys_ux_app_route",
+   "sys_id": "54d1e92fb67c27b9c8044f4a6da68762",
+   "sys_updated_by": "admin",
+   "interoperable": "false",
+   "optional_parameters": "",
+   "sys_created_on": "2026-11-28 03:30:38",
+   "app_config": "b3cd2b4ad6fbb1865b6c22f0cc3f8540",
+   "route_type": "home",
+   "sys_name": "UIBM T23X Home",
+   "sys_scope": "global",
+   "sys_created_by": "admin",
+   "order": "0",
+   "sys_mod_count": "0",
+   "sys_tags": "",
+   "sys_package": "global",
+   "parent_macroponent": "c276387cc331101080d6d3658940ddd2",
+   "sys_update_name": "sys_ux_app_route_54d1e92fb67c27b9c8044f4a6da68762",
+   "name": "UIBM T23X Home",
+   "fields": "",
+   "sys_policy": ""
+  }
+ ]
+}

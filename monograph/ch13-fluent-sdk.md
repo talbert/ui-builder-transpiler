@@ -489,6 +489,14 @@ A second install acts in two ways (test UIBT-132). [TEST]
 
 So an install is not a merge. Run `now-sdk transform` first when someone changed the application on the instance. Section 13.20 lists this trap with the others.
 
+Test T11/C of prompt v1.0 (2026-11-29) confirmed both points on a real change. [TEST] The change added a third button and a script to the page of test T2/C. It used the same project, with the same `scopeId` and the same `keys.ts`, and it did not run `new-scope-id`.
+
+- The install updated the T2 rows in place. It made no second application. `sys_metadata` of the scope went from 15 to 16 rows (the new script).
+- The page content changed in exactly the three fields of the change. But `sys_updated_on` and `sys_mod_count` of the page did not move. The scoped page has no `sys_update_xml` row.
+- The other T2 rows were written again with the same values. No field changed, not even `sys_updated_on`.
+
+So on the Fluent path no time stamp and no update set row shows that someone changed a page since the last install. Only `transform` or a compare of the fields can show it. The detail is in `tests/prompt-v1/T11/C/result.md`.
+
 The SDK guide names `now-sdk install --reinstall`. It says the command "produces a clean installation". It uninstalls the application first. For a scoped application, that removes the tables of the application and all their rows. [SDK] Our test did not use `--reinstall`. [TEST]
 
 **`transform`.** With `--from`, the command converts XML files to Fluent. It writes the output to `generatedDir`. It removes the XML file when the conversion works. [SDK] With no `--from`, it pulls changes from the instance into the `.now.ts` files. That second form overwrites local changes. [SDK] The documents call it "the CLI equivalent of the Sync action in the ServiceNow IDE". [SDK] When a record exists as both Fluent and XML, the build uses the XML. [SDK]
@@ -500,6 +508,8 @@ Test UIBT-83 ran the form with no `--from` twice. [TEST]
 - On `sys_ux_macroponent` it added seven empty fields: `associated_types`, `component_dependencies`, `da_relay_models`, `dispatched_events`, `handled_events`, `interfaces` and `macroponent_dependencies`. [TEST]
 - It added `sys_name` on the client script and on the data broker. It added `batch_exclude: 'false'` on the data broker. It added `localOrExisting: 'Existing'` on the data broker `Acl()`. [TEST]
 - `keys.ts` did not change at `transform`. The next build added the keys of the new rows. [TEST]
+
+Test T11/C of prompt v1.0 (2026-11-29) saw the same additions on a page that nobody had changed: `sys_domain` and `sys_domain_path` on three rows, the seven empty page fields and `sys_name` on the client scripts (`tests/prompt-v1/T11/C/result.md`). [TEST] So a check "did anyone change the page" must not stop on a non-empty difference. Compare only the fields that the source sets, and treat empty values, `sys_domain`, `sys_domain_path` and `sys_name` as noise. Run `transform` in a copy of the project, because it rewrites the source in place.
 
 Section 13.18.10 shows what the command wrote after a change on the instance.
 
@@ -1951,6 +1961,14 @@ Acl({
 
 The install of test UIBT-80 wrote the `sys_security_acl` row and the `sys_security_acl_role` row. The build wrote a made-up sys_id for the role, with the attribute `name="canvas_user"`. The install found the real role by name and stored its sys_id. [TEST]
 
+Test T10/C of prompt v1.0 (2026-11-29) showed the same rule for a role that the source makes itself, and its risk. [TEST] The source made the role `uibm_p10_viewer` with `Record()` on `sys_user_role` and named it in `Acl({ roles: ['uibm_p10_viewer'] })`.
+
+- The build found the role of the same source. The built role row held `<sys_user_role name="uibm_p10_viewer">587cf4576d3c887bdc21648054c24e73</sys_user_role>`, the sys_id of the `Record()`.
+- A role of that name already existed on the instance (made by test T10/A). The install dropped the `Record()` role with no log line (section 13.20, row 27).
+- The install then bound the ACL to the existing role of the same name, `fd40b260a05943cd20cc2325393095ef`. The ACL worked at run time.
+
+So `Acl()` binds a role by name when the sys_id is missing on the target. The ACL can then depend on a role of another application. If that application is removed, the ACL points at a deleted role. Check `sys_user_role` by `name` before the install. The detail is in `tests/prompt-v1/T10/C/result.md`.
+
 Both open points of this test are now settled. [TEST]
 
 - UI Builder still shows "Roles: No roles found" for this experience, although the ACL pair exists. Test UIBT-112 found the cause. UI Builder 30.1.12 looks up the ACL name `now.<path>.*` in every scope. The working name in an `x_` scope is `x.<company code>.<path>.*`, so UI Builder does not find it. Its Roles label is wrong for `x_` scope pages in both directions (chapter 15, section 15.4.11).
@@ -1986,6 +2004,7 @@ Other facts about `Acl()`. [SDK]
 - The build writes roles to `sys_security_acl_role`. It finds each row by `sys_security_acl` and `sys_user_role`.
 - `adminOverrides` has the default `true`.
 - `decisionType` has the default `'allow'`.
+- The tests T7/C, T8/C and T9/C of prompt v1.0 (2026-11-29) confirm the defaults. [TEST] An `Acl()` call with no `active`, `adminOverrides` or `decisionType` built XML with `active` = `true`, `admin_overrides` = `true` and `decision_type` = `allow`, and the rows read back that way (`tests/prompt-v1/results-T7-T9.md`). This differs from a raw `sys_security_acl` row with no such fields, where `active` and `admin_overrides` stay `false` (chapter 18, section 18.11, item 123).
 - The build warns: "ACLs must have at least one of the following: roles, security_attribute, condition, or script".
 - The build writes the same name into `sys_security_acl.name` and `sys_security_acl.sys_name`.
 
@@ -3007,7 +3026,7 @@ Each application also has one `sys_app` row. That row is not one of the 35. [TES
 
 The count by Fluent call is 23 + 6 + 1 + 3 + 2 = 35. [TEST]
 
-The two `sys_module` rows come from the SDK, not from our source. [TEST]
+The two `sys_module` rows come from the SDK, not from our source. [TEST] Every install adds them. The prompt v1.0 tests of 2026-11-29 counted the rows of each scope in `sys_metadata` after the install: 18 rows for T10/C (15 source rows, the role row of `Acl()` and the two `sys_module` rows) and 14 rows for T12/C (`tests/prompt-v1/T10/C/result.md`). [TEST] So a row count for a scope is the `Record()` rows plus the rows of the other calls, plus 2.
 
 | Application | `sys_module.sys_name` |
 |---|---|
@@ -3089,6 +3108,7 @@ What a calculated field means here (test UIBT-226). [TEST]
 - The same is true after an update set commit. The commit rows of test UIBT-116 are not found by `api_name=global.UIBM T116 IncAuto` or `api_name=global.UIBM T116 Aud`.
 - Only a Table API insert stored a value that nobody wrote. The Table API row "UIBM T116 AutoAud" is found by its `api_name`.
 - So write `api_name` in `data` for every include. The install stores a written value.
+- The same holds for an audience. [TEST] In prompt v1.3 test T10 (2026-11-30), the path C source wrote the audience `api_name` `x_906694_uibm_w10.UIBM W10 Agents`. The install stored it exactly as written, and the read-back showed no change. Prompt v1.2 test T10 saw the same. The detail is in `tests/prompt-v1.3/T10/C/result.md`.
 - Whether a page finds an audience or an include by a computed name is not tested. It needs a browser. [UNSURE]
 
 What this means. [TEST]
@@ -3881,7 +3901,7 @@ This section lists the defects and traps of SDK 4.14.3 that our tests met. All r
 | 15 | `class="-polaris"` on `<html>` has no effect that we could measure on plain HTML. | Two pages, with and without the class, look the same. | Keep the class as the guide says. Do not rely on it for styles. | 13.12.6 |
 | 16 | A form of an installed row is read-only outside the application scope. | The form says "This record is in the ... application, but Global is the current application". The dashboard editor says the same. | Change the current application first, or change the Fluent source and install. | 13.16.5 |
 | 17 | The install drops a row whose stored `api_name` exists, on `sys_ux_data_broker*` and on `sys_ux_client_script_include`. | The install log says "Installation completed". All other rows are written. The only trace is a `syslog` row, level error, source `com.glide.ui.ServletErrorListener`: "Duplicate entry ... for key 'api_name'" (include: `api_name_2`). | Check that each `api_name` is free on the target. Read `syslog` for "Duplicate entry" after each install. Count the rows of the scope. | 13.16.4 |
-| 18 | `api_name` of an audience and of a client script include is shown, not stored. | A read shows `<scope>.<name>`. The query `api_name=<value>` finds no row. Two includes can show one `api_name`. | Write `api_name` in `data` on every include. Query by sys_id or `name`. | 13.16.4 |
+| 18 | `api_name` of an audience and of a client script include is shown, not stored. Corrected after prompt v1.3 test T10 (2026-11-30): this is so only when the source does not write `api_name`. An audience `api_name` written in the source was stored exactly as written (`x_906694_uibm_w10.UIBM W10 Agents`), as in prompt v1.2 test T10. [TEST] | A read shows `<scope>.<name>`. The query `api_name=<value>` finds no row. Two includes can show one `api_name`. | Write `api_name` in `data` on every include. Query by sys_id or `name`. A written `api_name` on an audience is stored too. | 13.16.4 |
 | 19 | The type check of `Record()` makes `landing_path` mandatory on `sys_ux_app_config` and `schema_version` on `sys_ux_macroponent`. | Build error TS2741, "Missing mandatory sys_ux_app_config field: landing_path". | Write both fields. | 13.10.3 |
 | 20 | The type check refuses `decision_type: ''` on `sys_security_acl`. | Build error TS2322. Only `allow` and `deny` pass. Forced with `// @ts-expect-error`, the build writes `<decision_type/>` and the row reads `allow` one minute later. | Write `allow` or `deny`. | 13.8 |
 | 21 | The type check refuses `NaN` as text in a number field. | Build error TS2322 for `order: 'NaN'`. When forced, the file holds `<order>NaN</order>` and the field is stored empty, with no message. | Write a number. | 13.10.3 |
@@ -3890,5 +3910,16 @@ This section lists the defects and traps of SDK 4.14.3 that our tests met. All r
 | 24 | A removed `Record()` call deletes the row on the instance. | The build writes a `DELETE` file into `dist/app/author_elective_update/`. The next install deletes the row and writes `sys_metadata_delete`. Every later build writes the file again. | Read that folder before each install. | 13.2.6 |
 | 25 | `sys_policy` in a `Record()` is stored as written. | The row has `sys_policy` = `read`. The next install still updates it. The effect on a form is not tested. [UNSURE] | Do not write `sys_policy`. | Chapter 16, 16.8.3 |
 | 26 | A placeholder left in an object, as a shorthand property, stops the build. | Build error TS304 "Only property assignments are allowed". | Write `key: value` for every field. | 13.10.1 |
+
+The construct tests of prompt v1.0 (2026-11-29, dev435256, SDK 4.14.3) add four rows. [TEST] The detail is in `tests/prompt-v1/T10/C/result.md` and `tests/prompt-v1/T8/C/result.md`.
+
+| # | What | How it shows | How to avoid it | Section |
+|---|---|---|---|---|
+| 27 | The install drops a `Record()` of `sys_user_role` whose `name` exists on the target. | "Installation completed". No "Duplicate entry" in `syslog`, and no other log line at all (test T10/C). Row 17 does leave a `syslog` line; this case does not. Only a read-back shows the missing row. | Query `sys_user_role` by `name` before the install. Read the rows back after it. Do not rely on `syslog`. | 13.8.3 |
+| 28 | `Acl({ roles: [name] })` binds the role by name when the built sys_id is missing on the target. | The ACL role row names the existing role of that name, which can belong to another application (test T10/C). | Use a role name that is free, or name an existing role on purpose. | 13.8.3 |
+| 29 | The type check makes `client_action` mandatory on `sys_declarative_action_assignment`. | Build error TS2741 "Missing mandatory sys_declarative_action_assignment field: client_action" (test T8/C). | Write `client_action: ''` for an action that does not use it. The built XML then holds `<client_action/>`, and the row reads back empty. | Chapter 10, 10.17 |
+| 30 | A `data` value may not be an expression. | `unique_name: 'x_906694_uibm_p8.' + REGISTRY + '.root.global.actionConfigId'` gives TS303 "Failed to parse property" (test T8/C). A bare constant, such as `page: REGISTRY`, is accepted. | Write each value as one literal, or as a bare constant. | 13.10.1 |
+
+Row 30 breaks the two-build method for a value that needs a sys_id from `keys.ts`. If the first build has any error, it writes no `keys.ts`. So leave the dependent `Record()` out of the first build, and its import too, or the unused import stops the build with TS6133. Then fill the literal and build again (test T8/C).
 
 The traps 3, 4, 5 and 13 share one cause: the output of `transform` is not always a source that builds or that equals the input. So treat every `transform` as a change to review. [TEST]

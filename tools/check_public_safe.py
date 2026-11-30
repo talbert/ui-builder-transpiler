@@ -34,7 +34,7 @@ ALLOW_EMAILS = {"1234567890@txt.att.net"}          # a made-up SMS gateway addre
 ALLOW_USERS = {"admin", "system", "guest", "maint", "glide.maint", "itil", "abel.tuter", "beth.anglin",
                "tt20.user", "tt20b.user", "{{creator}}", "{{creator_id}}"}
 ALLOW_U_NAMES = {"u_table", "u_app_id", "u_acme_claim", "u_active", "u_number"}  # shipped inputs and the made-up example
-ALLOW_SCOPE_CODES = {"snc", "sn", "906694", "1234", "acme", "abc", "mycompany", "company",
+ALLOW_SCOPE_CODES = {"snc", "sn", "906694", "1234", "acme", "vendor", "abc", "mycompany", "company",
                      # public ServiceNow Share and video examples cited by the monograph
                      "1183263", "1738992", "104095", "759224", "363288", "827743", "961977", "555051",
                      "895127", "530453", "2140052", "513106", "527524", "758728", "85636", "lsmcb",
@@ -53,7 +53,7 @@ RULES = [
                   and not re.search(r"(LIKE|STARTSWITH|ENDSWITH|CONTAINS)$", m.group(0).split("@")[0])
                   and not m.group(1).lower().endswith((".png", ".jpg", ".svg", ".js", ".ts", ".md"))),
     ("user name", re.compile(r"(?i)(?:<sys_(?:created|updated)_by>|\"sys_(?:created|updated)_by\"\s*:\s*\"|<user_name>|\"user_name\"\s*:\s*\")([^<\"]{1,60})"),
-        lambda m: m.group(1).strip().lower() not in ALLOW_USERS and "{{" not in m.group(1) and "no_such_user" not in m.group(1)),
+        lambda m: m.group(1).strip().lower() not in ALLOW_USERS and "{" not in m.group(1) and m.group(1).strip() != "..." and "no_such_user" not in m.group(1)),
     ("custom field or table", re.compile(r"(?<![A-Za-z0-9_])(u_[a-z0-9_]{2,40})"),
         lambda m: m.group(1).lower() not in ALLOW_U_NAMES and not m.group(1).lower().startswith(("u_cmdb_qb_result_", "u_uibm_"))),
     ("government domain", re.compile(r"\b[a-z0-9-]+\.gov\b", re.I), lambda m: True),

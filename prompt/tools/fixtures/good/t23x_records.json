@@ -1,0 +1,286 @@
+[
+ {
+  "table": "sys_ux_app_config",
+  "sys_id": "b3cd2b4ad6fbb1865b6c22f0cc3f8540",
+  "fields": {
+   "active": "true",
+   "custom_icon": "",
+   "default_route_type": "",
+   "description": "",
+   "disable_auto_reflow": "false",
+   "encode_query_string": "false",
+   "icon": "",
+   "landing_path": "home",
+   "name": "UIBM T23X",
+   "prefetch_limits": ""
+  },
+  "sys_name": "UIBM T23X",
+  "target_name": "UIBM T23X",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "23eb5d72fafc241f6b3e8d940582524e"
+ },
+ {
+  "table": "sys_ux_page_registry",
+  "sys_id": "3bf81579fd70098a461e39abda7ef55d",
+  "fields": {
+   "active": "true",
+   "admin_panel": "b3cd2b4ad6fbb1865b6c22f0cc3f8540",
+   "admin_panel_table": "sys_ux_app_config",
+   "auth_routes": "",
+   "page": "",
+   "parent_app": "c86a62e2c7022010099a308dc7c26022",
+   "path": "uibm-t23x",
+   "root_macroponent": "c276387cc331101080d6d3658940ddd2",
+   "title": "UIBM T23X"
+  },
+  "sys_name": "UIBM T23X",
+  "target_name": "UIBM T23X",
+  "table_field": "",
+  "translated": false,
+  "update_guid": "b9a069bcc5fe0d6aad5fa8f82cef2b4e"
+ },
+ {
+  "table": "sys_ux_page_property",
+  "sys_id": "88176234115ca2b20c5ea1615964914d",
+  "fields": {
+   "choices": "",
+   "description": "",
+   "name": "chrome_header",
+   "order": "1000",
+   "page": "3bf81579fd70098a461e39abda7ef55d",
+   "required_translations": "[ ]",
+   "route": "",
+   "suffix": "",
+   "sys_domain": "global",
+   "sys_domain_path": "global",
+   "type": "json",
+   "unique_name": "global.3bf81579fd70098a461e39abda7ef55d.root.global.chrome_header",
+   "value": "{\n  \"privatePage\": {\n    \"userPrefsEnabled\": false,\n    \"searchEnabled\": false,\n    \"currentScreenLinkConfiguration\": {},\n    \"globalTools\": {\n      \"collapsingMenuId\": 0,\n      \"primaryItems\": [],\n      \"secondaryItems\": []\n    }\n  },\n  \"publicPage\": {\n    \"menuEnabled\": false,\n    \"searchEnabled\": false,\n    \"logoRoute\": {},\n    \"actionButtons\": []\n  }\n}"
+  },
+  "sys_name": "chrome_header",
+  "target_name": "chrome_header",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "28d42ae65750bff722c9ce779acc67e4"
+ },
+ {
+  "table": "sys_ux_page_property",
+  "sys_id": "9b3643431a4c9bc50879fb0b75fba925",
+  "fields": {
+   "choices": "",
+   "description": "",
+   "name": "chrome_footer",
+   "order": "1000",
+   "page": "3bf81579fd70098a461e39abda7ef55d",
+   "required_translations": "[ ]",
+   "route": "",
+   "suffix": "",
+   "sys_domain": "global",
+   "sys_domain_path": "global",
+   "type": "json",
+   "unique_name": "global.3bf81579fd70098a461e39abda7ef55d.root.global.chrome_footer",
+   "value": "{\n  \"public_page\": {\n    \"enable_footer_topbar\": false,\n    \"footer_topbar_options\": {},\n    \"enable_footer_bar\": false,\n    \"footer_bar_options\": {}\n  }\n}"
+  },
+  "sys_name": "chrome_footer",
+  "target_name": "chrome_footer",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "e4ee9c9e07804640cae3dfaf85263ca2"
+ },
+ {
+  "table": "sys_ux_screen_type",
+  "sys_id": "4613a2c1627121cfb7f3ab2a11739a97",
+  "fields": {
+   "description": "",
+   "name": "UIBM T23X Home"
+  },
+  "sys_name": "UIBM T23X Home",
+  "target_name": "UIBM T23X Home",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "2ba75201438c50e51927f6e248d03f47"
+ },
+ {
+  "table": "sys_ux_app_route",
+  "sys_id": "54d1e92fb67c27b9c8044f4a6da68762",
+  "fields": {
+   "app_config": "b3cd2b4ad6fbb1865b6c22f0cc3f8540",
+   "description": "",
+   "extension_point": "",
+   "fields": "",
+   "icon": "",
+   "interoperable": "false",
+   "name": "UIBM T23X Home",
+   "optional_parameters": "",
+   "order": "0",
+   "parent_macroponent": "c276387cc331101080d6d3658940ddd2",
+   "parent_macroponent_composition_element_id": "",
+   "route_type": "home",
+   "screen_type": "4613a2c1627121cfb7f3ab2a11739a97"
+  },
+  "sys_name": "UIBM T23X Home",
+  "target_name": "UIBM T23X Home",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "9b517b8421b2262c3abfc37f3a7a5a6e"
+ },
+ {
+  "table": "sys_ux_macroponent",
+  "sys_id": "7c381e4468390c5214ad48a8c5d47c70",
+  "fields": {
+   "associated_types": "",
+   "bundles": "",
+   "category": "page",
+   "component_dependencies": "",
+   "composition": "[\n    {\n        \"definition\": {\n            \"id\": \"1f6e0643eca7a637e36bd7833549ec9e\",\n            \"type\": \"MACROPONENT\"\n        },\n        \"elementId\": \"heading_1\",\n        \"elementLabel\": \"Heading 1\",\n        \"eventMappings\": [],\n        \"extensionPoints\": [],\n        \"isHero\": false,\n        \"isHidden\": {\n            \"type\": \"JSON_LITERAL\",\n            \"value\": null\n        },\n        \"isNonDestructive\": false,\n        \"items\": [],\n        \"overrides\": null,\n        \"propertyValues\": {\n            \"hasNoMargin\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": false\n            },\n            \"label\": {\n                \"transform\": {\n                    \"operands\": {\n                        \"container\": [\n                            {\n                                \"type\": \"JSON_LITERAL\",\n                                \"value\": \"Clicks: \"\n                            },\n                            {\n                                \"binding\": {\n                                    \"address\": [\n                                        \"clickCount\"\n                                    ]\n                                },\n                                \"type\": \"STATE_BINDING\"\n                            }\n                        ],\n                        \"type\": \"LIST_CONTAINER\"\n                    },\n                    \"operator\": \"CONCAT\"\n                },\n                \"type\": \"CLIENT_TRANSFORM\"\n            },\n            \"level\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"1\"\n            },\n            \"variant\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"header-primary\"\n            },\n            \"wontWrap\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": false\n            }\n        },\n        \"slot\": null,\n        \"styles\": {}\n    },\n    {\n        \"definition\": {\n            \"id\": \"d37ce8abca89d02905fed903c8e34d8e\",\n            \"type\": \"MACROPONENT\"\n        },\n        \"elementId\": \"button_1\",\n        \"elementLabel\": \"Button 1\",\n        \"eventMappings\": [\n            {\n                \"eventMappingId\": \"uibt01_button_1_clicked\",\n                \"isConfiguration\": false,\n                \"offRowStorageId\": null,\n                \"sourceEventApiName\": \"sn_button.NOW_BUTTON#CLICKED\",\n                \"sourceEventCorrelationId\": null,\n                \"sourceEventDefinition\": {\n                    \"apiName\": \"sn_button.NOW_BUTTON#CLICKED\",\n                    \"id\": null,\n                    \"type\": \"UXEVENT\"\n                },\n                \"sourceEventSysId\": null,\n                \"targets\": [\n                    {\n                        \"broker\": null,\n                        \"clientScript\": {\n                            \"payload\": {\n                                \"type\": \"JSON_LITERAL\",\n                                \"value\": {}\n                            },\n                            \"sysId\": \"ed9758caccc87c0c5f208255db4dfdfd\"\n                        },\n                        \"conditional\": null,\n                        \"declarativeAction\": null,\n                        \"event\": null,\n                        \"operation\": null,\n                        \"targetId\": \"uibt01_target_script\",\n                        \"type\": \"CLIENT_SCRIPT\"\n                    },\n                    {\n                        \"broker\": null,\n                        \"clientScript\": null,\n                        \"conditional\": null,\n                        \"declarativeAction\": null,\n                        \"event\": null,\n                        \"operation\": {\n                            \"dataBrokerId\": \"b997a84053021010cbc2ddeeff7b1228\",\n                            \"operationName\": \"REFRESH\",\n                            \"parentResourceId\": \"look_up_records_1\",\n                            \"payload\": {\n                                \"type\": \"JSON_LITERAL\",\n                                \"value\": {}\n                            }\n                        },\n                        \"targetId\": \"uibt01_target_refresh\",\n                        \"type\": \"DATABROKER_OP\"\n                    }\n                ]\n            }\n        ],\n        \"extensionPoints\": [],\n        \"isHero\": false,\n        \"isHidden\": {\n            \"type\": \"JSON_LITERAL\",\n            \"value\": null\n        },\n        \"isNonDestructive\": false,\n        \"items\": [],\n        \"overrides\": null,\n        \"propertyValues\": {\n            \"label\": {\n                \"type\": \"TRANSLATION_LITERAL\",\n                \"value\": {\n                    \"code\": null,\n                    \"comment\": \"\",\n                    \"message\": \"Count\"\n                }\n            }\n        },\n        \"slot\": null,\n        \"styles\": {}\n    }\n]",
+   "da_relay_models": "",
+   "data": "[\n    {\n        \"definition\": {\n            \"id\": \"b997a84053021010cbc2ddeeff7b1228\",\n            \"type\": \"COMPOSITE\"\n        },\n        \"elementId\": \"look_up_records_1\",\n        \"elementLabel\": \"Look Up Records 1\",\n        \"eventMappings\": [],\n        \"inputValues\": {\n            \"encodedQuery\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"active=true\"\n            },\n            \"limit\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"10\"\n            },\n            \"offset\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": null\n            },\n            \"orderBy\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"sys_updated_on\"\n            },\n            \"queryCategory\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"\"\n            },\n            \"returnFieldMetadata\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": false\n            },\n            \"returnFields\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"number,short_description\"\n            },\n            \"sortType\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"desc\"\n            },\n            \"table\": {\n                \"type\": \"JSON_LITERAL\",\n                \"value\": \"incident\"\n            }\n        },\n        \"readEvaluationMode\": \"EAGER\"\n    }\n]",
+   "description": "",
+   "disable_auto_reflow": "false",
+   "dispatched_events": "",
+   "ext_controller_dep": "",
+   "extends": "19be392623033300f4b4c50947bf65ba",
+   "extension_point": "",
+   "form_factors": "{\n    \"custom_ff_1\": {\n        \"max-width\": 640,\n        \"reference\": \"macroponent\"\n    }\n}",
+   "handled_events": "",
+   "interactions": "",
+   "interfaces": "",
+   "internal_event_mappings": "{}",
+   "keyboard_shortcuts": "{}",
+   "layout": "{\n    \"default\": {\n        \"children\": null,\n        \"items\": [\n            {\n                \"element_id\": \"heading_1\",\n                \"styles\": {}\n            },\n            {\n                \"element_id\": \"button_1\",\n                \"styles\": {}\n            }\n        ],\n        \"root\": null,\n        \"rules\": null,\n        \"styles\": {\n            \"flex-direction\": \"column\"\n        },\n        \"templateId\": \"5832fd4d53c31010e6bcddeeff7b12db\",\n        \"type\": \"flex\"\n    },\n    \"queries\": [\n        {\n            \"layout\": {\n                \"items\": [],\n                \"styles\": {\n                    \"flex-direction\": \"column\",\n                    \"height\": \"auto\",\n                    \"min-width\": null\n                },\n                \"type\": \"flex\"\n            },\n            \"queryId\": \"custom_ff_1\"\n        }\n    ],\n    \"version\": \"3.1.0\"\n}",
+   "macroponent_dependencies": "",
+   "name": "UIBM T23X Home default",
+   "output_prop_mapping": "",
+   "props": "[]",
+   "required_sys_props": "",
+   "required_translations": "[\n    {\n        \"message\": \"Count\",\n        \"code\": \"\",\n        \"comment\": \"\"\n    }\n]",
+   "root_component": "",
+   "root_component_config": "",
+   "root_component_definition": "",
+   "schema_version": "1.0.0",
+   "state_persistence_config": "",
+   "state_properties": "[\n    {\n        \"description\": \"\",\n        \"fieldType\": \"number\",\n        \"initialValue\": {\n            \"type\": \"JSON_LITERAL\",\n            \"value\": 0\n        },\n        \"label\": \"clickCount\",\n        \"name\": \"clickCount\",\n        \"shape\": \"\",\n        \"valueType\": \"number\"\n    }\n]",
+   "style_config": "{}"
+  },
+  "sys_name": "UIBM T23X Home default",
+  "target_name": "UIBM T23X Home default",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "8d8f348c798cba2465eb993bf9cffd46"
+ },
+ {
+  "table": "sys_ux_client_script",
+  "sys_id": "ed9758caccc87c0c5f208255db4dfdfd",
+  "fields": {
+   "controller_preset": "",
+   "includes": "",
+   "macroponent": "7c381e4468390c5214ad48a8c5d47c70",
+   "name": "UIBM T23X Count click",
+   "preset": "",
+   "required_translations": "[]",
+   "script": "/**\n * @param {params} params\n * @param {api} params.api\n * @param {any} params.event\n * @param {any} params.imports\n * @param {ApiHelpers} params.helpers\n */\nfunction handler({api, event, helpers, imports}) {\n    api.setState('clickCount', api.state.clickCount + 1);\n}",
+   "script_api_version": "2.0.0",
+   "target": "macroponent",
+   "type": "default"
+  },
+  "sys_name": "UIBM T23X Count click",
+  "target_name": "UIBM T23X Count click",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "20e45afeb0cde4b768d80de234d8f12d"
+ },
+ {
+  "table": "sys_ux_screen",
+  "sys_id": "6c03cf37a0864bf4eb79d4b9b834b3c3",
+  "fields": {
+   "active": "true",
+   "app_config": "b3cd2b4ad6fbb1865b6c22f0cc3f8540",
+   "description": "",
+   "disable_auto_reflow": "true",
+   "disable_interoperable": "false",
+   "event_mappings": "",
+   "macroponent": "7c381e4468390c5214ad48a8c5d47c70",
+   "macroponent_config": "{\n    \"bare\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": true\n    },\n    \"headerLevel\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": \"1\"\n    },\n    \"headingOnlyVisibleToScreenReaders\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": false\n    },\n    \"interceptNotifications\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": false\n    },\n    \"label\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": \"\"\n    },\n    \"propagateNotifications\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": false\n    },\n    \"scrollable\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": \"y\"\n    }\n}",
+   "name": "UIBM T23X Home default",
+   "order": "0",
+   "parent_macroponent": "c276387cc331101080d6d3658940ddd2",
+   "required_translations": "[ ]",
+   "rollback_screen": "",
+   "screen_condition": "",
+   "screen_type": "4613a2c1627121cfb7f3ab2a11739a97",
+   "sys_domain": "global",
+   "sys_domain_path": "/"
+  },
+  "sys_name": "UIBM T23X Home default",
+  "target_name": "UIBM T23X Home default",
+  "table_field": "",
+  "translated": true,
+  "update_guid": "4f3365a4ac391deab7d934dcf99f26ee"
+ },
+ {
+  "table": "sys_uib_screen_test_values",
+  "sys_id": "00907925ee2fa78c2fb057b43926943e",
+  "fields": {
+   "macroponent": "",
+   "macroponent_config": "",
+   "screen": "6c03cf37a0864bf4eb79d4b9b834b3c3"
+  },
+  "sys_name": "",
+  "target_name": "",
+  "table_field": "",
+  "translated": false,
+  "update_guid": "c7dbd14f05e03758f7acafee6d3fddb9"
+ },
+ {
+  "table": "sys_security_acl",
+  "sys_id": "e5be44094fd837b25f5c1eb0124b4982",
+  "fields": {
+   "active": "true",
+   "admin_overrides": "true",
+   "advanced": "false",
+   "applies_to": "",
+   "condition": "",
+   "controlled_by_refs": "",
+   "decision_type": "allow",
+   "description": "",
+   "local_or_existing": "Existing",
+   "name": "now.uibm-t23x.*",
+   "operation": {
+    "value": "read",
+    "display_value": "read"
+   },
+   "script": "",
+   "security_attribute": "",
+   "type": {
+    "value": "b9eb8a1b873303002941b53046cb1234",
+    "display_value": "ux_route"
+   }
+  },
+  "sys_name": "now.uibm-t23x.*",
+  "target_name": "now.uibm-t23x.*",
+  "table_field": "now.uibm-t23x.*",
+  "translated": false,
+  "update_guid": "22b16ad6c5b9768da245715beba33d08"
+ },
+ {
+  "table": "sys_security_acl_role",
+  "sys_id": "ceee30f70093ade475557cc3629837ba",
+  "fields": {
+   "sys_security_acl": {
+    "value": "e5be44094fd837b25f5c1eb0124b4982",
+    "display_value": "now.uibm-t23x.*"
+   },
+   "sys_user_role": {
+    "value": "8536f54bc713330072b211d4d8c26080",
+    "display_value": "canvas_user",
+    "name": "canvas_user"
+   }
+  },
+  "sys_name": "now.uibm-t23x.*.canvas_user",
+  "target_name": "now.uibm-t23x.*.canvas_user",
+  "table_field": "now.uibm-t23x.*",
+  "translated": false,
+  "update_guid": "d1094bdf48a66d0a360d10a2841cf158"
+ }
+]

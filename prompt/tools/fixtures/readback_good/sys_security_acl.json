@@ -1,0 +1,23 @@
+{
+ "ok": true,
+ "records": [
+  {
+   "active": "true",
+   "admin_overrides": "true",
+   "advanced": "false",
+   "applies_to": "",
+   "condition": "",
+   "controlled_by_refs": "",
+   "decision_type": "allow",
+   "description": "",
+   "local_or_existing": "Existing",
+   "name": "now.uibm-t23x.*",
+   "operation": "read",
+   "script": "",
+   "security_attribute": "",
+   "type": "b9eb8a1b873303002941b53046cb1234",
+   "sys_id": "e5be44094fd837b25f5c1eb0124b4982",
+   "sys_class_name": "sys_security_acl"
+  }
+ ]
+}

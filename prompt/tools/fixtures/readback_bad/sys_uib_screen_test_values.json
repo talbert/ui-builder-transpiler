@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "hasMore": false,
+ "records": [
+  {
+   "macroponent_config": "",
+   "sys_mod_count": "0",
+   "screen": "6c03cf37a0864bf4eb79d4b9b834b3c3",
+   "sys_updated_on": "2026-11-28 03:30:38",
+   "sys_tags": "",
+   "sys_class_name": "sys_uib_screen_test_values",
+   "sys_id": "00907925ee2fa78c2fb057b43926943e",
+   "sys_package": "global",
+   "sys_update_name": "sys_uib_screen_test_values_00907925ee2fa78c2fb057b43926943e",
+   "sys_updated_by": "admin",
+   "sys_created_on": "2026-11-28 03:30:38",
+   "sys_name": "",
+   "sys_scope": "global",
+   "macroponent": "",
+   "sys_created_by": "admin",
+   "sys_policy": ""
+  }
+ ]
+}

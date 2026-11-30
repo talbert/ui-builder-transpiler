@@ -1482,6 +1482,8 @@ Inputs, from `props`. [PDI]
 
 The description of `limit` says that the value has an upper limit of 1000. The system property `glide.graphql.gliderecord.maxResults.limit` changes the upper limit. [PDI]
 
+Prompt v1.3 test T6 (2026-11-30) used "Look up multiple records" with `limit` as the `JSON_LITERAL` string `"1000"` and `returnFields` = `"sys_id"` only. [TEST] The look-up returned 181 rows, more than the default page size of 100. `results.length` was 181, the same as the live count of active incidents. So `sys_id` alone is enough to count with `results.length`. The batch response was about 6.2 KB. This held on both paths, Global and scoped. The detail is in `tests/prompt-v1.3/results-T6.md`.
+
 The composite has two drivers. `recordsQuery` runs "GlideRecord Collection Query". `results` runs "GlideRecord Query Results Scriptlet" with `first` set to `false`. [PDI]
 
 The composite sets two inner inputs to fixed values: `returnRowCount` is `false` and `returnTableMetadata` is `false`. [PDI]
@@ -1545,6 +1547,8 @@ A stored page shows a third way. The `encodedQuery` input is a `CONCAT` formula 
    {"type":"JSON_LITERAL","value":"request="},
    {"type":"STATE_BINDING","binding":{"address":["requestSysId"]}}]},"operator":"CONCAT"}}
 ```
+
+A route property in the `CONCAT` gives an editor warning too. [TEST] In prompt v1.3 test T3 (2026-11-30), a detail page had a look-up with `encodedQuery` = `CONCAT("sys_id=", props.sysId)`. UI Builder 30.1.12 showed the Performance warning "This data broker is not eligible for early evaluation" for this look-up. The page still loaded the right record. So the warning does not come only from a `STATE_BINDING` input (chapter 4, rule 57). The detail is in `tests/prompt-v1.3/results-T3.md`.
 
 ### 5.6.3 Look up a single record
 
@@ -2232,6 +2236,10 @@ The table `sys_ux_event` holds one row for each of the six events, in scope `sn_
 | `DATA_OP_INITIATED` | UXF Data Op Initiated |
 | `DATA_OP_SUCCEEDED` | UXF Data Op Succeeded |
 | `DATA_OP_FAILED` | UXF Data Op Failed |
+
+**`DATA_OP_SUCCEEDED` fires when the broker refuses too.** [TEST] In prompt v1.2 test T4 (`tests/prompt-v1.2/T4/C2/result.md`) the broker script answered an empty text with an output of `ok: false`. It did not throw. The data resource fired `DATA_OP_SUCCEEDED`, so a modal close mapped to that event ran for the refusal too. To keep the modal open on a refusal, check `ok` in a client script before you close it. A broker that throws should fire `DATA_OP_FAILED` instead. [UNSURE] That case was not tested here.
+
+**A Global transform broker that writes data (prompt v1.2 test T4/A).** [TEST] The broker had `mutates_server_data` = true. A button called it by `DATABROKER_OP` `EXECUTE` with a `MAP_CONTAINER` payload. The payload was bound to client state. The broker got the typed text, made an incident and returned `{ok, number, sys_id, message}`. The data resource's own `sn_uxf.DATA_OP_SUCCEEDED` mapping passed the result to a client script as `event.payload.data.output`. The script showed the incident number. The detail is in `tests/prompt-v1.2/T4/A/result.md`.
 
 These labels support the match between each builder name and each stored name. We did not see the builder write each one. [PDI] [UNSURE]
 

@@ -74,6 +74,16 @@ The editor of one variant has a fixed URL form in UI Builder 30.1.12. [TEST]
 /now/builder/ui/edit/experience/<sys_ux_page_registry sys_id>/<sys_ux_app_route sys_id>/<sys_ux_screen sys_id>
 ```
 
+A sub-page in a headless viewport needs a longer URL. [TEST] Prompt v1.2 test T6 (2026-11-29, UI Builder 30.1.12) showed this on both paths, Global and scoped. Add this suffix after the sub-page route and the sub-page screen:
+
+```text
+/params/is-headless-viewport/true/parent-screen-id/<parent sys_ux_screen sys_id>/parent-element-id/viewport_1
+```
+
+The last part is the element ID of the viewport, here `viewport_1`. Without the suffix, UI Builder opens the experience overview (`/now/builder/ui/experience/<registry>`). With it, the sub-page opens with no repair prompt. The detail is in `tests/prompt-v1.2/results-T6.md`.
+
+Prompt v1.3 test T6 (2026-11-30) used the same suffix again, and the sub-page opened on both paths with no repair prompt. [TEST] On path A the first open stayed on "Loading..." for more than 60 seconds, and a reload opened it. Many testers used the instance at the same time, so the cause was probably the load on the instance, not the URL. The detail is in `tests/prompt-v1.3/results-T6.md`.
+
 ![The editor menu in UI Builder. "Open related records" holds Open page definition, Open variant collection record and Open variant record.](../images/req-ch04-02.jpg)
 
 Many records share a name. Several macroponents are named "Record". [VID OzUPW2h_PSo 17:03]
@@ -1139,6 +1149,7 @@ In the Share files, 53 nodes have a preset object. [SHARE]
 ### 4.4.9 Repeater nodes
 
 A repeater node has `definition.type` `REPEATER` and a `repeatWith` typed value. [GH] [SHARE] [TEST]
+`repeatWith` is a top-level key of the node. It is not a key of `propertyValues`. Written inside `propertyValues`, it imports and builds with no error, but the page shows "No content available" and UI Builder shows Data array `null` (prompt v1.0 test T3, `tests/prompt-v1/T3/A/result.md`). [TEST]
 Test UIBT-33 wrote a repeater by hand with `REPEATER_ITEM_BINDING` values of category `value` and `index`. It showed "Item 0: Alpha", "Item 1: Beta" and "Item 2: Gamma". [TEST] Chapter 7, section 7.11, has the node.
 
 ```json
@@ -2096,6 +2107,7 @@ A generator writes `3.0.0` or `3.1.0`. A reader must accept `1.0.0`, `2.0.0` and
 A generator must not leave the key out. In our import tests a new-shape layout with no `version` was blank at runtime. [TEST]
 UI Builder opened that page in the old layout mode with a red "Update layout" button. [TEST]
 The same layout with `"version": "3.1.0"` rendered. Section 4.15.2 has the cases. [TEST]
+The rule holds for `overrides.layout` too. [TEST] In the construct tests T4 to T6 of prompt v1.0 (2026-11-29), a Container or Custom modal whose `overrides.layout` had no `version` drew its children at 0x0 pixels, with no error anywhere. Adding `"version": "3.1.0"` fixed every case. Chapter 7, section 7.6.2, has the detail; the evidence is in `tests/prompt-v1/T4/A/result.md`.
 
 One real layout with a top `styleClass` is in `overrides.layout` of a node on row `15591b1f43773510d56abf5ff7b8f2ce`. [PDI]
 
@@ -4098,7 +4110,7 @@ These rules come from the import tests on dev435256 (Chapter 18, section 18.2.1)
 74. A leaf node needs only `elementId`, `definition` and the properties that differ from the default. The keys `isHero`, `isNonDestructive`, `extensionPoints`, `items`, `eventMappings`, `slot`, `overrides`, `isHidden` and `styles` are optional on a leaf node. This is true for the runtime only. The editor needs `eventMappings`: see rule 111 (test UIBT-102). We first tested this with a Heading only. Test UIBT-32 then wrote two Containers with children and empty `propertyValues`. Both rendered and opened in the editor. The same batch confirmed it for a Button with few properties.
 75. Write `elementLabel` on every node. Without it the page renders, but the row in the content tree of UI Builder has no name.
 76. A plain string property may be a `JSON_LITERAL`. A Heading `label` as a `JSON_LITERAL` string rendered.
-77. Write `"version": "3.1.0"` in `layout`. Without the key `version` the page is blank at runtime. The editor then opens in the old layout mode and shows a red "Update layout" button. Test UIBT-102 wrote `3.0.0` in our own file. The page renders, and the editor opens with no "Update layout" button. But the editor toolbar then has no breakpoint picker. Keep `3.1.0` for a responsive page (rule 99). A real Share export of 2023 with `3.0.0` showed the same on 2026-11-28: it renders, with no "Update layout" button and no breakpoint picker. [TEST]
+77. Write `"version": "3.1.0"` in `layout`. Without the key `version` the page is blank at runtime. The editor then opens in the old layout mode and shows a red "Update layout" button. Test UIBT-102 wrote `3.0.0` in our own file. The page renders, and the editor opens with no "Update layout" button. But the editor toolbar then has no breakpoint picker. Keep `3.1.0` for a responsive page (rule 99). A real Share export of 2023 with `3.0.0` showed the same on 2026-11-28: it renders, with no "Update layout" button and no breakpoint picker. [TEST] Write `version` in every `overrides.layout` object as well. Without it the children of a Container or Custom modal are 0x0 pixels at run time, and the editor shows an extra group node per child (prompt v1.0 tests T4 to T6, `tests/prompt-v1/T5/A/result.md`). [TEST]
 78. Do not leave `layout` empty on a page with content. The runtime renders the content, but the editor canvas shows "Ready, set, build" and no content.
 79. Write `"styles": {"flex-direction": "column"}` on `layout.default` when the content must stack. Without it a heading was a row item of 180 pixels.
 80. `templateId`, `queries`, item `styles` and the keys `children`, `root` and `rules` are optional in `layout`. The smallest layout that worked is `{"default":{"items":[{"element_id":"heading_1"}],"type":"flex"},"version":"3.1.0"}`. This changes rule 56: `templateId` is a safe default and not a need.

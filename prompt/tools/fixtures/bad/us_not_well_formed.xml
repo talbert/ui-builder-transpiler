@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?><unload unload_date="2026-11-28 03:30:38">
+<sys_remote_update_set action="INSERT_OR_UPDATE">
+<application display_value="Global">global</application>
+<application_name>Global</application_name>
+<application_scope>global</application_scope>
+<application_version/>
+<collisions/>
+<commit_date/>
+<deleted/>
+<description/>
+<inserted/>
+<name>UIBM T23X import test</name>
+<origin_sys_id/>
+<parent display_value=""/>
+<release_date/>
+<remote_base_update_set display_value=""/>
+<remote_parent_id/>
+<remote_sys_id>47aa5b01547ba580f012359057a21f45</remote_sys_id>
+<state>loaded</state>
+<summary/>
+<sys_class_name>sys_remote_update_set</sys_class_name>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>b6f6f860a859250f6982c76c39fede04</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<update_set display_value=""/>
+<update_source display_value=""/>
+<updated/>
+</sys_remote_update_set>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_app_config_b3cd2b4ad6fbb1865b6c22f0cc3f8540</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_app_config"&gt;&lt;sys_ux_app_config action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;custom_icon/&gt;&lt;default_route_type/&gt;&lt;description/&gt;&lt;disable_auto_reflow&gt;false&lt;/disable_auto_reflow&gt;&lt;encode_query_string&gt;false&lt;/encode_query_string&gt;&lt;icon/&gt;&lt;landing_path&gt;home&lt;/landing_path&gt;&lt;name&gt;UIBM T23X&lt;/name&gt;&lt;prefetch_limits/&gt;&lt;sys_class_name&gt;sys_ux_app_config&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 03:30:38&lt;/sys_created_on&gt;&lt;sys_id&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X&lt;/sys_name&gt;&lt;sys_package display_value="Global" source="global"&gt;global&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_app_config_b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 03:30:38&lt;/sys_updated_on&gt;&lt;/sys_ux_app_config&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=b3cd2b4ad6fbb1865b6c22f0cc3f8540"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>890803227</payload_hash>
+<remote_update_set display_value="UIBM T23X import test">b6f6f860a859250f6982c76c39fede04</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>57dc5382e070883a028b0fbfa38b80ff</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<sys_recorded_at>1a2203473fd0000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X</target_name>
+<type>UX App Configuration</type>
+<update_domain>global</update_domain>
+<update_guid>23eb5d72fafc241f6b3e8d940582524e</update_guid>
+<update_guid_history>23eb5d72fafc241f6b3e8d940582524e:890803227</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_page_registry_3bf81579fd70098a461e39abda7ef55d</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_page_registry"&gt;&lt;sys_ux_page_registry action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_panel&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/admin_panel&gt;&lt;admin_panel_table&gt;sys_ux_app_config&lt;/admin_panel_table&gt;&lt;auth_routes/&gt;&lt;page/&gt;&lt;parent_app&gt;c86a62e2c7022010099a308dc7c26022&lt;/parent_app&gt;&lt;path&gt;uibm-t23x&lt;/path&gt;&lt;root_macroponent&gt;c276387cc331101080d6d3658940ddd2&lt;/root_macroponent&gt;&lt;sys_class_name&gt;sys_ux_page_registry&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 03:30:38&lt;/sys_created_on&gt;&lt;sys_id&gt;3bf81579fd70098a461e39abda7ef55d&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X&lt;/sys_name&gt;&lt;sys_package display_value="Global" source="global"&gt;global&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_page_registry_3bf81579fd70098a461e39abda7ef55d&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 03:30:38&lt;/sys_updated_on&gt;&lt;title&gt;UIBM T23X&lt;/title&gt;&lt;/sys_ux_page_registry&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-64689982</payload_hash>
+<remote_update_set display_value="UIBM T23X import test">b6f6f860a859250f6982c76c39fede04</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>5c89f8447d9f56a48b3d3d39802e8c16</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<sys_recorded_at>1a2203473fe0000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X</target_name>
+<type>UX Application</type>
+<update_domain>global</update_domain>
+<update_guid>b9a069bcc5fe0d6aad5fa8f82cef2b4e</update_guid>
+<update_guid_history>b9a069bcc5fe0d6aad5fa8f82cef2b4e:-64689982</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_page_property_88176234115ca2b20c5ea1615964914d</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_ux_page_property"&gt;&lt;sys_ux_page_property action="INSERT_OR_UPDATE"&gt;&lt;choices/&gt;&lt;description/&gt;&lt;name&gt;chrome_header&lt;/name&gt;&lt;order&gt;1000&lt;/order&gt;&lt;page&gt;3bf81579fd70098a461e39abda7ef55d&lt;/page&gt;&lt;required_translations&gt;[ ]&lt;/required_translations&gt;&lt;route/&gt;&lt;suffix/&gt;&lt;sys_class_name&gt;sys_ux_page_property&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 03:30:38&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;global&lt;/sys_domain_path&gt;&lt;sys_id&gt;88176234115ca2b20c5ea1615964914d&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;chrome_header&lt;/sys_name&gt;&lt;sys_package display_value="Global" source="global"&gt;global&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_page_property_88176234115ca2b20c5ea1615964914d&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 03:30:38&lt;/sys_updated_on&gt;&lt;type&gt;json&lt;/type&gt;&lt;unique_name&gt;global.3bf81579fd70098a461e39abda7ef55d.root.global.chrome_header&lt;/unique_name&gt;&lt;value&gt;{
+  "privatePage": {
+    "userPrefsEnabled": false,
+    "searchEnabled": false,
+    "currentScreenLinkConfiguration": {},
+    "globalTools": {
+      "collapsingMenuId": 0,
+      "primaryItems": [],
+      "secondaryItems": []
+    }
+  },
+  "publicPage": {
+    "menuEnabled": false,
+    "searchEnabled": false,
+    "logoRoute": {},
+    "actionButtons": []
+  }
+}&lt;/value&gt;&lt;/sys_ux_page_property&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=88176234115ca2b20c5ea1615964914d"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-2059479489</payload_hash>
+<remote_update_set display_value="UIBM T23X import test">b6f6f860a859250f6982c76c39fede04</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>3bd9e18da3a11826e6da09d8266a4a0d</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<sys_recorded_at>1a2203473ff0000001</sys_recorded_at>
+<table/>
+<target_name>chrome_header</target_name>
+<type>UX Page Property</type>
+<update_domain>global</update_domain>
+<update_guid>28d42ae65750bff722c9ce779acc67e4</update_guid>
+<update_guid_history>28d42ae65750bff722c9ce779acc67e4:-2059479489</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_page_property_9b3643431a4c9bc50879fb0b75fba925</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update sys_domain="global" table="sys_ux_page_property"&gt;&lt;sys_ux_page_property action="INSERT_OR_UPDATE"&gt;&lt;choices/&gt;&lt;description/&gt;&lt;name&gt;chrome_footer&lt;/name&gt;&lt;order&gt;1000&lt;/order&gt;&lt;page&gt;3bf81579fd70098a461e39abda7ef55d&lt;/page&gt;&lt;required_translations&gt;[ ]&lt;/required_translations&gt;&lt;route/&gt;&lt;suffix/&gt;&lt;sys_class_name&gt;sys_ux_page_property&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 03:30:38&lt;/sys_created_on&gt;&lt;sys_domain&gt;global&lt;/sys_domain&gt;&lt;sys_domain_path&gt;global&lt;/sys_domain_path&gt;&lt;sys_id&gt;9b3643431a4c9bc50879fb0b75fba925&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;chrome_footer&lt;/sys_name&gt;&lt;sys_package display_value="Global" source="global"&gt;global&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_page_property_9b3643431a4c9bc50879fb0b75fba925&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 03:30:38&lt;/sys_updated_on&gt;&lt;type&gt;json&lt;/type&gt;&lt;unique_name&gt;global.3bf81579fd70098a461e39abda7ef55d.root.global.chrome_footer&lt;/unique_name&gt;&lt;value&gt;{
+  "public_page": {
+    "enable_footer_topbar": false,
+    "footer_topbar_options": {},
+    "enable_footer_bar": false,
+    "footer_bar_options": {}
+  }
+}&lt;/value&gt;&lt;/sys_ux_page_property&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=9b3643431a4c9bc50879fb0b75fba925"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-559373811</payload_hash>
+<remote_update_set display_value="UIBM T23X import test">b6f6f860a859250f6982c76c39fede04</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>8f139d54a8164fdb543488bc2a6f736e</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<sys_recorded_at>1a2203474010000001</sys_recorded_at>
+<table/>
+<target_name>chrome_footer</target_name>
+<type>UX Page Property</type>
+<update_domain>global</update_domain>
+<update_guid>e4ee9c9e07804640cae3dfaf85263ca2</update_guid>
+<update_guid_history>e4ee9c9e07804640cae3dfaf85263ca2:-559373811</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_screen_type_4613a2c1627121cfb7f3ab2a11739a97</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_screen_type"&gt;&lt;sys_ux_screen_type action="INSERT_OR_UPDATE"&gt;&lt;description/&gt;&lt;name&gt;UIBM T23X Home&lt;/name&gt;&lt;sys_class_name&gt;sys_ux_screen_type&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 03:30:38&lt;/sys_created_on&gt;&lt;sys_id&gt;4613a2c1627121cfb7f3ab2a11739a97&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Home&lt;/sys_name&gt;&lt;sys_package display_value="Global" source="global"&gt;global&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_screen_type_4613a2c1627121cfb7f3ab2a11739a97&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 03:30:38&lt;/sys_updated_on&gt;&lt;/sys_ux_screen_type&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=4613a2c1627121cfb7f3ab2a11739a97"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-2101568496</payload_hash>
+<remote_update_set display_value="UIBM T23X import test">b6f6f860a859250f6982c76c39fede04</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>8c43692dc02540fe3d4a7f91839ad2eb</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<sys_recorded_at>1a2203474020000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Home</target_name>
+<type>UX Screen Collection</type>
+<update_domain>global</update_domain>
+<update_guid>2ba75201438c50e51927f6e248d03f47</update_guid>
+<update_guid_history>2ba75201438c50e51927f6e248d03f47:-2101568496</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_app_route_54d1e92fb67c27b9c8044f4a6da68762</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_app_route"&gt;&lt;sys_ux_app_route action="INSERT_OR_UPDATE"&gt;&lt;app_config&gt;b3cd2b4ad6fbb1865b6c22f0cc3f8540&lt;/app_config&gt;&lt;description/&gt;&lt;extension_point/&gt;&lt;fields/&gt;&lt;icon/&gt;&lt;interoperable&gt;false&lt;/interoperable&gt;&lt;name&gt;UIBM T23X Home&lt;/name&gt;&lt;optional_parameters/&gt;&lt;order&gt;0&lt;/order&gt;&lt;parent_macroponent&gt;c276387cc331101080d6d3658940ddd2&lt;/parent_macroponent&gt;&lt;parent_macroponent_composition_element_id/&gt;&lt;route_type&gt;home&lt;/route_type&gt;&lt;screen_type&gt;4613a2c1627121cfb7f3ab2a11739a97&lt;/screen_type&gt;&lt;sys_class_name&gt;sys_ux_app_route&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 03:30:38&lt;/sys_created_on&gt;&lt;sys_id&gt;54d1e92fb67c27b9c8044f4a6da68762&lt;/sys_id&gt;&lt;sys_mod_count&gt;0&lt;/sys_mod_count&gt;&lt;sys_name&gt;UIBM T23X Home&lt;/sys_name&gt;&lt;sys_package display_value="Global" source="global"&gt;global&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ux_app_route_54d1e92fb67c27b9c8044f4a6da68762&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 03:30:38&lt;/sys_updated_on&gt;&lt;/sys_ux_app_route&gt;&lt;sys_translated_text action="delete_multiple" query="documentkey=54d1e92fb67c27b9c8044f4a6da68762"/&gt;&lt;/record_update&gt;</payload>
+<payload_hash>-1578062035</payload_hash>
+<remote_update_set display_value="UIBM T23X import test">b6f6f860a859250f6982c76c39fede04</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-11-28 03:30:38</sys_created_on>
+<sys_id>bc46b4344c45048009e48d3a9485aa49</sys_id>
+<sys_mod_count>0</sys_mod_count>
+<sys_updated_by>admin</sys_updated_by>
+<sys_updated_on>2026-11-28 03:30:38</sys_updated_on>
+<sys_recorded_at>1a2203474030000001</sys_recorded_at>
+<table/>
+<target_name>UIBM T23X Home</target_name>
+<type>UX App Route</type>
+<update_domain>global</update_domain>
+<update_guid>9b517b8421b2262c3abfc37f3a7a5a6e</update_guid>
+<update_guid_history>9b517b8421b2262c3abfc37f3a7a5a6e:-1578062035</update_guid_history>
+<update_set display_value=""/>
+<view/>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<comments/>
+<name>sys_ux_macroponent_7c381e4468390c5214ad48a8c5d47c70</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ux_macroponent"&gt;&lt;sys_ux_macroponent action="INSERT_OR_UPDATE"&gt;&lt;associated_types/&gt;&lt;bundles/&gt;&lt;category&gt;page&lt;/category&gt;&lt;component_dependencies/&gt;&lt;composition&gt;[
+    {
+        "definition": {
+            "id": "1f6e0643eca7a637e36bd7833549ec9e",
+            "type": "MACROPONENT"
+        },
+        "elementId": "heading_1",
+        "elementLabel": "Heading 1",
+        "eventMappings": [],
+        "extensionPoints": [],
+        "isHero": false,
+        "isHidden": {
+            "type": "JSON_LITERAL",
+            "value": null
+        },
+        "isNonDestructive": false,
+        "items": [],
+        "overrides": null,
+        "propertyValues": {
+            "hasNoMargin": {
+                "type": "JSON_LITERAL",
+                "value": false
+            },
+            "label": {
+                "transform": {
+                    "operands": {
+                        "container": [
+                            {
+                                "type": "JSON_LITERAL",
+                                "value": "Clicks: "
+                            },
+                            {
+                                "binding": {
+                                    "address": [
+                                        "clickCount"
+                                    ]
+                                },
+                                "type": "STATE_BINDING"
+                            }
+                        ],
+                        "type": "LIST_CONTAINER"
+                    },
+                    "operator": "CONCAT"
+                },
+                "type": "CLIENT_TRANSFORM"
+            },
+            "level": {
+                "type": "JSON_LITERAL",
+                "value": "1"
+            },
+            "variant": {
+                "type": "JSON_LITERAL",
+                "value": "header-primary"
+            },
+            "wontWrap": {
+                "type": "JSON_LITERAL",
+                "value": false
+            }
+        },
+        "slot": null,
+        "styles": {}
+    },
+    {
+        "definition": {
+            "id": "d37ce8abca89d02905fed903c8e34d8e",
+            "type": "MACROPONENT"
+        },
+        "elementId": "button_1",
+        "elementLabel": "Button 1",
+        "eventMappings": [
+            {
+                "eventMappingId": "uibt01_button_1_clicked",
+                "isConfiguration": false,
+                "offRowStorageId": null,
+                "sourceEventApiName": "sn_button.NOW_BUTTON#CLICKED",
+                "sourceEventCorrelationId": null,
+                "sourceEventDefinition": {
+                    "apiName": "sn_button.NOW_BUTTON#CLICKED",
+                    "id": null,
+                    "type": "UXEVENT"
+                },
+                "sourceEventSysId": null,
+                "targets": [
+                    {
+                        "broker": null,
+                        "clientScript": {
+                            "payload": {
+                                "type": "JSON_LITERAL",
+                                "value": {}
+                            },
+                            "sysId": "ed9758caccc87c0c5f208255db4dfdfd"
+                        },
+                        "conditional": null,
+                        "declarativeAction": null,
+                        "event": null,
+                        "operation": null,
+                        "targetId": "uibt01_target_script",

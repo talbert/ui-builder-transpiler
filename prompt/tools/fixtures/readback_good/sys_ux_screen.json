@@ -1,0 +1,39 @@
+{
+ "ok": true,
+ "hasMore": false,
+ "records": [
+  {
+   "required_translations": "[ ]",
+   "screen_type": "4613a2c1627121cfb7f3ab2a11739a97",
+   "rollback_screen": "",
+   "description": "",
+   "sys_updated_on": "2026-11-28 03:30:38",
+   "sys_class_name": "sys_ux_screen",
+   "sys_id": "6c03cf37a0864bf4eb79d4b9b834b3c3",
+   "screen_condition": "",
+   "sys_updated_by": "admin",
+   "sys_created_on": "2026-11-28 03:30:38",
+   "app_config": "b3cd2b4ad6fbb1865b6c22f0cc3f8540",
+   "sys_domain": "global",
+   "sys_name": "UIBM T23X Home default",
+   "sys_scope": "global",
+   "disable_interoperable": "false",
+   "sys_created_by": "admin",
+   "order": "0",
+   "disable_auto_reflow": "true",
+   "macroponent_config": "{\n    \"bare\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": true\n    },\n    \"headerLevel\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": \"1\"\n    },\n    \"headingOnlyVisibleToScreenReaders\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": false\n    },\n    \"interceptNotifications\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": false\n    },\n    \"label\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": \"\"\n    },\n    \"propagateNotifications\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": false\n    },\n    \"scrollable\": {\n        \"type\": \"JSON_LITERAL\",\n        \"value\": \"y\"\n    }\n}",
+   "sys_mod_count": "0",
+   "active": "true",
+   "sys_overrides": "",
+   "sys_domain_path": "/",
+   "sys_tags": "",
+   "event_mappings": "",
+   "sys_package": "global",
+   "parent_macroponent": "c276387cc331101080d6d3658940ddd2",
+   "sys_update_name": "sys_ux_screen_6c03cf37a0864bf4eb79d4b9b834b3c3",
+   "name": "UIBM T23X Home default",
+   "macroponent": "7c381e4468390c5214ad48a8c5d47c70",
+   "sys_policy": ""
+  }
+ ]
+}

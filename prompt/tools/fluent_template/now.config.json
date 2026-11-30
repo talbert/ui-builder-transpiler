@@ -1,0 +1,6 @@
+{
+    "scope": "x_VENDOR_APP",
+    "scopeId": "RUN_npm_run_new-scope-id",
+    "name": "APP NAME",
+    "tsconfigPath": "./src/server/tsconfig.json"
+}

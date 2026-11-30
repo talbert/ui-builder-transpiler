@@ -2896,6 +2896,11 @@ Each row is one workspace feature that can become a test case.
 
 ### 9.14.3 Results of the workspace write tests (UIBT-50 to UIBT-54, UIBT-64)
 
+**A workspace with no list menu.** [TEST] The prompt v1.1 rerun of test T8 (2026-11-29) made two workspaces that need no list menu, one on each path. The update set workspace had **no** `listConfigId` page property: `/list` opened, the list menu said "No lists available. You can request list access from your admin.", the main area kept a loading spinner, and nothing else broke. The Fluent workspace had its own `UxListMenuConfig()` with no categories: the Lists tab was empty, and My Lists still showed the user's personal lists. Both record pages and their form buttons worked. The detail is in `tests/prompt-v1.1/results-T7T8.md`.
+
+**A just-installed `Workspace()` record page as the source of a copy.** [TEST] In the same rerun, the record page that the Fluent install of test T8 had built was the source for the update set workspaces of tests T7 and T8. The copies, the original and their buttons all worked side by side. A `now-sdk query` read of the page with all 45 fields, written into an `<unload>` file, was equal to the browser's "Export > XML" file (SHA-256 per field).
+
+
 Six tests wrote a workspace by Table API on 2026-11-27. [TEST] The instance was dev435256 with UI Builder 30.1.12. The user was `admin`, in the Global scope. The test workspace is "UIBM T50 Workspace" with the path `uibm-t50`. No test imported the rows as an update set. No other user opened the pages.
 
 | Test | What it wrote | Result |
@@ -2910,6 +2915,8 @@ Six tests wrote a workspace by Table API on 2026-11-27. [TEST] The instance was 
 The record page of test UIBT-50 is a copy of the "Record Default" page that Fluent `Workspace()` makes. The test wrote no route ACL. UI Builder shows "Roles: No roles found" for the experience. With no route ACL of its own, the experience falls under the two `ux_route` ACLs named `*`. So a user needs `canvas_user` or one of three App Engine Studio roles to open it (test UIBT-09, section 15.4.9). [TEST] Test UIBT-106 confirmed this for two more workspaces with real logins: a workspace of a named app in the global scope and a Fluent workspace in an `x_` scope. A user with `canvas_user` got the home page, and a user with no role got "Access Denied". [TEST]
 
 With no dashboard, the home page shows "You don't have any dashboards yet" and the button "Create new dashboard". Nothing else breaks (test UIBT-50). [TEST]
+
+Tests T7 and T8 of prompt v1.0 (2026-11-29) copied a `Workspace()` record page into an update set file in the same way. [TEST] Two facts came out. First, the page came from an "Export > XML" of the record, which is a plain `<unload>` record file and not an update set (chapter 16, section 16.2.5). The page had to be wrapped in one `sys_update_xml` row before it could go into the file. After that, the workspace, its list and its record page worked, and the T8 form button showed only on the test incidents. Second, the offline checker gave 11 errors on the copied stock page (9 flat node `styles`, 1 layout finding, and 1 script id in `propertyValues.initiallyCollapsed.script` that is not a `sys_ux_client_script`), although the page works. So a copied stock page does not pass the rules that hold for generated nodes. The detail is in `tests/prompt-v1/T7/A/result.md` and `tests/prompt-v1/T8/A/result.md`.
 
 The instance changed these fields on the insert. [TEST]
 
