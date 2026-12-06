@@ -1111,6 +1111,7 @@ These seven keys are the most common default. 11 Share screens have exactly thes
 | `__hasChatOnPage`, `__hasUtilityPanel` | `JSON_LITERAL` | `true` | SOW "SRP Record" [PDI]. The builder writes `__hasUtilityPanel` when the author adds content to the Utility panel root (test B1-09) [TEST] |
 | `selectedTabIndex`, `views` | `JSON_LITERAL` | `0`, `""` | [GH] |
 | `sysId`, `table` | `CONTEXT_BINDING` | `{"address":["sysId"],"category":"props"}` | [SHARE] |
+| any prop of a page on an extension point | `DATA_OUTPUT_BINDING` | `{"address":["record","sysId"]}` | [INST2] |
 
 The keys `bare`, `scrollable`, `headerLevel`, `label`, `interceptNotifications`, `propagateNotifications` and `headingOnlyVisibleToScreenReaders` are props of the root of the page template. The other keys are props of the page itself. [GH]
 
@@ -1120,6 +1121,16 @@ A screen can pass a route parameter to a page prop with a binding: [SHARE]
 { "sysId": {"type":"CONTEXT_BINDING","binding":{"address":["sysId"],"category":"props"}},
   "table": {"type":"CONTEXT_BINDING","binding":{"address":["table"],"category":"props"}} }
 ```
+
+A screen of a page on an extension point can pass data of a controller to a page prop. [INST2] The first item of `address` is the `depKey` of the controller in `sys_ux_extension_point.controller_dependencies`. The rest is the path inside the output of that controller. These three keys come from the side panel proof of chapter 9, section 9.6.10. The vendor screens on the same extension point use the same form.
+
+```json
+{ "recordSysId": {"type":"DATA_OUTPUT_BINDING","binding":{"address":["record","sysId"]}},
+  "recordTable": {"type":"DATA_OUTPUT_BINDING","binding":{"address":["record","table"]}},
+  "userSysId": {"type":"DATA_OUTPUT_BINDING","binding":{"address":["record","form","fields","caller_id","value"]}} }
+```
+
+Here `record` is the Form controller of the SOW record page. `["record","form","fields","<field>","value"]` is the stored value of a field of the open record. The proof read `caller_id` and `opened_for`, which are on the forms of their tables. A field that is not on the form was not tried. [UNSURE] Without these keys the props of the page stay empty: the page then showed its labels with no values. [INST2]
 
 Older screens store plain values with no type wrapper: [PDI] [GH]
 

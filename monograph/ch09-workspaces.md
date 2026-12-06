@@ -1695,6 +1695,33 @@ The 13 routes have an empty `app_config`. Their `parent_macroponent` is "UXR Bas
 
 So the route type `requestor-info` exists twice. One row belongs to the SOW app configuration. The other row belongs to the extension point. [PDI]
 
+**A hand-made tab on this extension point works.** [INST2] A proof of 2026-12-04 added one tab to the SOW side panel with five Global records. A server script wrote them. No vendor record changed.
+
+| Record | Fields that matter |
+|---|---|
+| One `sys_ux_macroponent` | `category` = `page`; `extends` = `19be392623033300f4b4c50947bf65ba`; `extension_point` empty; three string props `recordSysId`, `recordTable` and `userSysId` |
+| One `sys_ux_screen_type` | `name` only |
+| One `sys_ux_app_route` | `extension_point` = the sys_id of "SOW - Sidebar tabs top" (`728ec88c43fa2110f20fff53e9b8f278`); `parent_macroponent` = `76a83a645b122010b913030a1d81c780`; `app_config` and `parent_macroponent_composition_element_id` empty; `screen_type` = the new screen type; `route_type` = a new unique name; `icon` = `user-outline`; `order` = `103` |
+| Two `sys_ux_screen` | one for `incident` and one for `interaction`; both name the same macroponent and the same screen type; `parent_macroponent` = `76a83a645b122010b913030a1d81c780`; `app_config` empty; `order` = `100` |
+
+What the proof showed:
+
+- The tab showed on an incident and on an interaction. The tab that the vendor opens first stayed first.
+- `sys_ux_app_route.name` is the label of the tab. `sys_ux_app_route.icon` is its icon. `sys_ux_app_route.order` gives its place: order 103 came after the vendor tab with order 100.
+- `sys_ux_macroponent.extension_point` was empty and the tab still showed. So the route field is enough here too (chapter 3, section 3.8).
+- The page loads only when the user opens the tab. Its two look-ups have `readEvaluationMode` = `EAGER`. The record page made 12 data calls before the click and 13 after it.
+- The page gets nothing from the record page by default. The first version had no bindings on the screens. Its look-ups ran with empty props, and the tab showed labels with empty values.
+- The screen passes the record to the page. `sys_ux_screen.macroponent_config` binds each page prop to a controller of the extension point. Chapter 3, section 3.12, has the JSON.
+- The requester sits in another field on each table: `incident.caller_id` and `interaction.opened_for`. So the proof needed one screen for each table. Each screen has a condition on the table, in the form that the vendor screens use:
+
+```
+controller.sowrecordctrl.inputs.inputTable=incident^controller.sowrecordctrl.inputs.inputSysId!=-1
+```
+
+`sowrecordctrl` and `record` are the two `depKey` values in `sys_ux_extension_point.controller_dependencies` of this extension point. A screen condition and a binding name a controller by its `depKey`.
+
+Not tested in the proof: a user without the admin role, a record with no requester, and an upgrade of SOW over these records.
+
 The page property `hideContextualSidebar` in SOW holds this JSON. [PDI]
 
 ```json

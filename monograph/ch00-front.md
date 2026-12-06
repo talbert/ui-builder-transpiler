@@ -60,6 +60,7 @@ Each fact carries one or more tags. A tag says where the fact comes from.
 |---|---|---|
 | [TEST] | We wrote records on dev435256 and read the result. | Highest. It holds for that instance on that day. |
 | [PDI] | We read it on dev435256 and wrote nothing. | High for what exists. It does not prove how a row got there. |
+| [INST2] | We wrote records on a second instance and read the result. It ran the family release Australia, UI Builder (`sn_ui_builder`) 29.4.29 and SOW (`sn_sow`) 8.5.2 on 2026-12-04. | High for that instance on that day. The instance is private, so the book gives no instance name and none of its own record ids. |
 | [SDK] | It is in the Fluent SDK 4.14.3 package: types, documentation or source. | High for that version. |
 | [NPM] | We read it in the source of an npm package. We did not run the code. | High for what the code says. Behaviour is not proven. |
 | [SHARE] | It is in an update set from ServiceNow Share. | Good for real XML forms. The author's instance and release are unknown. |

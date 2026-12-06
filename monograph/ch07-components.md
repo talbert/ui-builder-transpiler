@@ -3016,7 +3016,7 @@ So there is a third item type, `extension_point`. One click pulls in the Form co
 
 **The tab label of a collection page is the route name.** [TEST] The stage and the runtime page showed the tabs "Untitled tab", "UIBM T16 Tab A" and "UIBM T16 Tab B". A rename of `sys_ux_app_route.name` with the Table API changed the tab label after a reload. This runtime check ran on `/now/uibm-t2c/p2/incident/-1`. The page property **Label** of a collection page writes `sys_ux_screen.macroponent_config.label` as a `TRANSLATION_LITERAL`. It does not change the tab.
 
-Not tested: data driven tabs, the "Record Tabs" component, **Replace with viewport tabs**, hiding a tab, and a collection on the contextual side panel of a record page.
+Not tested: data driven tabs, the "Record Tabs" component, **Replace with viewport tabs** and hiding a tab. A later proof added a page to the collection on the contextual side panel of the SOW record page (chapter 9, section 9.6.10). [INST2]
 
 ## 7.14 Overlays: modals, modeless dialogs and popovers
 

@@ -1024,7 +1024,7 @@ For an incident, "SRP Record" is the page. Its composition is 458 KB and its `da
 }
 ```
 
-Section 2.11.4 explains why the order of these four variants is an open question.
+Section 2.11.4 gives the rule for these four variants: a matching condition ranks above `order`. "SRP Record" is the fallback.
 
 ### 2.14.6 Tabs and sidebars on the record page
 
