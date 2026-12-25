@@ -164,6 +164,17 @@ Test UIBT-13 proved that three more shells work. We wrote one experience for eac
 
 In each case the route and the screen had `parent_macroponent` = the same shell. The URL prefix was `/now/` for all three. [TEST] So a writer can use the Portal App Shell sys_id `1e3d29d9ff9c321033b2ffffffffffa2`. Only the user `admin` opened these pages.
 
+**One page under the platform header, with no tabs and no side menu.** [TEST PONDLIGHT] In the table above the UXR Base Experience Shell had no frame. Test UIBT-13 sent no `parent_app`, and that is the likely cause. With the Unified Navigation app shell as the parent, the user sees the platform header and below it only the page. This is the pair:
+
+```json
+{"root_macroponent": "76a83a645b122010b913030a1d81c780", "parent_app": "c86a62e2c7022010099a308dc7c26022"}
+```
+
+- Write no `chrome_toolbar` and no `chrome_tab`. They belong to the Workspace App Shell.
+- This shell does not read `chrome_header`. [PDI] With `searchEnabled` = `false` the search was still in the header. [TEST PONDLIGHT]
+- The header is 52 px high. For a page that fills the rest, set `height` `100%`, `padding` `0` and `overflow` `hidden` in the styles of the page layout. Use `100%`, not `100vh`. In a sum with `100vh`, take the 52 px away. [TEST PONDLIGHT]
+- The screen had `scrollable` = `none` in `macroponent_config`. The row stores it. [TEST PONDLIGHT] What `none` does was only read in the code. [PDI] A part that is too big is cut off, so test a small window.
+
 The sys_id `c276387cc331101080d6d3658940ddd2` shows as "Agent Workspace App Shell" in files from 2022. It shows as "Workspace App Shell" in later files. The record was renamed and the sys_id stayed the same. [SHARE]
 
 UI Builder 30.1.12 has no app shell field after Create. Test B1-16 checked the Experience settings page and the experience overview. [TEST] The settings page has no such field. The overview shows "App shell: Workspace App Shell" as plain text. Two older videos say that the field locks or that a change "did not take". [VID Akpc0xarW6s 21:54] [VID k8ORDYeI7fQ 1:48] Treat the field as fixed after create.
@@ -440,7 +451,7 @@ Seven experiences carry the Workspace category: Knowledge Center, Service Operat
 - Without a row with category Workspace, the experience is not in the Workspaces menu. [VID O9wzfnGujvY 21:29]
 - `order` sets the position in the menu. One speaker uses 500. [VID pP9Tv6lFKTY 2:32] The exported app of that video holds the row: `experience_category` = `afb4e3e173322010f0ca1e666bf6a726`, `order` = `500`. [GH] With no order the entry lands "randomly / alphabetically". [VID lkPvRoFqmXs 17:01]
 - The documentation ties the order to a system property. An administrator creates `glide.ui.next_experience.workspace_sorting` with the value `Order`. Then the menu sorts by `order`, lowest first. [DOC] The instance has no such property row. [PDI]
-- The menu change always shows in a new session. In a running session, a reload was enough in one test and not in another. The cause is not known. [UNSURE] In test UIBT-11 time alone did not help within 6 hours. [TEST] In test UIBT-143 a new row showed after one page reload, about 15 seconds after the insert, twice. [TEST] Two videos say that time, a cache flush, or a logout and login helps. [VID pP9Tv6lFKTY 5:05] [VID rYC-uvFaa_8 32:43] A cache flush is not tested. [UNSURE]
+- The menu change always shows in a new session. In a running session, a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known. [UNSURE] In test UIBT-11 time alone did not help within 6 hours. [TEST] In test UIBT-143 a new row showed after one page reload, about 15 seconds after the insert, twice. [TEST] Two videos say that time, a cache flush, or a logout and login helps. [VID pP9Tv6lFKTY 5:05] [VID rYC-uvFaa_8 32:43] A cache flush is not tested. [UNSURE]
 - Test UIBT-11 wrote one row with the Table API. The row was stored. The Workspaces menu of the running `admin` session did not list the experience, also 6 hours later. A recheck on 2026-11-28 showed that the menu of that running session was stale. A new session shows the entry: the impersonated user `uibm.roletest` saw "UIBM T04 One Variant" in the menu. No row was changed. So the one `sys_ux_registry_m2m_category` row is enough. [TEST] Later on the same day the running `admin` session listed that entry too, and two new rows showed after one reload each (test UIBT-143). [TEST] Why the menu was stale before is not known. [UNSURE]
 - The menu also filters by route access. `uibm.roletest` did not see Asset Workspace, CMDB Workspace, Request App Workspace and Service Operations Workspace. [TEST]
 - A cache flush as a way to refresh a running session is not tested. [UNSURE]
@@ -1029,6 +1040,8 @@ All 65 SOW screens have `parent_macroponent` and `macroponent_config`. [PDI] 203
 
 One macroponent can serve several screens. A Share project uses one page for 3 screens. [SHARE] A screen can also point at a platform page that the app does not own. One Share project has 10 such screens. [SHARE]
 
+**One page under two parents did not work (test OPS-1).** [TEST] One macroponent had two `sys_ux_screen` rows with two different values of `parent_macroponent`. Under the second parent the viewport showed "No content available.", with no error. The fix was one macroponent, one screen and one route for each parent. The cause is in server code that we could not read. Chapter 4, section 4.14.1, has the detail.
+
 ### What a new variant and a deleted variant write
 
 One exported app pairs each step of a video with its rows. [GH] [VID ws0r7SJjJvg 1:20]
@@ -1076,6 +1089,8 @@ Test UIBS-03 proved the cause. [TEST] It made two pages in the same dialog of UI
 | Build without responsive | `false` | `{}` | `3.0.0` | no key |
 
 The same test added one Heading to the responsive page. The element went into `layout.default.items` only. The list `layout.queries[0].layout.items` stayed `[]`. Chapter 4 shows the JSON.
+
+**The screen flag does not reach the rows inside a window.** [TEST AD2027] At 390 px a page had `true` on the screen and `false` on the macroponent. The rows of the page stayed rows. In a Custom modal of the same page they became one column. `true` on `sys_ux_macroponent` too stopped that (chapter 7, section 7.6.8).
 
 The documentation gives one repair that uses this table. When a page has lost its page definition, set `sys_ux_screen.macroponent` (Page Definition) to the right `sys_ux_macroponent` row. [DOC]
 
@@ -1966,11 +1981,11 @@ Keys of `chrome_header`:
 | `privatePage` | object | Settings for a logged-in user | [PDI] [GH] |
 | `publicPage` | object | Settings for a public page | [PDI] [GH] |
 | `privatePage.notificationsEnabled` | boolean | Turns the notification icon on | [PDI] |
-| `privatePage.searchEnabled` | boolean | Turns the header search on. Proven in the portal shell (test UIBT-137). | [PDI] [TEST] |
+| `privatePage.searchEnabled` | boolean | Turns the header search on. Proven in the portal shell (test UIBT-137). No effect under Unified Navigation with the UXR Base Experience Shell (test PONDLIGHT). | [PDI] [TEST] [TEST PONDLIGHT] |
 | `privatePage.userPrefsEnabled` | boolean | Turns the user menu on. With `false` the avatar menu is gone (test UIBT-137, portal shell). | [PDI] [TEST] |
 | `privatePage.currentScreenLinkConfiguration` | `{_roles, enabled, position}` or `{}` | The link to the current screen in UI Builder | [PDI] |
 | `privatePage.contextualConfigurationItems` | `{_roles, enabled, position}` | Same place in one exported workspace | [GH] |
-| `privatePage.globalTools.collapsingMenuId` | `0` | Not explained in our sources. A change from 0 to 1 removed the second primary item from the bar (test UIBT-137). The rule is not known. | [TEST] [UNSURE] |
+| `privatePage.globalTools.collapsingMenuId` | `0` | The place of one item in the list `primaryItems`, counted from 0. The bar does not draw that item (test AD2027). A change from 0 to 1 removed the second item from the bar (test UIBT-137). | [TEST] [TEST AD2027] |
 | `privatePage.globalTools.primaryItems[]` | items | Header items | [PDI] |
 | `privatePage.globalTools.secondaryItems[]` | items | Empty in all samples | [PDI] |
 | item `type` | `menu`, `navigation`, `toggle`, `divider` | Kind of item | [PDI] [GH] |
@@ -1978,7 +1993,7 @@ Keys of `chrome_header`:
 | item `condition.roles` | array of role names | Same purpose in a portal header | [GH] |
 | item `position`, `primaryDisplay`, `icon` | number, `icon`, `none` or `both`, icon name | Layout of the item. `both` shows icon and label (test UIBT-137). | [PDI] [TEST] |
 | item `alert` | `{table, filter}` | Shows the record count of the filter as a red badge on the item (test UIBT-137) | [TEST] |
-| navigation `value.type` | `external`, `route`, `AUTH_ROUTE_BINDING`, `email`, `phone`, `modal` | Target kind. The last three are proven by test UIBT-137. | [GH] [TEST] |
+| navigation `value.type` | `external`, `route`, `AUTH_ROUTE_BINDING`, `email`, `phone`, `modal` | Target kind. The last three are proven by test UIBT-137, `route` by test AD2027. | [GH] [TEST] [TEST AD2027] |
 | navigation `value.value.href`, `value.opensWindow` | URL, `"true"` | External link | [PDI] |
 | toggle `value._meta` | `{_type:"userPreferences", _path, _value, _default}` | Binds a toggle to a user preference | [PDI] |
 | `publicPage.menuEnabled`, `publicPage.searchEnabled` | boolean | Public header parts | [TEST] |
@@ -2057,6 +2072,24 @@ Test UIBT-137 wrote all five in a `chrome_header` value of a Portal App Shell ex
 
 The test ran in the Portal App Shell only. Inside Unified Navigation the header values show nothing (test UIBT-10, chapter 9). [TEST]
 
+**Links in the header to your own pages.** [TEST AD2027] The game uses the Portal App Shell. A press on such a link opens the page with no new load. The value of the property, shortened:
+
+```json
+{"privatePage": {"userPrefsEnabled": false, "searchEnabled": false, "globalTools": {
+  "collapsingMenuId": 0, "secondaryItems": [],
+  "primaryItems": [
+    {"label": {"translatable": true, "message": "User menu"}, "icon": "user-group-outline", "type": "menu",
+     "primaryDisplay": "both", "position": 0, "value": {"children": []}},
+    {"label": {"translatable": true, "message": "AI files"}, "icon": "address-card-outline", "type": "navigation",
+     "primaryDisplay": "both", "position": 20,
+     "value": {"type": "route", "value": {"route": "files", "fields": {}}}}
+  ]}}}
+```
+
+- The bar does not draw the item whose place in the list is `collapsingMenuId`. So the first item is a menu that only fills that place. In the game it has one child, "Log out".
+- **The header is wider than a phone.** The place of the search has `min-width: 17.5rem` (280 px), also when `searchEnabled` is `false`. With the logo of the game it took 414 px. In a frame of 390 px, with two links, the page scrolled to the side, to 582 px. The body of the page kept to 390 px. So give the page its own links too. A real phone was not tried.
+- **With no links and a small logo the header fits a phone.** The header needs 48 px at its sides, 280 px for the search and the width of the logo. Each link adds its own width (77 and 91 px here) and does not shrink. With a logo of 30 by 32 px and no links, the page did not slide to the side at an inner width of 375 and of 360 px. The theme hook `--now-canvas-header-logo--tall--height` sets the height of the logo; `2rem` gave 32 px. This was measured in frames of these widths, not on a real phone.
+
 ### JSON shape: `chrome_footer`
 
 The value that UI Builder writes: [TEST]
@@ -2123,9 +2156,23 @@ The sample comes from an exported workspace. [GH]
 | `badge` | `{}` or `{count: N}` | Badge. `{count: 7}` shows "7" on the icon (test UIBT-137). | [PDI] [TEST] |
 | `presence` | `{}` or `{status: "available"}` | Presence marker. The value shows a presence dot (test UIBT-137). | [PDI] [TEST] |
 | `show` | `false` | Hides the button; seen on the SOW inbox button. Proven by test UIBT-137. | [PDI] [TEST] |
-| `availability` | `{}` or `{roles: [...], plugin: "..."}` | Shows the button only with a role or a plugin | [PDI] |
+| `availability` | `{}` or `{roles: [...], plugin: "..."}` | By its name, shows the button only with a role or a plugin. Do not rely on it: in test OPS-1 the shell drew the icon for a user without the role. | [PDI] [TEST] |
 
 The meanings of `group`, `badge`, `presence` and `show` began as our reading of the key names. Test UIBT-137 confirmed all four in a Workspace App Shell experience. [TEST] One new fact: a hidden item (`show` = `false`) still gives its label and its icon to the tab of its route. [TEST]
+
+**The list also decides which tab a page opens in (tests OPS-1, PV110-T13 and PV110-T14).** [TEST] A route that the list names opens in the first tab of the workspace shell and stays mounted there. Any other route opens a new tab, and the tabs pile up. An item with `"show": false` has no icon, but its route still opens in the first tab. The item must name the route and its required `fields` in `routeInfo`. The tab strip itself cannot be hidden this way.
+
+The two small games PV110-T13 and PV110-T14 each list their two pages. Both pages stayed in the first tab. A button with a navigation target found the open page again, and the game went on. This also works in an experience that is not in the Workspaces menu. The items of test PV110-T13 have this form:
+
+```json
+[{"id":"game","label":{"translatable":true,"message":"Game"},"icon":"home-fill",
+  "routeInfo":{"route":"game"},"group":"top","order":100,
+  "badge":{},"presence":{},"availability":{},"viewportInfo":{}}]
+```
+
+A page with a required parameter needs one item for each value. The game of test OPS-1 lists its page `shift` twice, with `"fields": {"mode": "runbook"}` and `"fields": {"mode": "live_queue"}`, and `"show": false` on both. [TEST]
+
+**An icon is not protection.** Test OPS-1 set the role `lead` in `availability` of its item "Shift desk". The shell still drew the icon for a user with only the role `player`. [TEST] The app then hid the icon with `"show": false`. The page itself is closed by its own route ACL (chapter 15, section 15.4.14).
 
 The SOW buttons: [PDI]
 
@@ -2185,7 +2232,7 @@ The sample comes from an exported workspace. [GH]
 |---|---|---|---|
 | `contextual` | array of `route_type` values | Routes that open as tabs | [PDI] [GH] |
 | `newTabMenu[]` | entries | The "+" menu | [PDI] |
-| `newTabMenu` = `[]` | empty array | The tab bar shows no "+" button, and there is no error (prompt v1.3 test T7, 2026-11-30, `tests/prompt-v1.3/T7/A/result.md`). | [TEST] |
+| `newTabMenu` = `[]` | empty array | The tab bar shows no "+" button, and there is no error (prompt v1.3 test T7, 2026-11-30, `tests/prompt-v1.3/T7/A/result.md`). `Workspace()` with `tables: []` writes this value, and it installs with no error (test PV110-T7). | [TEST] |
 | `newTabMenu[].label` | `{translatable, message}` | Menu label | [GH] |
 | `newTabMenu[].routeInfo` | `{route, fields, multiInstField}` | Route and field values to open | [PDI] |
 | `newTabMenu[].routeInfo.multiInstField` | `sysId` or `""` | The field that makes a tab instance unique | [GH] |
@@ -3347,7 +3394,7 @@ The exported Cafeteria Management app gives real expected values for ten such ca
 | 8 | What does the runtime do with `sys_ux_dependent_route`? | ANSWERED [TEST] as far as a test can see: nothing. A row alone does not make the linked page reachable in the target experience (test UIBT-150). A click from the shared page to the linked page gave no visible navigation, with and without the row (test UIBT-205, section 3.9). |
 | 9 | Why did UI Builder write `disable_auto_reflow` = `true` on the new screen? | ANSWERED [TEST]: "Build responsive" writes `true`, and "Build without responsive" writes `false` (test UIBS-03). See section 3.12. |
 | 10 | What decides the `sys_translated_text` child in the update XML? | ANSWERED [PDI] (UIBT-130): a field of type `translated_text` or `translated_html` on the table or an ancestor. `sys_ux_page_registry.title` is `translated_field`, which does not count. See section 3.19. |
-| 11 | Does a URL accept an optional parameter name in both kebab case and camelCase? | [DOC] shows both forms; [SHARE] shows kebab case. Test UIBT-05 used a name of one word, so it does not answer this. |
+| 11 | Does a URL accept an optional parameter name in both kebab case and camelCase? | [DOC] shows both forms; [SHARE] shows kebab case. Test UIBT-05 used a name of one word, so it does not answer this. ANSWERED [TEST] by test UIBT-121: yes, both forms work (section 3.8). |
 | 12 | What does the platform do with `wbApplicabilityConfigId`? | [GH] holds an audience sys_id; the Fluent SDK writes an app configuration sys_id. |
 | 13 | What do the numbers in `chrome_main` mean? | Key names only. |
 | 14 | Does the experience open without `chrome_header`, `chrome_footer` or the test values row? | ANSWERED [TEST]: it opens without the test values row. It also opens without the two page properties, on both shells (test UIBT-103). UI Builder adds the two default rows on the first visit. |

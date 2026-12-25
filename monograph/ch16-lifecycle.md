@@ -333,6 +333,7 @@ Each app made 35 application files. 33 are UX rows and 2 are `sys_module` rows o
 
 So an SDK install is an application install. It is not a customer change in an update set. [TEST]
 The result is the same for a scoped app and for a named app in global scope. [TEST]
+A row that leaves the Fluent source comes back in the next build as a DELETE row. Search `dist/app` for `action="DELETE"` before each install. This was seen in test OPS-1, a native game of 16 pages in a scoped Fluent app (dev435256, UI Builder 30.1.12, desktop Chrome, 2026-12-24). [TEST]
 Later tests changed installed rows on the instance. [TEST]
 
 - A Table API write in the application scope made one `sys_update_xml` row per changed row. The rows went to the update set "Default" of the application (tests UIBT-83 and UIBT-132). [TEST]
@@ -919,6 +920,7 @@ The notes are in `notes/instance/import-tests.md`. Chapter 18, section 18.2.1, g
 - The committed records keep `sys_created_on`, `sys_updated_on`, `sys_created_by` and `sys_mod_count` from the payload. They do not get the commit time. [TEST]
 - A set for a scoped app, uploaded while the session scope was Global, made its local update set in that app. [TEST]
 - [TEST] An upload of a file whose remote sys_id is already in `sys_remote_update_set` (state `loaded`) made no second retrieved set. Prompt v1.9 test T3 saw this once, on 2026-11-30; it is not proved as a rule. Open the loaded set and preview it instead (`tests/prompt-v1.9/results-T3.md`).
+- **Previews and commits of several people wait for each other.** [TEST] In round 2 of the PV110 tests, several previews at one time stood in a queue, with a text "Waiting for another job ... to finish". While another preview or commit runs, the form of a retrieved set has no Preview or Commit button. A blue message says "Update set preview and commit are unavailable because another operation is running". Reload the form after some seconds, and the buttons are back (PV110-T7 and PV110-T8, round 2). In PV110-T4, round 2, the form showed only Update and Delete after a preview, and a reload brought the Commit button. That another job was the cause there is a guess. [UNSURE] An open preview problem also hides the Commit button (section 16.4.7).
 
 **What the import does not check.**
 
@@ -977,7 +979,7 @@ These rules follow. [TEST]
 - The error does not come from the dates. The file row was newer than the local row, and the preview still reported the error.
 - A changed row previews clean when its `update_guid_history` names the `update_guid` of the local version.
 - An unchanged row never collides. This held with a new `update_guid`, another `payload_hash` and other dates.
-- A commit of a second import overwrites `sys_created_on` with the value of the payload. Test T11 of prompt v1.0 (2026-11-29) saw this on a real change of a page. The writer put the generation time into `sys_created_on` and `sys_updated_on` and `0` into `sys_mod_count`. The commit stored all three, so the page's created date moved from the T2 create time to the T11 generation time, and `sys_mod_count` stayed 0 (`tests/prompt-v1/T11/A/result.md`). [TEST] So for a changed row, write `sys_created_on` and `sys_created_by` as the target holds them. Whether a payload with no dates keeps the target's created date on an update is not tested; on a new row it gets the commit time (section 16.4.11). [UNSURE] After an import, `sys_mod_count` is not a change marker.
+- A commit of a second import overwrites `sys_created_on` with the value of the payload. Test T11 of prompt v1.0 (2026-11-29) saw this on a real change of a page. The writer put the generation time into `sys_created_on` and `sys_updated_on` and `0` into `sys_mod_count`. The commit stored all three, so the page's created date moved from the T2 create time to the T11 generation time, and `sys_mod_count` stayed 0 (`tests/prompt-v1/T11/A/result.md`). [TEST] So for a changed row, write `sys_created_on` and `sys_created_by` as the target holds them. Whether a payload with no dates keeps the target's created date on an update is not tested; on a new row it gets the commit time (section 16.4.11). [UNSURE] After an import, `sys_mod_count` is not a change marker. Test PV110-T11 did it that way: its file named the old and the new `update_guid`, kept the created date of the target and wrote 1 into `sys_mod_count`. The preview had 0 problems (Inserted 1, Updated 1, Collisions 0), and the page kept `sys_created_on`. [TEST]
 - So `update_guid` is optional for a first import only. A generator must keep the `update_guid` of each row that it wrote. It needs the value for the next file.
 
 **Seen again in test UIBT-142.** A file that switched two ACL rows off had no `update_guid_history` of the local rows. The preview gave 4 errors "Found a local update that is newer than this one". A second file with the local pairs committed clean. [TEST] `sys_update_preview_problem.status` cannot be set through the Table API: the answer is 200, and the value does not change. [TEST] The first retrieved set, "UIBM T142 public off", stays in the state `previewed` and must not be committed.
@@ -1145,7 +1147,7 @@ None of the four XML files states the release of its source instance.
 14. **Three ACLs and five `sys_security_acl_role` rows committed with no elevated role**, as in test UIBT-23-XML. Two of the ACLs are execute ACLs of the type `ux_data_broker`.
 15. **`readEvaluationMode` `EAGER` with state-bound inputs gives an editor warning.** The text is: "This data broker is not eligible for early evaluation with its current configuration."
 
-Two facts about the retrieved set form are new. The retrieved set keeps the `sys_id` of the file, and its "Loaded" date is the date in the file, not the day of the upload. The button "Commit Update Set" has no fixed element id on this release.
+Two facts about the retrieved set form are new. The retrieved set keeps the `sys_id` of the file, and its "Loaded" date is the date in the file, not the day of the upload. The button "Commit Update Set" has no fixed element id on this release. Test PV110-T11 saw the date again: "Loaded" and `sys_created_on` of the retrieved set show the time when the file was made, not the time of the upload. [TEST]
 
 **What stays on the instance.** The four sets were not backed out. To back out, use "Back Out" on each local update set, in the reverse order of the commits (4, 2, 3, 1). Until the Kanban set is backed out, the page `/now/kanban-board-project/home` is open to the roles `canvas_user` and `itil`. **A card drag on that page changes `incident.state`.** No card was moved in the test. Chapter 0 lists the records.
 
@@ -1303,6 +1305,19 @@ Prompt v1.3 test T4 (2026-11-30, `tests/prompt-v1.3/T4/C/result.md`) names the 3
 | `GlideRecord.setValue` | `execute` |
 | `GlideRecord.insert` | `execute` |
 | `incident` | `create` |
+
+**A game made nine rows (test OPS-1).** [TEST] At its first server calls the platform wrote eight `sys_scope_privilege` rows for the app by itself. They were for `RESTAPIRequest`, `RESTAPIRequestBody`, the string utilities of the Glide API, `GlideRecord.setValue` and others. A ninth row came later, from a part that the first run did not reach. The value of `sys_app.runtime_access_tracking` was `permissive`. The first use of such a call shows a blue message line to the user who starts it.
+
+So run every server feature once on the development instance. Then read `sys_scope_privilege` with `source_scope` = the app, and put each row in the package, with its own sys_id. With another sys_id the row of the platform blocks the row of the package at the next install (chapter 13, section 13.10.5). [TEST AD2027] In Fluent:
+
+```js
+CrossScopePrivilege({ $id: Now.ID['priv_gr_insert'], operation: 'execute', status: 'allowed',
+  targetName: 'GlideRecord.insert', targetScope: 'global', targetType: 'scriptable' });
+```
+
+In place of `priv_gr_insert`, write the sys_id of the row that the platform made.
+
+We did not test an app without the rows on an instance that enforces them. A refusal there is likely. [UNSURE]
 
 ## 16.6 Typical import failures
 
@@ -1700,7 +1715,12 @@ Chapter 13 covers the SDK. These points matter for the lifecycle. [TEST]
 - `now-sdk install` wrote 35 application files and no update set rows. [TEST]
 - `sys_metadata` where `sys_scope` is the app returned the same 35 rows as where `sys_package` is the app. [TEST]
 - The instance held no extra row for the app after install. [TEST]
-- The SDK refused nothing in our test. It gave no build warning. [TEST]
+- The SDK refused nothing in our test. It gave no build warning. [TEST] Test OPS-1 met two exceptions later. [TEST]
+    - `Record()` rows for `sys_attachment` were dropped with no message.
+    - Two or more `sys_ux_form_action` rows with an empty UI action stopped the build.
+    - The way around both: write such rows as record XML files in `<metadataDir>/update/`. The key `metadataDir` in `now.config.json` names the folder. The files go into the package unchanged, and the rows were on the instance after the install.
+- A Role object in `roles` of a `Record()` on `sys_app_module` is stored as `[object Object]`, with no build error (test OPS-1, chapter 11, section 11.9.4). [TEST]
+- `now-sdk query` always needs `-q`. Without it the SDK refuses the command (test PV110-T13, chapter 13, section 13.3). [TEST]
 - `Record()` accepted raw `sys_ux_data_broker_transform`, `sys_ux_client_script_include` and `sys_ux_page_property` rows. [TEST]
 - That test did not run `now-sdk transform`. Test UIBT-83 later ran it on another Fluent app. A row that was added on the instance became a new `Record()` file (Chapter 13, section 13.18.10). [TEST] UIBT-83
 - We did not test a download of the app. [UNSURE]
@@ -2434,6 +2454,7 @@ The facts of this section come from the official documentation, the ServiceNow S
 | Not Latest | A later change in the same upgrade overwrote this one. | 12 |
 
 - The meaning of "Skipped Error" fits our 8 rows of section 16.9.8. Their reason was a file with a different scope. [PDI]
+- A Fluent install gives the same disposition for a row of an own data table that exists already. The row has no scope, and the new values are not written (chapter 13, section 13.10.5). [TEST AD2027]
 - The related lists of an upgrade record are: Skipped Changes to Review, Skipped Changes Reviewed, Copies to Review, Copies Reviewed, Customization Unchanged, Changes Applied, Claim Outcomes to Review and Upgrade Details. [DOC]
 - "Customization Unchanged" holds records that were skipped for a customization, where the base file did not change since the last upgrade. [DOC] On dev435256 the label is "Customizations Unchanged". All 3 skipped records of our first test were in this list, and "Skipped Changes to Review" was empty (section 16.9.14). [TEST] In the second test, 2 records that the vendor also changed stood under "Skipped Changes to Review" (section 16.9.15). [TEST]
 - The priority runs from 1 to 5. Priority 1 is for UI pages, UI macros "and more". Priority 2 is for business rules and ACLs. Priority 5 is "other". The page does not place the `sys_ux_*` tables in a priority. [DOC] In our test the skipped `sys_ux_macroponent` and `sys_ux_screen` rows got `type_priority` 5 (section 16.9.14). [TEST]
@@ -3404,10 +3425,12 @@ A browser hard reload is not enough after a declarative action or event mapping 
 
 | Effect | Evidence |
 |---|---|
-| A new experience shows in the Workspaces menu after a new login. In a running session, a reload was enough in one test and not in another. The cause is not known [UNSURE]. In test UIBT-11 a running session did not show the entry after 6 hours. In test UIBT-143 a new entry showed after one page reload. One video says that the entry takes 1 to 3 minutes. | [TEST] [VID 3XFU6AkiAMU 5:36] |
+| A new experience shows in the Workspaces menu after a new login. In a running session, a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known [UNSURE]. In test UIBT-11 a running session did not show the entry after 6 hours. In test UIBT-143 a new entry showed after one page reload. One video says that the entry takes 1 to 3 minutes. | [TEST] [VID 3XFU6AkiAMU 5:36] |
 | A change of `active` on a declarative action assignment or a form action took three to five minutes to show on the form. Link row and layout changes showed at the next load (test UIBT-126). | [TEST] |
 | A new `ux_route` ACL shows after a few seconds. | [VID NXf4ynzcjXU 9:03] |
 | The first load of a workspace is slower. | [VID fWcUhdM3sTk 7:00] |
+| The first load of a page just after an install stayed white for more than 10 seconds. Later loads were normal (a record page in test OPS-1, a plain page and its editor in test PV110-T1). | [TEST] |
+| A preference that the server writes does not reach a session that is signed in (test OPS-1, chapter 11, section 11.11). | [TEST] |
 | A second refresh is sometimes needed. | [VID E9FhNpk0Mwk 16:20] |
 | Screen condition results are cached for a short time. | [VID eF0aM1i9uEY 19:14] |
 | Hand-made UX metadata needs a full browser refresh. Routes, menus and page-level handlers may need a cache clear or a new session. | [VID 5QjZ4e9JHDY 5:47] [VID lM-swfp8pN8 20:02] |
@@ -3529,6 +3552,16 @@ The 35 stores of `UIB` are: APPLICATION_SCOPES, AUTO_REFLOW_RULES, COMPONENT_GRO
 So the forum note is true: UI Builder caches component definitions in the browser. [COMM] [TEST] Not run: a new deploy of a component, a clear of the database, and the check that the editor then shows the new properties. That step needs the `snc` tool. [UNSURE]
 
 The editor menu has **Clear UI Builder cache** (test UIBS-23). [TEST] It shows the message "UI Builder cache has been cleared. Refresh your web browser for these changes to take effect." The request list showed no REST call, and no row was written. If a server cache is flushed was not proven. [UNSURE]
+
+### 16.11.6 A full local storage empties the charts (tests OPS-1 and PV110-T13)
+
+The browser gives each site 5 MB of `localStorage`. The shell keeps copies of its menus there, under the key `headerMenuItems`. In two tests the storage was full. In OPS-1 that one key held 4.1 MB in 35 copies. In PV110-T13 the old copies held 4.5 MB. PV110-T13 is a small game with a chart, which a model built with prompt v1.10 (2026-12-24, `tests/prompt-v1.10/results-T13-T14.md`). [TEST]
+
+- **The sign:** a chart shows its title and nothing else. The console has "Chart component threw exception" as a warning, not as an error. The fault behind it is `QuotaExceededError`.
+- **The cause:** the chart component writes to `localStorage` when it starts. The write fails, and the component stops. With that error caught in the page, all charts drew. With no rows in the table, the chart showed "No data available." also with a full storage. With rows it showed only its title (the second run of PV110-T13). [TEST]
+- **Other signs:** the console has "Error saving toolbar buttons to storage" with a `QuotaExceededError`, from `shell-bundle.jsdbx`. The pages went on working (PV110-T3 and PV110-T8, round 2). [TEST] A new workspace can be missing in the Workspaces menu (chapter 9, section 9.11). In that browser the storage held 5,242,740 characters, about 4.05 million of them in 41 `headerMenuItems` keys. [TEST]
+- A chart that failed once stays empty until the page is loaded again.
+- So an empty chart is not proof of a wrong page. Check in a new private window first, or clear the site data of the test browser. (We caught the error in the page. We did not run these two ways. [UNSURE])
 
 ## 16.12 Domain separation
 
@@ -4005,6 +4038,8 @@ So developers add their own output.
 | Server side | `gs.info()` in a transform broker. The system log gives the line number. | [VID eOVuWMJaDrQ 29:30] |
 | Declarative action | Tick "Confirmation required" to see that the action fires. | [VID ktoBZ_GBg3I 53:03] |
 | CSS | In the browser tools, filter the Computed pane to find the winning CSS variable. | [VID V-wu7gaAzuc 49:38] |
+| White page | When the console is empty, read `syslog` for the minute of the page load (see below). | [TEST] OPS-1 |
+| Page that stays at "Loading..." | When the console is empty, turn on the hidden messages of the page runtime (see below). | [TEST AD2027] |
 
 When the log script prints nothing, the wiring is wrong. [VID Pp3uUdTHtQ0 12:12]
 A data resource set to "Only when invoked" has no entry in `api.data` before its first run. [VID hzLjmo577Ro 33:11]
@@ -4022,6 +4057,38 @@ Three more facts come from our own work on dev435256.
 **Prove a refresh with a changing output.** Do not use the resource timing list of the browser to prove that a data resource ran. `performance.getEntriesByType('resource')` missed several data calls in test UIBT-111. [TEST] Use a data broker that returns a new value on each run, or wrap `window.fetch`. Several data calls of one click go out as one `POST /api/now/v1/batch`, not as `/api/now/uxf/databroker/exec`. [TEST]
 
 **A client script has no `window`.** Tests UIBT-129 and UIBT-134 show it. Also, `api.data.<id>` cannot be listed: `Object.keys()` and `JSON.stringify()` return nothing for it. Read each value by its name, for example `api.data.<id>.output`. The values below the first level are plain objects. [TEST]
+
+**A white page with an empty console can be a server error.** [TEST] Test OPS-1 had one property value with a wrong shape (section 16.17.1). The whole page stayed white, and the browser console was empty. The only trace was a `NullPointerException` with the name `UxValueTransformers` in `syslog`. This query finds it:
+
+```text
+messageLIKENullPointerException^sys_created_onRELATIVEGT@minute@ago@15
+```
+
+**A page that stays at "Loading..." with an empty console can have a browser error that is hidden.** [TEST AD2027] The header and the theme showed, and all requests gave 200. The library `library-uxf` writes its errors only when `window.nowUiFramework.loggingEnabled` is `true` at the moment when `uxf-bundle` starts. A later change does nothing. [PDI] This script opens the page in a frame with the messages on. Run it in the browser console of another page of the same instance. Use it for a search only, never in a page:
+
+```js
+const f = document.createElement('iframe'); document.body.append(f); f.src = '/x/<company>/<path>/<route>';
+const t = setInterval(() => { const w = f.contentWindow; if (w.__seen || !w.location.href.includes('/x/')) return; w.__seen = 1;
+    let v = w.nowUiFramework || {}; v.loggingEnabled = true;
+    w.Object.defineProperty(w, 'nowUiFramework', { configurable: true, get: () => v, set: (x) => { v = x; v.loggingEnabled = true; } }); }, 1);
+```
+
+It showed `Fragment generator failed for <page>: RangeError: Maximum call stack size exceeded`. The cause was a component with the `elementId` `root` (chapter 4, section 4.4.3).
+
+**Load a page again before you call it broken.** [TEST] On 2026-12-24 several testers used one browser session and one instance. Pages and the editor then failed at the first load and were right at the next one or two, with no change in between:
+
+- A page stayed white for 10 seconds, and its editor for 16 (test PV110-T1).
+- The editor showed the right content tree while the canvas went on loading for more than 30 seconds. Calls to `buildertoolkit` `component/presets` and `controller/presets` answered HTTP 202, and `uxf-bundle` wrote `TypeError: Cannot read properties of undefined (reading 'some')` (test PV110-T6). Seen once.
+- The editor stayed at "Loading...", with console errors such as `Failed to load: sn-ui-generation/index` (test PV110-T10).
+- One load wrote an uncaught exception from `ui-core-bundle` (`connect`, `handshake`), and the page was right (test PV110-T1).
+
+A busy instance can answer HTTP 202 with an empty body, because the request waits in a queue. The page then stays white or at "Loading...". The `responseStatus` of the navigation entry in the browser shows the 202 (test PV110-T8). The cause of the other cases is not proved. [UNSURE]
+
+Name your own app or table in each `syslog` check. In test PV110-T13 a check for "Duplicate entry" found a row of another app that ran at the same time. [TEST]
+
+**An old value in a log is not always a fault.** `api.state` in a timer callback showed the value from before the write in 720 of 720 cases (test OPS-1). [TEST] Log from inside a callback of `api.setState` to see the current value (chapter 6, section 6.5.2).
+
+**Set the console to show warnings.** A failed chart logs a warning and no error (section 16.11.6). [TEST]
 
 ### 16.14.3 Debugging preferences
 
@@ -4280,6 +4347,10 @@ The same roadmap list names three more items. [VID 06CGO3sGKBI 20:21]
 | A Transform scriptlet runs on the client and is fast. | [VID D_1qP3bbP34 55:41] |
 | Fonts are parsed before the first render. | [VID 3KDrbJK25FA 39:31] |
 | Prefer flat layouts over deep nesting. | [VID D_zDqGQEJLY 2:45] |
+| State writes are fast. 600 of 600 writes from a script were on the screen within 50 ms. The median was 10 to 11 ms, the slowest 21 to 22 ms (test OPS-1). | [TEST] |
+| A page can move all the time. 26 Stylized text layers with one state write every 50 ms ran at 120 frames a second. In a game of 9,681 frames, one took more than 50 ms (chapter 6, section 6.5.2). | [TEST PONDLIGHT] |
+| A repeater of 99 cards from one state list: 18 ms from the press to the picture in the middle, 34 ms at most, when 2 entries change (chapter 7, section 7.11). | [TEST AD2027] |
+| The whole view of a page can be one state value. 237 presses by a script: 17 ms in the middle, 29 ms or less for 95 of 100, 66 ms at most. Entries that did not change stayed the same objects. | [TEST AD2027] |
 | User criteria audiences have a performance cost. | [VID sOQzachwvCc 16:15] |
 | Home pages and reports are among the biggest causes of instance performance problems. | [VID UIpIx6n_uyg 31:39] |
 
@@ -4523,7 +4594,7 @@ Three switches turn it off. [DOC]
 | Experience | **Disable Auto Reflow** on `sys_ux_app_config`. The field is `sys_ux_app_config.disable_auto_reflow`. | [DOC] [PDI] |
 | Page | **Disable Auto Reflow** on `sys_ux_screen`. The field is `sys_ux_screen.disable_auto_reflow`. | [DOC] [PDI] |
 
-The dictionary also has `sys_ux_macroponent.disable_auto_reflow`. The docs do not name it. [PDI]
+The dictionary also has `sys_ux_macroponent.disable_auto_reflow`. The docs do not name it. [PDI] It decides for the rows inside a modal: with `true` on the screen only, they became columns at 390 px, and with `true` here too they stayed rows (chapter 7, section 7.6.8). [TEST AD2027]
 Values seen:
 
 - `sys_ux_app_config.disable_auto_reflow` is `false` on Service Operations Workspace and on our test experience. [PDI] [TEST]
@@ -4548,6 +4619,10 @@ The three switches above turn the rules off for an instance, an experience or a 
 ### 16.16.2 Other accessibility features
 
 - Two event handlers manage focus: **Set focus on** and **Focus parent page**. [DOC]
+- When a press hides its own button, the focus is lost. A script must set it again with `helpers.focus`. A mouse click on a clickable card does not give the card the focus (test OPS-1, chapter 6, section 6.11.8). [TEST] for the card and for `helpers.focus`
+- A text that changes can carry `aria-live`: `configAria` = `{"aria-live":"polite"}` on a Stylized text puts it on the tag. [TEST PONDLIGHT] Nobody listened with a screen reader. [UNSURE]
+- A media query for `prefers-reduced-motion` can stand in the `css` of a Stylized text (chapter 7, section 7.4.2). It was not tried with the setting on. [UNSURE]
+- When a modal opens by a press, its close button can show its hint. The first Escape then closes only the hint. [TEST AD2027]
 - Theme Builder has an Accessibility inspector. Its color picker has **Hide inaccessible choices**. [DOC]
 - Builder Assistant lists accessibility issues per variant. [VID 5c1Jn3ZhxgI 3:24]
 - The shell page settings in `sys_ux_screen.macroponent_config` include `headerLevel` and `headingOnlyVisibleToScreenReaders`. [TEST]
@@ -4566,7 +4641,7 @@ User preferences at User Menu > Preferences > Accessibility: [DOC]
 - Do not auto-dismiss page alerts
 - Auto focus on page alerts
 
-Chapter 7 covers the keyboard shortcut tables.
+Chapter 11, section 11.16, covers the keyboard shortcut tables. A page can have shortcuts of its own (test OPS-1, section 11.16.7). [TEST]
 
 ## 16.17 Responsive design and mobile
 
@@ -4607,7 +4682,15 @@ The exported page holds this value. [GH]
 ```
 
 - Each key is a `queryId`. The same id appears in `layout.queries[]` of the same record. [GH]
-- A component property can hold one value per breakpoint. The value type is `CLIENT_RESPONSIVE_QUERY`. [GH]
+- A component property can hold one value per breakpoint. The value type is `CLIENT_RESPONSIVE_QUERY`. [GH] The keys `default` and `queries` must be inside `value`:
+
+```json
+{"type": "CLIENT_RESPONSIVE_QUERY",
+ "value": {"default": {"type": "JSON_LITERAL", "value": "md"},
+           "queries": [{"queryId": "custom_ff_1", "value": {"type": "JSON_LITERAL", "value": "sm"}}]}}
+```
+
+- Without the key `value` the whole page is white, and the console is empty (test OPS-1, section 16.14.2). [TEST] After the change to this shape a value for 390 px worked. [TEST] On the instance 273 of 274 such values have `type` and `value`. [PDI]
 - A client script for a property has a name of the form `<elementId>/<queryId>/<property>`. The default `queryId` is `now_default`. [GH]
 - `"reference": "macroponent"` measures the width of the page element. `"reference": "page"` measures the browser window. Test UIBT-118 proved both: with a window of 1198 px and a page element of 600 px, the `macroponent` entry switched and the `page` entry did not. [TEST]
 - An entry with no `reference` never matches. [TEST]
@@ -4621,7 +4704,7 @@ Test UIBT-118 also measured the two standard queries, with `form_factors` = `{}`
 | `now_small` | 500 px and below | 500 and 501 px |
 
 - When both match, `now_small` wins. [TEST]
-- With the auto reflow flags `false` and no `queries` in the layout, flex rows become columns at 640 px and below. With the flags `true` the rows stay rows. The test did not split the three flags: the page field, the screen field and the node layout key. [TEST] [UNSURE for the split]
+- With the auto reflow flags `false` and no `queries` in the layout, flex rows become columns at 640 px and below. With the flags `true` the rows stay rows. The test did not split the three flags: the page field, the screen field and the node layout key. [TEST] Test AD2027 split the first two (section 16.16.1). [TEST AD2027] The node layout key alone is not tested. [UNSURE]
 - A binding inside a `CLIENT_RESPONSIVE_QUERY` works. A `CLIENT_TRANSFORM` with a `STATE_BINDING` worked as the default value and as a query value. [TEST]
 
 Chapters 4 and 7 describe the layout JSON.
@@ -4703,10 +4786,13 @@ A browser zoom above 125% makes UI Builder itself hard to use. [VID NxDBVxHlNJU 
 | `sys_store_app.update_available` can stay `true` after a Store update (16.9.7). | [PDI] |
 | An update set preview and commit do not check `payload_hash`, row order or the JSON in `sys_ux_macroponent.composition`. | [TEST] |
 | A page whose `layout` has no `version` key is blank at runtime. | [TEST] |
+| A page with a `CLIENT_RESPONSIVE_QUERY` that has no `value` key is blank at runtime, with an empty console (test OPS-1, 16.17.1). | [TEST] |
+| `sys_ux_client_script_include.script` has a maximum length of 8,000 in the dictionary, but a script of 151,663 characters was stored whole and runs. | [TEST AD2027] |
+| A browser gives one site 5 MB of `localStorage`. The menu copies of the shell can fill it (16.11.6). | [TEST] |
 | Opening an experience in UI Builder can create `chrome_header` and `chrome_footer` rows in the selected application. Opening a generated experience that holds both rows wrote nothing. | [TEST] |
 | `sys_policy` is a free string. Dirty values exist. | [PDI] |
 | "Look up multiple records" has a default `limit` of 1000, capped by `glide.graphql.gliderecord.maxResults.limit`. | [PDI] |
-| `sys_package` and `sys_store_app` cannot be read through the Table API on the PDI (HTTP 403). | [PDI] |
+| `sys_package` and `sys_store_app` cannot be read through the Table API on the PDI (HTTP 403). `now-sdk query` gets 403 for `sys_store_app` and `sys_plugins` too (test PV110-T10). | [PDI] [TEST] |
 
 ### 16.18.3 Limits stated by speakers
 
@@ -4801,6 +4887,18 @@ The list is useful for tests: each item is a place where a round trip can fail.
 |---|---|
 | A simple list refreshed only on the second refresh request. | [VID bv0gbgIizDc 31:42] |
 | Stale client state after a save carried over into the next record. | [VID bv0gbgIizDc 33:20] |
+| A chart shows only its title, because the `localStorage` of the browser is full (tests OPS-1 and PV110-T13, section 16.11.6). | [TEST] |
+| A modal opens twice, one window over the other, when a script opens a window that is open already (test OPS-1; chapter 6, section 6.6.2). | [TEST] |
+| A viewport says "No content available." when its sub-page has a second `sys_ux_screen` row with another parent, or when a modal opens it with a direct `MODAL_SELECTED` target (test OPS-1; chapter 6, sections 6.11.4 and 6.11.7). | [TEST] |
+| The unsaved mark of a tab stays after a save, when another component than the first one clears it (test OPS-1; chapter 6, section 6.11.9). | [TEST] |
+| A page showed the wrong part for a moment, before its first data arrived. The game now starts with the state value "unknown", shows a loader and has a time limit (test OPS-1). | [TEST] |
+| The side menu of the shell draws a moment after the page and moves the page by 46 px (test OPS-1). | [TEST] |
+| A page stays at "Loading..." with an empty console, because a component has the `elementId` `root` (chapter 4, section 4.4.3). | [TEST AD2027] |
+| An icon name that does not exist draws nothing. The console has `TypeError: Cannot read properties of undefined (reading 'default')` from `nds-bundle` (chapter 7, section 7.4.6). | [TEST AD2027] |
+| The first change of page after a fresh load writes `Request failed with status code 500` in the console, from a POST to `/api/now/uxf/page/hydrate`. The new page loads its data all the same. Stock experiences give the same 500 (chapter 2, section 2.19). | [TEST AD2027] |
+| A portal page of a browser whose sign-in has ended shows one red line, "403: You do not have permissions to access this page.", and no sign-in page (chapter 15, section 15.10.2). Seen in one browser. | [TEST AD2027] |
+| A new picture under an old theme asset does not show (chapter 11, section 11.13.7). | [TEST AD2027] |
+| A text in a Custom modal keeps an old value when one script closes the modal and changes the state. `preserveState` `true` in the request that opens it stops this (chapter 7, section 7.14.5). | [TEST] PV110-T13, second run; PV110-PROBE |
 | Handlers on the data resource completed event did not fire reliably. `setState` from fetched data logged empty. | [VID PwZLd2phUZQ 51:00] |
 | A loading indicator never cleared when "Operation succeeded" did not fire. | [VID _-g5xakHve4 21:03] |
 | Link to destination in form mode dropped parameters. | [VID Y8gfGxmj-zM 42:00] |
@@ -4926,6 +5024,13 @@ These rules follow from the evidence in this chapter.
 71. Keep `sys_ux_page_registry.path` at 2 parts or fewer, and write one registry per app config. A commit does not run "Check base url path depth" or "Disallow >1 page registries per UX App" (test UIBT-201, section 16.4.11). A 3-part path gives "Page not found". [TEST]
 72. Never rely on "Reapply Changes" to restore a customization. It applies the vendor file again (test UIBT-202, section 16.9.18). [TEST]
 73. Expect a variant copy made by "Duplicate" to own copies of the `sys_ux_addon_event_mapping` rows of its source, with `sys_package` = `global` (test UIBT-202, section 16.9.3). [TEST]
+74. Put `default` and `queries` of a `CLIENT_RESPONSIVE_QUERY` inside `value` (test OPS-1, section 16.17.1). [TEST]
+75. After a blank page with an empty console, read `syslog` before you change the page (test OPS-1, section 16.14.2). [TEST]
+76. Ship the `sys_scope_privilege` rows that a full run made on the development instance (test OPS-1, section 16.5.4). [TEST] Keep their sys_ids, or delete them before the install. [TEST AD2027]
+77. Search the build for `action="DELETE"` before each Fluent install (test OPS-1, section 16.3.5). [TEST]
+78. Before you call an empty chart a fault of the page, check the `localStorage` of the browser (tests OPS-1 and PV110-T13, section 16.11.6). [TEST]
+79. Never write the `elementId` `root` (section 16.14.2). [TEST AD2027]
+80. Do not expect a second install to change the rows of an own data table. Write them with a script, and look for `disposition` = 9 (chapter 13, section 13.10.5). [TEST AD2027]
 
 ## 16.21 Open questions
 
@@ -4974,7 +5079,7 @@ These rules follow from the evidence in this chapter.
 | 41 | Why did a commit store `sys_security_acl.decision_type` = `allow` and `sys_app.license_model` = `none`, which the payloads lack, when test UIBT-104 found that a commit applies no dictionary default? | ANSWERED [TEST] for `sys_security_acl.decision_type` (test UIBT-F2): the commit stores it empty. The script action "Update ACL default decision_type" (event `loader.tables.processed`) sets `allow` about 10 seconds later with `GlideMultipleUpdate`. Open for `sys_app.license_model`: not looked into. [UNSURE] |
 | 42 | Does an old event mapping to a "[Deprecated]" event row still fire? What does a UI Builder Save do to it? | Not tested (16.9.16). [UNSURE] |
 | 43 | Can an update set XML with `<sys_policy>read</sys_policy>` make a custom page read-only in UI Builder? | ANSWERED [TEST] for the Table API and the classic form (test UIBW-03): the commit stores `read`, and a later Table API write gets HTTP 403. Test UIBT-201 opened such a row in UI Builder: no read-only banner shows (16.8.3). [TEST] A second commit with an empty `sys_policy` does not remove the value. [TEST] Open: any way to remove the value, and what a UI Builder Save does on the row. [UNSURE] |
-| 44 | Why did the Workspaces menu of a running session stay stale for hours in test UIBT-11 and refresh after one reload in test UIBT-143? | Cause not known. [UNSURE] |
+| 44 | Why did the Workspaces menu of a running session stay stale for hours in test UIBT-11 and refresh after one reload in test UIBT-143? | Cause not known. In round 2 of test PV110-T7 a full browser storage was the likely cause (chapter 9, section 9.11). [UNSURE] |
 | 33 | What do `glide.uxf.minimum_content_client_cache.enabled`, `glide.uxf.lib._restricted_.ux_scripts.allow_compat_mode` and `glide.uxr.prefetch.limit.max` control? | Names and values only. [UNSURE] |
 
 The import tests of this project ran on 2026-11-27. Their files are in `tests/import/`. [TEST]

@@ -1,8 +1,8 @@
 # UI Builder Transpiler
 
-> **Work in progress.** The tested transpiler prompt (v1.9) is in `prompt/`. It passed all 29 construct test runs, but it is new and still has known small problems. This repository also holds the research it is built on: a detailed monograph about UI Builder, two catalogues and the tests behind them.
+A prompt that lets a language model write ServiceNow UI Builder pages from a plain description, as records you can import or install. The research behind it is here too: a detailed monograph about UI Builder, two catalogues and the tests.
 
-This project is building toward a prompt that lets a language model write ServiceNow UI Builder pages from a plain description, as records you can import. What is here now is the research it will stand on.
+**Version 1.10** (2026-12-25) is in `prompt/`. In its last test round it passed all 30 runs with no hand fix, and two of those runs are a small playable game that a fresh model wrote from the prompt alone. It still has known small problems; its README lists them.
 
 This is an independent, personal project. It is not affiliated with ServiceNow, and ServiceNow does not endorse or support it. Its author is not currently affiliated with ServiceNow. "ServiceNow", "UI Builder", "Next Experience" and "Workspace" are trademarks of ServiceNow, Inc.
 
@@ -16,7 +16,7 @@ This is an independent, personal project. It is not affiliated with ServiceNow, 
 - **The tests** (`tests/uibt/`). Each test has a `result.md` that says what was done on the instance and what came back. The chapters cite these results.
 - **Diagrams and screenshots** (`diagrams/`, `images/`).
 - **Scripts** (`scripts/`) that build the book and generate some appendices.
-- **The prompt** (`prompt/`). Version 1.9, with its rule list, its tools and the test results. Its README says how to use it.
+- **The prompt** (`prompt/`). Version 1.10, with its rule list and its tools. Its README says how to use it. The test results are in `tests/prompt-v1/` to `tests/prompt-v1.10/`.
 
 ## Where the facts come from
 
@@ -28,7 +28,7 @@ When a video and a test disagree, the book follows the test.
 
 ## The finding that makes a transpiler possible
 
-ServiceNow's Fluent SDK can create a workspace, its menus and its audiences from code. Nothing in the SDK describes what is on a page. The tests show that a full page can still be written three ways: through the REST Table API, as update-set XML, and as Fluent `Record()` rows. Chapter 18 explains this and collects the notes for the future prompt.
+ServiceNow's Fluent SDK can create a workspace, its menus and its audiences from code. Nothing in the SDK describes what is on a page. The tests show that a full page can still be written three ways: through the REST Table API, as update-set XML, and as Fluent `Record()` rows. Chapter 18 explains this and collects the notes that the prompt was made from.
 
 ## Reading the book
 
@@ -40,7 +40,9 @@ zsh scripts/build.sh
 
 Some appendix generators read raw data from the instance that is not published here. They are kept as a record of how the appendices were made.
 
-## Related project
+## Related projects
+
+[Ops Floor](https://github.com/talbert/ops-floor): a whole game about IT service management, built from native UI Builder parts. Version 1.10 of the prompt holds what that build taught.
 
 [Flow Designer Transpiler](https://github.com/talbert/flow-designer-transpiler): the same idea for Flow Designer flows. That prompt exists and is tested.
 
@@ -64,7 +66,7 @@ It stops a commit that holds home folder paths, unknown instance names, user nam
 
 ## Credits
 
-Research and writing by Anthropic's Claude models, Claude Fable 5.2 and Claude Opus 5.5, with research agents, for Craig Talbert, who directed the work.
+Research and writing by Anthropic's Claude models, Claude Fable 5.2, Claude Opus 5.5 and Claude Opus 5.6, with research agents, for Craig Talbert, who directed the work.
 
 ## Licence
 

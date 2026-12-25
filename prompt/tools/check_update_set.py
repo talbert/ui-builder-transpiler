@@ -17,6 +17,7 @@ Exit code: 0 clean (notes allowed), 1 warnings, 2 errors.
 """
 import argparse, json, os, re, sys
 import xml.etree.ElementTree as ET
+sys.dont_write_bytecode = True  # leave no __pycache__ in the prompt folder
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uiblib as U
 import check_page as CP

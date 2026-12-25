@@ -170,7 +170,7 @@ This table holds one row per property of a custom element. It extends `var_dicti
 | `sys_ux_lib_component_attr.mandatory`, `.read_only` | Dictionary flags. | `false` [SHARE] |
 | `sys_ux_lib_component_attr.model_id` | A document ID field that the table inherits from `var_dictionary`. Older sets fill it with the component sys_id. | filled [SHARE], empty on the ten `now-button` rows [PDI] |
 
-The `now-button` component has ten rows on our instance. Their `element` values are `label`, `variant`, `size`, `disabled`, `active`, `icon`, `animatedIcon`, `tooltipContent`, `configAria` and `landmark`. [PDI] A Button with no `variant` in `propertyValues` renders outlined, and UI Builder shows Variant "Secondary" for it, so the default is `secondary` (prompt v1.4 test T11/C, `tests/prompt-v1.4/T11/C/result.md`). [TEST] A Button `tooltipContent` is drawn in the SEISMIC-HOIST overlay. While the pointer rests on a button in a stack, its tooltip covers the button just above it, and a click there with no pointer move hits the tooltip, not the button (prompt v1.5 test T11, `tests/prompt-v1.5/results-T1-T2-T11.md`). [TEST] An Input whose value is bound to a client state shows empty again on the next modal open after a script clears that state (prompt v1.5 test T4, `tests/prompt-v1.5/results-T4.md`). [TEST] The prompt v1.8 test T4 showed the other side: if nothing clears the state, the Input in a Custom modal is still empty when the modal opens again, but the client state keeps the last text. Clearing the empty field, or typing a character and deleting it, sends no `NOW_INPUT#VALUE_SET`. So a second Save with an empty field sent the old text and made a second incident on both paths (`tests/prompt-v1.8/results-T4.md`). [TEST] After a create, clear the state (or bind the Input `value` to it and clear it). [TEST] Prompt v1.9 test T4 (2026-11-30, UI Builder 30.1.12) tested the open side too, on both paths: the first target of the open button was a "Set client state parameter" that set `shortDescription` to "", and the Input `value` was bound to that state. The field and the state were empty at every open, also after the user typed text and closed the modal with X, so an empty Save made no incident (`tests/prompt-v1.9/results-T4.md`).
+The `now-button` component has ten rows on our instance. Their `element` values are `label`, `variant`, `size`, `disabled`, `active`, `icon`, `animatedIcon`, `tooltipContent`, `configAria` and `landmark`. [PDI] A Button with no `variant` in `propertyValues` renders outlined, and UI Builder shows Variant "Secondary" for it, so the default is `secondary` (prompt v1.4 test T11/C, `tests/prompt-v1.4/T11/C/result.md`). [TEST] A Button `tooltipContent` is drawn in the SEISMIC-HOIST overlay. While the pointer rests on a button in a stack, its tooltip covers the button just above it, and a click there with no pointer move hits the tooltip, not the button (prompt v1.5 test T11, `tests/prompt-v1.5/results-T1-T2-T11.md`). [TEST] An Input whose value is bound to a client state shows empty again on the next modal open after a script clears that state (prompt v1.5 test T4, `tests/prompt-v1.5/results-T4.md`). [TEST] The prompt v1.8 test T4 showed the other side: if nothing clears the state, the Input in a Custom modal is still empty when the modal opens again, but the client state keeps the last text. Clearing the empty field, or typing a character and deleting it, sends no `NOW_INPUT#VALUE_SET`. So a second Save with an empty field sent the old text and made a second incident on both paths (`tests/prompt-v1.8/results-T4.md`). [TEST] After a create, clear the state (or bind the Input `value` to it and clear it). [TEST] Prompt v1.9 test T4 (2026-11-30, UI Builder 30.1.12) tested the open side too, on both paths: the first target of the open button was a "Set client state parameter" that set `shortDescription` to "", and the Input `value` was bound to that state. The field and the state were empty at every open, also after the user typed text and closed the modal with X, so an empty Save made no incident (`tests/prompt-v1.9/results-T4.md`). Test PV110-T4 saw the same on both paths. [TEST] This does not help when the user deletes the text while the modal is open: section 7.4.4 has that case and the way out. Section 7.14.5 tells why the Input is empty when the modal opens again.
 
 A choice property is still `internal_type = string` here. The list of choices lives only in `sys_ux_macroponent.props`. [SHARE] The package source of the command line tool gives the rule. The tool writes `internal_type` = `boolean` when the `fieldType` is `boolean`. It writes `string` for every other `fieldType`. It sets `max_length` to 255. [NPM]
 
@@ -1125,8 +1125,23 @@ Notes from the videos.
 - Stylized text gives full control: the HTML tag and its own CSS. It does not take mixed content, such as text plus an icon. [VID ak2cGXClaJ0 17:17] It has no click event. [VID f9LgeUoMEE0 3:14]
 - A Stylized text with no `tag` renders as `h1`. [TEST] In prompt v1.3 test T3 (2026-11-30), path A set no `tag`, so the body text was larger than the Heading above it. Path C set `tag` `p`, and the text rendered as `p`. So set `tag` (for example `p`) for body text. The detail is in `tests/prompt-v1.3/T3/A/result.md` and `tests/prompt-v1.3/T3/C/result.md`.
 - One report: an emoji in the text of a Stylized text component made the page load blank in the editor. The run-time page was fine. A revert of the macroponent version did not help, because a client script of the page (`sys_ux_client_script`) set the emoji again. The thread names the support article KB0967338, which we did not read. [COMM] ([thread](https://www.servicenow.com/community/developer-forum/ui-builder-page-corrupted-please-help-me-recover-it/m-p/1863875), 2022 to 2023, with replies of a ServiceNow employee) Test UIBW-09 did not reproduce it on UI Builder 30.1.12. [TEST] A Stylized text with the literal "Literal emoji: 😀 🚀 ❤️ 👨‍👩‍👧 end" was written with the Table API. A second one got an emoji text from `api.setState`. The row read back with every emoji intact. The runtime showed both texts. The editor opened with no repair prompt, and the stage showed the emoji. Test UIBS-41 closed the open part: it typed "UIBM X3 emoji 🐶✅ café" in a Heading label in the editor and saved in UI Builder. [TEST] The builder kept the text intact in the `TRANSLATION_LITERAL` `message` and in `required_translations`, and the runtime showed it. The report is from 2022 to 2023 and may be out of date.
+- The `css` of a Stylized text takes real CSS rules, and it can change while the page runs. Test OPS-1 (2026-12-24), a native game of many pages on dev435256, showed this in desktop Chrome. [TEST]
+    - A rule needs its own selector, such as `p { color: #1a1a1a; }` for `tag` `p`.
+    - The first rule wins. The component puts its prefix before the first selector only. So put each property that matters in the first rule. A second `p` rule can only add properties that the first one does not set.
+    - These parts draw: `@keyframes` and `animation`, transforms, gradients, shadows, `::before`, `::after`, `clip-path`, `mask`, `:host`, a background with an SVG data URI and `prefers-reduced-motion`. With `pointer-events: none` a click goes through to the part below.
+    - A binding to client state works, and so does a binding to the item of a repeater (section 7.11.3).
+    - A new text in `css` replaces the old one. A running animation starts again only when its **name** changes.
+    - Start the text with a `p` rule. A first rule with `:host` or `@keyframes` gets the prefix `div ` and is lost. So `div p` is the real first rule, and it is stronger than a later plain `p`. [PDI]
+    - One component can draw three pictures: `p::before`, `p::after` and `:host::after`. A long `box-shadow` list in `em` draws many square dots, for example `3em 2em #ff8a65,3.25em 2em #ff8a65`. A fish of about 60 dots was one component. [TEST PONDLIGHT]
+    - A `font-size` on `:host` is overruled by the page. Put it on `p` or on `:host::after`. It can be a custom property that a Container above sets, such as `font-size:var(--u)` (section 7.7.4). [TEST PONDLIGHT]
+    - `h1 { font-size: 14px; }` gave 32 px with `tag` `h1`. The component has a stronger rule of its own, `:host h1`. `h1:not(.none) { font-size: 14px; }` gave 14 px. [TEST AD2027]
+    - A pause that also holds css animations: add `div p,div p::before,div p::after,:host::after{animation-play-state:paused!important}`. [TEST PONDLIGHT]
+    - For less movement, write `div p` inside the media query, because of the first rule: `@media (prefers-reduced-motion:reduce){div p{animation:none}}`. Test PONDLIGHT has this text, but nobody turned the system setting on. [UNSURE]
+    - `configAria` with `{"aria-live":"polite"}` puts `aria-live` on the tag, for a text that changes. [TEST PONDLIGHT] Nobody listened with a screen reader. [UNSURE]
+    - Text that is higher than its box makes the component a stop for the Tab key, and it then takes the mouse press away from a card around it. We read this in the code. We did not see it. [UNSURE]
 - Rich text renders an HTML value. The editor has **Edit HTML**. The value can also be bound to a field. [VID qZfch57NrbY 23:55] A debug trick binds the HTML to `JSON.stringify(api.state)`. [VID NjvDtO5U8X0 24:38]
 - A Text link with a filled link property makes the browser load a new page. Leave the link empty to handle the click with an event handler. [VID SAydCzulFzk 1:35]
+- A Heading adds space below its text. With `level` 1 it was 54 px high for 30 px of text, so 24 px came below the text, on top of the `gap` of the layout (tests PV110-T2 and PV110-T5, round 2). [TEST] The property `hasNoMargin` was not set, and its default is `false`. Nobody tried `true`. [UNSURE]
 
 ### 7.4.3 Buttons
 
@@ -1143,6 +1158,10 @@ Notes from the videos.
 The Button has one event. Its label is "Button clicked". [PDI] [VID Akpc0xarW6s 53:30] On a page the source event is `sn_button.NOW_BUTTON#CLICKED`. It is the most used source event in the Share sample, with 52 uses. [SHARE]
 
 The `variant` chooses which theme values the button uses. The theme defines what the values mean. [VID 3KDrbJK25FA 51:21] Do not put two primary buttons on one screen. [VID ak2cGXClaJ0 35:13] A later release adds the AI variants. [VID CwGXfXsxQdU 4:42]
+
+The colours of a button can also change in one part of a page, with no theme. Section 7.7.4 has the way. [TEST PONDLIGHT]
+
+A Button in a flex column does not stretch. Its host element fills the row, but the button that the user sees keeps its own size: 43 by 32 px for the labels "+" and "−" (test PV110-T2, round 2). [TEST]
 
 Button iconic is a clickable icon. The Icon component is not clickable. [VID Lmdcura6wz4 40:12]
 
@@ -1187,6 +1206,23 @@ Behaviour notes.
 - "Input value set" fires when the field loses focus. [VID D_1qP3bbP34 17:44] The stored label of `NOW_TEXTAREA#VALUE_SET` is "Focus moved". [PDI]
 - A button can sit in the `end` slot of an Input. [VID qZfch57NrbY 27:19]
 - The out-of-box Form component handles mandatory fields. A form built by hand from inputs must do it with handlers. [VID Pp3uUdTHtQ0 5:44]
+- `NOW_INPUT#INPUT` of an Input comes a moment after the last letter. In test OPS-1 a quick press on a button found the old text. [TEST] The code waits 250 ms after the last key. [PDI] The event of the Enter key brings the text itself. For a button, look at the state again after about 600 ms, or map `VALUE_SET` to the state. In test PV110-PROBE a page that mapped only `INPUT` refused good text when Save was pressed at once. With `VALUE_SET` the same press saved the full text. [TEST]
+- **A required Input that the user empties sends no `NOW_INPUT#VALUE_SET`** (test PV110-T4, `tests/prompt-v1.10/T4/A/result.md`). [TEST] When the user leaves the empty field, it sends `NOW_INPUT#INVALID_SET` with `{value: true, fieldValue: ''}` and `NOW_INPUT#INPUT` with `{fieldValue: ''}`. With text, leaving the field sends `INVALID_SET` with `{value: false}` and then `VALUE_SET`. So a page that maps only `VALUE_SET` to its state keeps the deleted text. The field said "Field is required", and Save still made an incident with the old text, on both paths. The rule in the code: the field sends `VALUE_SET` only when its property `invalid` is false and the text is not the present `value`. A required empty field is invalid. (Test PV110-PROBE read this and saw it in the events.) [PDI] [TEST]
+- **The way out: `manageInvalid` `true` and `invalid` `false`.** Keep `required` `true` and the one mapping of `VALUE_SET` to the state. The component then does not set `invalid` itself, so `VALUE_SET` comes also with an empty text. [PDI] [TEST] Test PV110-PROBE tried this form with typing, deleting, cut and paste, a double click on Save and a modal that opens again. Save never sent a deleted text. Round 2 of PV110-T4 used the form on both paths, and it held. [TEST] The JSON is below this list.
+    - The star of a required field stays. The red line "Field is required" does not come, so the Save script must check for an empty text and tell the user.
+    - Text that breaks `pattern`, `minlength` or the `type` then also comes as `VALUE_SET`. The Save script must check it. We read this in the code only. [PDI]
+    - Do not bind `invalid` to a state such as "please fill this". By the code, `VALUE_SET` then stops again. [PDI] Not tested. [UNSURE]
+    - Three other forms also stopped the fault: a mapping of `INVALID_SET` with its `fieldValue`, alone or beside `VALUE_SET`, and `required` `false`. With `INVALID_SET` the red line comes and moves Save by about 12 px in a modal and 25 px on a page. With `required` `false` there is no star. `VALUE_SET` and `INPUT` together failed: after a pause of one second and a delete, Save sent the deleted text. [TEST]
+- **Textarea has the same rule, the same 250 ms and the same way out** (test PV110-PROBE). It sends `VALUE_SET` each time the user leaves it, also with no change. [PDI] [TEST] Input URL and Input password have the rule of Input in the code. [PDI]
+- An Input URL sends each letter 5 to 23 ms after the key press (test OPS-1). [TEST] It shows "URL is invalid" when the field loses focus. To use it for free text, set `manageInvalid` `true`, `invalid` `false`, `manageValue` `true` and an empty `value` from the first draw. The message then stayed away. [TEST] In a hidden Container it hears letter keys for the whole page (chapter 6, section 6.19.11). [TEST PONDLIGHT] It loses the focus when `value` changes from outside, also when the new value is the typed text. [TEST AD2027]
+- An item of `pills` in a Pill list has the keys `pillText` and `pillValue`: `[{"pillText":"DNS","pillValue":{"id":"dns"}}]`. We read this in the code and in stock rows. In test OPS-1 the keys `label` and `value` drew nothing and gave no message. [PDI] [TEST]
+
+The three properties of a required Input or Textarea that also reports an empty text (test PV110-PROBE): [TEST]
+
+```json
+{"required":{"type":"JSON_LITERAL","value":true},"manageInvalid":{"type":"JSON_LITERAL","value":true},
+ "invalid":{"type":"JSON_LITERAL","value":false}}
+```
 
 ### 7.4.5 Date and time
 
@@ -1219,7 +1255,52 @@ Notes from the videos.
 - The Image source can be the name of a row in `db_image`. [VID BCwtz3Mdm4I 6:35] It can be the display value of an image field of a record. [VID mxQ0GZDhIWA 32:36] `fit` set to `contain` fixes a distorted image. [VID Lmdcura6wz4 21:46]
 - A later icon picker shows a searchable grid of about 1,400 icons. A custom icon can come from `db_image`, a URL or an upload. [VID A1Cun1VSUAY 29:30]
 - An Avatar shows the user name only when no picture exists. It falls back to initials, then to a default icon. Bind the image source to `@context.session.user.avatar`. [VID 6V12VjlKQB4 5:43] [VID 0rrF2l8OVZ4 0:10] A shadow from the Styles tab draws around the square box of the Avatar, not around the circle. [VID U0ypBJ72syQ 34:00]
+- **An icon name that does not exist draws nothing.** The place stays empty, and the console shows `TypeError: Cannot read properties of undefined (reading 'default')` from `nds-bundle`. After a change of the name the message was gone. [TEST AD2027] These names drew nothing: `chart-bar-outline`, `chart-bar-fill`, `gauge-outline`, `gauge-fill`. These are drawn: `sliders-outline`, `comment-outline`, `eye-outline`, `star-outline`, `circle-question-outline`, `circle-check-outline`, `play-outline`, `address-card-outline`. To test a name, make a `now-icon` element in the browser console, set `icon`, wait half a second and look for an `svg` in its `shadowRoot`.
 - The iFrame can embed an external application, a Service Portal page or a UI page. Speakers say it has limits. [VID 94NunUG9KyE 3:12] [VID sOQzachwvCc 13:51] The option "Disable sandbox" is for testing only. [VID o3B0rATfERI 0:50]
+
+Two media components have rules of their own (tests OPS-1, PONDLIGHT and AD2027).
+
+- **Animation** reads `src` one time, with a GET, when it comes into the page. `src` must be an address on the server that gives Lottie JSON. A `data:` address and an object do not work, and a new `src` later is not read. A GET route of our own Scripted REST API worked. It must stream the JSON, because a body inside `result` does not work. To play again, put the component in a repeater, empty the list, wait (300 ms was enough) and fill it again. [TEST] A component that starts hidden never reads its file. We read that in the code.
+- **Audio player** takes a list with one entry in `sources`, and `autoplay` must be `true`. It plays its first source when the page loads, so start with an empty list. The same address a second time plays nothing. The event `PLAYED` came 8 to 23 ms after the change. The controls always draw. A hidden Container of 1 by 1 pixel took them off the screen. [TEST] Nobody checked the sound by ear.
+
+**Sound with no file (tests PONDLIGHT and AD2027).** The Audio player also takes a WAV file as a `data:audio/wav;base64,...` address, which a client script can make. [TEST PONDLIGHT] [TEST AD2027] The value of `sources`:
+
+```json
+{"sources": {"type": "STATE_BINDING", "binding": {"address": ["sound", "bar_a"]}},
+ "muted": {"type": "STATE_BINDING", "binding": {"address": ["pond", "hush"]}},
+ "autoplay": {"type": "JSON_LITERAL", "value": true}, "loop": {"type": "JSON_LITERAL", "value": false}}
+```
+
+```js
+api.setState('sound', ({ currentValue }) => ({ ...currentValue, bar_a: ['data:audio/wav;base64,' + base64] }));
+```
+
+- Six players worked beside each other, and a sound started 10 to 20 ms after the state change. [TEST PONDLIGHT] Three players used in turn played six short sounds that came 100 to 127 ms apart. [TEST AD2027]
+- Put exactly one address in `sources`. [PDI] To play the same sound again in one player, make the address different: PONDLIGHT adds two empty samples every second time.
+- For music with no gap, use two players in turn, and let each file hold the end of its last notes.
+- A change of `muted` from `true` to `false` sets the volume to 0.5. [TEST PONDLIGHT] So start all players with `muted` `true`, or the first mute makes the game quieter.
+- With more than one player on a page, `ENDED` can come from the wrong one. Use the clock. [PDI]
+- When the browser refuses to play, no event says so. Send no sound before the first press of the user. [PDI]
+- A client script has `Uint8Array`, `Int16Array` and `Float32Array`. It has no `btoa`, `ArrayBuffer`, `DataView` or `Blob`, so use `bytes.toBase64()` where the browser has it, and a small table of letters where it does not. [PDI]
+
+**Animation with no file is a press area of any shape.** [TEST PONDLIGHT] With `src` and `tokenId` `null` the component draws nothing, but it still sends `NOW_ANIMATION#CLICKED` and `#MOUSEENTER`. A Container and a Stylized text send no such event. `clip-path` gives the shape:
+
+```json
+{"definition": {"id": "95c91c4fa935c3d03e917ef1b59428f8", "type": "MACROPONENT"}, "elementId": "push_0",
+ "propertyValues": {
+   "src": {"type": "JSON_LITERAL", "value": null}, "tokenId": {"type": "JSON_LITERAL", "value": null},
+   "autoplay": {"type": "JSON_LITERAL", "value": false}, "loop": {"type": "JSON_LITERAL", "value": false},
+   "configAria": {"type": "JSON_LITERAL", "value": {"aria-label": "Push east"}}},
+ "styles": {"default": {"position": "absolute", "inset": "0", "z-index": "5", "display": "grid",
+   "clip-path": "polygon(50% 50%, 100% 16.86%, 100% 83.14%)", "cursor": "crosshair"}}}
+```
+
+- A press showed on the screen after 18 to 49 ms. [TEST PONDLIGHT]
+- Write `display: grid`, or the area is 0 px high. [PDI]
+- It is no stop for the Tab key, so give the keyboard another way. [PDI]
+- Put `pointer-events: none` on all pictures around it.
+- One script can serve all areas: read `event.elementId`. No event gives the place of the pointer. The only part found that does is Digital signature (`a6ea4fda0322e28d4fea13b7fd07e14b`): its event `SIGNED` holds all points of the line. [PDI]
+- **Mouse or finger.** No stock event says which one it was. On a tap the browser sends enter and click together. So the game reads a click less than 40 ms after an enter as a tap. Two enters with no click between them come only from a mouse. This worked with taps that a script made. [TEST PONDLIGHT] A real finger was not tried. [UNSURE]
 
 ### 7.4.7 Indicators and messages
 
@@ -1233,7 +1314,7 @@ Notes from the videos.
 | Skeleton Loader, Loader Custom, Skeleton Loader Custom | `now-loader-skeleton`, `now-loader-custom`, `now-loader-skeleton-custom` | not read | not read | not read |
 | Empty state | `now-template-message-empty-state` | `6f51fcc407363e5a52ac464315713ee9` | `illustration`, `alignment`, `heading` (default `{"label":"No results found"}`), `content`, `actions` | `NOW_TEMPLATE_MESSAGE_EMPTY_STATE#ACTION_CLICKED` |
 | Message | `now-message` | `65d619a5a400c5a4d564a31dd96917d2` | `alignment` | none. Slots `media`, `message`, `actions`. |
-| Confirmation message | `now-confirmation-message` | not read | not read | not read |
+| Confirmation message | `now-confirmation-message` | `71f1d86e8da97cc031fc30e03896cbe1` | `header`, `caption`, `moreInfo`, `icon`, `iconStatus`, `headerLevel`, `headerStyle`, `resolution`, `primaryActionLabel`, `secondaryActionLabel` | `NOW_CONFIRMATION_MESSAGE#PRIMARY_CLICKED`, `#SECONDARY_CLICKED` |
 | Stepper | `now-stepper` | `e72c75f648cda0becbd28db9a44b569f` | `items`, `selectedItem`, `manageSelectedItem`, `hideNumbers`, `showCompletedCount`, `readonly`, `size`, `labelPosition` | `NOW_STEPPER#SELECTED_ITEM_SET` (payload `value`, `item`), `#NEXT_PAGE_BUTTON_CLICKED`, `#PREVIOUS_PAGE_BUTTON_CLICKED` |
 | Pagination control | `now-pagination-control` | `63ea66b3c5a122819f729b7254789c34` | `total` (default 100), `pageSizes` (default `[10,20,50,100]`), `selectedPage`, `manageSelectedPage`, `selectedPageSize`, `manageSelectedPageSize`, `pageControlType` (`buttons`, `input`), `visiblePages` | `NOW_PAGINATION_CONTROL#SELECTED_PAGE_SET`, `NOW_PAGINATION_CONTROL#SELECTED_PAGE_SIZE_SET` |
 | Breadcrumbs | `now-breadcrumbs` | `9c2e48402c6c25d281faeb20637f6106` | `items`, `delimiter`, `overflow`, `overflowMenuPosition` | `NOW_BREADCRUMBS#ITEM_CLICKED` |
@@ -1241,11 +1322,13 @@ Notes from the videos.
 
 The Alert `action` takes a type. One video lists the types dismiss, acknowledge and open. [VID xicFF1k6teg 4:05] A blank link label and link address hide the link button. [VID lKjAbBT5c5M 0:24]
 
-A speaker says of the Pagination control: "not just going to set up pagination for you, it's just going to help you control it". [VID FSf0qUo4qPQ 45:18] The page must feed the page number back to its data resource.
+A speaker says of the Pagination control: "not just going to set up pagination for you, it's just going to help you control it". [VID FSf0qUo4qPQ 45:18] The page must feed the page number back to its data resource. `selectedPage` counts from 0, so the `offset` of a look-up is `selectedPage` times the page size. We read this in the definition. [PDI]
+
+The `header` of a Confirmation message is one line and cuts a long text. The `caption` wraps (test OPS-1). [TEST]
 
 Typical Stepper items, reconstructed from a video: `[{"id":"1","label":"New"},...]`. [VID wdnDuwHvdak 0:50] [UNSURE]
 
-Dynamic styling is limited. So builders use a component whose look is a property, such as the `color` and `icon` of Highlighted value. [VID BGqsCO4YC9M 43:14]
+Dynamic styling is limited. So builders use a component whose look is a property, such as the `color` and `icon` of Highlighted value. [VID BGqsCO4YC9M 43:14] A second way is the `css` property of Stylized text, which takes a binding (sections 7.4.2 and 7.11.3). [TEST]
 
 ### 7.4.8 Cards, carousel and data sets
 
@@ -1262,6 +1345,32 @@ Dynamic styling is limited. So builders use a component whose look is a property
 | Contact card | `sn-contact-card` | `33d9c57fce38ce281001f4221f2b23e1` | `avatarSrc`, `headingName`, `subHeadingTitles`, `content`, `hideBorder` | none | `SN_CONTACT_CARD#ITEM_CLICKED` |
 
 The Card Base Container sends no event unless `interaction` is `click` or `select`. [VID 2EV9klT590g 23:38] "Selected means it'll maintain its selected state." [VID 2EV9klT590g 23:38]
+
+A Card Base Container can be a large button. Test OPS-1 and the prompt v1.10 tests T13 and T14 (PV110-T13, PV110-T14) used it for the squares of a game. [TEST]
+
+- One press gives one `NOW_CARD#CLICKED`, also when the user clicks the text inside.
+- Tab goes to the card, and Enter or Space then presses it. The card is the only stop for the Tab key. A click with the mouse does not give it the focus.
+- The property `configAria` sets the name that a screen reader says. With a binding it is a `MAP_CONTAINER` at both levels:
+
+```json
+{"configAria":{"type":"MAP_CONTAINER","container":{"button":{"type":"MAP_CONTAINER","container":{
+  "aria-label":{"type":"REPEATER_ITEM_BINDING","binding":{"address":["spoken"],"category":"value"}}}}}}}
+```
+
+Touch and a held key were not tested. [UNSURE]
+
+**The look of a Card Base Container.** [TEST AD2027]
+
+- **It has space inside.** With `size` `sm`, a text of 56 by 56 px in a card of 56 by 56 px stood 16 px to the right and 4 px down. In the `css` of a Stylized text, `p { position: absolute; inset: 0; }` fills the card. With a `z-index` in the same rule, a picture can slide over the cards beside it. Do not write `:host { position: relative; }` there: the box is then the inner one again.
+- **It draws a ground and a frame of its own.** `background: transparent` in the styles of the card changed nothing. These names in the styles of the card take both away, and the focus ring stays:
+
+```json
+{"default": {"--now-card--background-color-alpha": "0", "--now-card--background-color-alpha--hover": "0",
+  "--now-card--background-color-alpha--active": "0", "--now-card--border-width": "0px"}}
+```
+
+- **Cards of one row can have different heights** in a repeater with a `grid` layout. The host fills the row, and the frame inside does not. `{"default": {"display": "grid"}}` in the styles of the card makes the frame as high as the row.
+- **A margin works.** A `margin-bottom` on the card in a list from a repeater gave 8 px between the cards, on both paths (test PV110-T3). [TEST]
 
 A common structure is Carousel, then Repeater, then Card Base Container, then Card Base Header. Text components go in the header slots `identifier` and `metadata`. [VID MtSkyAkJ-a8 0:49] [VID Y8gfGxmj-zM 57:33] The slot names match the `availableSlots` on our instance. [PDI]
 
@@ -1285,6 +1394,16 @@ Three descriptions on our instance point to the bundle. They belong to List, Lis
 The Record list bundle "contains the components necessary to display a list of Glide records, including the header, list, and pagination". [PDI] A page that holds it has nodes named `record_list_header`, `resizable_panes`, `pagination_control` and `record_list_footer_container_1` under the bundle root. [PDI] A list controller on the page feeds them. To change the list, edit the list controller under the data resources. [VID 5c1Jn3ZhxgI 12:28]
 
 The Horizon Design System site says the same in stronger words. [DOC] ([Horizon](https://horizon.servicenow.com/workspace/components/now-record-list-connected)) Three list components are in maintenance only since the Zurich release: `now-record-list-connected`, `now-record-list-connected-related` and `now-record-list-connected-snapshot`. Pages that hold them keep working. New pages should use the record list bundle, with the list type default, Related or Simple. Test UIBW-18 checked the old "List" (`now-record-list-connected`) on UI Builder 30.1.12. [TEST] It is an internal component. The three toolbox rows "List", "List - Related" and "List - Simple" have `sys_uib_toolbox_component.internal_component` = `true`. The editor's own cached component list marks all three `internalComponent: true`. So the toolbox does not offer them. "Record list" (the bundle) is not internal. A hand-made node still works. A node with `definition.id` `66ee7d86e81f696c9f9be19d8424cc0d` and the properties `table`, `query`, `columns` and `limit` rendered a list at run time (`now-record-list-connected` > `now-record-list` > `now-grid`). The editor opened the page with no repair prompt and no warning at page level. The tree showed "List 1". Limit: the node was not selected, so its configuration panel was not read. [UNSURE] Side fact: a second `sys_ux_lib_component` row with the tag `now-record-list-connected` exists with `deprecated` = true; the live row is another one. One of the three still has a use: the sys_id of "List - Simple" works as a widget component in a Fluent `Dashboard()` call (test UIBT-153, chapter 13, section 13.7.3). [TEST]
+
+Two facts from test OPS-1. [TEST]
+
+- **"List menu" is two components.** The row above, `d5119191a4d27b765b12d0b563e00ee6`, is the one with the toolbox label. The preset "List menu" `259c0fea9323ce154fa0d7f25995808e` belongs to another one: `9c14401e25035251d5ea66326d73bdfb` (`sn-now-list-menu`), with the List Controller `5865e308432021105571609dc7b8f23b`. The right pair drew in Chrome. A review found a wrong pair in the source before the install, and the build had given no error. Nobody opened the wrong pair in a browser. [UNSURE] Section 7.10.3 has the rule.
+- **The Presentational List needs a fixed inner shape.** A wrong shape shows "One or more property values are invalid". The code reads the shape below. We did not see it draw. [UNSURE]
+
+```json
+{"columnDefinitions":{"columns":[{"key":"name","label":"Name","type":"string"}]},
+ "rowDefinitions":{"rows":[{"key":"r1","cells":{"name":{"value":"DNS"}}}]}}
+```
 
 Facts about the older list components from the videos.
 
@@ -1325,6 +1444,7 @@ Facts from the videos.
 - An **Edit form** button on a selected form opens Form Builder inside UI Builder. [VID OwlxigbrcMU 35:39]
 - Later releases add features to the Activity Stream. The videos show an Email tab, custom filter sets, a toggle "Expand activity stream items by default" and a "Posted by" filter. [VID PdfKkQXckoU 6:20] [VID _-SpcwCjVpU 24:02] [VID t24x-oH_-j0 11:34]
 - A later record page has a Downloads component for attachments. [VID _-SpcwCjVpU 23:14] The toolbox table of our instance has no row with that label. [PDI]
+- A second, display-only form in test OPS-1 showed the alert "This form has not been configured for Workspace" above its fields. [TEST] Its `view` was empty and the table had only the Default view. That is the likely cause. [UNSURE]
 
 Chapter 8 describes the Form controller and the record page template. Chapter 9 describes the record page of a workspace.
 
@@ -1372,6 +1492,38 @@ Changing the type of a visualization replaces the component. A rename of the old
 
 The Share sample holds three visualization nodes. They use `d24d53f60350de7a652caf3188a46ed2` with the properties `dataSources`, `metrics`, `groupBy` and `chartSize`. [SHARE] These four names are not in the Single score `props` list on our instance. [PDI] Three of them come from the base macroponent (read-only case UIBT-135). [PDI] Single score has 12 props and `extends` = `54d57ebc7ae98192fa8b41659e0753ab`. That row is `sn-par-visualization-base`. It has 103 props, among them `dataSources`, `metrics` and `groupBy`. [PDI] `chartSize` is different. No `sys_ux_macroponent.props` field on the instance declares it. Instance pages still store `chartSize` on nodes. [PDI] It may be a prop of the web component only. [UNSURE]
 
+**A chart written by hand.** Vertical bar, Column, Horizontal bar, Donut, Pivot table, Node map and Timeline drew in test OPS-1. [TEST] This Vertical bar is from test PV110-T13 (`tests/prompt-v1.10/results-T13-T14.md`). It counts the rows of a table for each player, and it drew. [TEST]
+
+```json
+{"dataSources":{"type":"LIST_CONTAINER","container":[{"type":"MAP_CONTAINER","container":{
+   "id":{"type":"JSON_LITERAL","value":"src"},"sourceType":{"type":"JSON_LITERAL","value":"table"},
+   "tableOrViewName":{"type":"JSON_LITERAL","value":"x_906694_uibm_k20_game"},
+   "filterQuery":{"type":"STATE_BINDING","binding":{"address":["chart_query"]}},
+   "allowRealTime":{"type":"JSON_LITERAL","value":true},"isDatabaseView":{"type":"JSON_LITERAL","value":false},
+   "reportSourceSysId":{"type":"JSON_LITERAL","value":null},
+   "label":{"type":"TRANSLATION_LITERAL","value":{"code":null,"comment":"","message":"Games"}}}}]},
+ "metrics":{"type":"LIST_CONTAINER","container":[{"type":"MAP_CONTAINER","container":{
+   "id":{"type":"JSON_LITERAL","value":"m1"},"dataSource":{"type":"JSON_LITERAL","value":"src"},
+   "aggregateFunction":{"type":"JSON_LITERAL","value":"COUNT"},"axisId":{"type":"JSON_LITERAL","value":"primary"},
+   "numberFormat":{"type":"JSON_LITERAL","value":{"customFormat":false}},
+   "label":{"type":"TRANSLATION_LITERAL","value":{"code":null,"comment":"","message":"Games"}}}}]},
+ "groupBy":{"type":"JSON_LITERAL","value":[{"groupBy":[{"dataSource":"src","groupByField":"player","isRange":false,"isPaBucket":false,"isChoice":false}],
+   "maxNumberOfGroups":"ALL","numberOfGroupsBasedOn":"NO_OF_GROUP_BASED_ON_PER_METRIC","showOthers":false}]},
+ "headerTitle":{"type":"TRANSLATION_LITERAL","value":{"code":null,"comment":"","message":"Games per player"}},
+ "showHeader":{"type":"JSON_LITERAL","value":true},"sortBy":{"type":"JSON_LITERAL","value":"value"},
+ "sortByOrder":{"type":"JSON_LITERAL","value":"desc"},"applyDateRange":{"type":"JSON_LITERAL","value":false},
+ "followFilters":{"type":"JSON_LITERAL","value":false},"enableDrilldown":{"type":"JSON_LITERAL","value":false},
+ "colorConfig":{"type":"JSON_LITERAL","value":{"type":"default"}},"extensionType":{"type":"JSON_LITERAL","value":"bar"}}
+```
+
+The node also had `styles` = `{"default":{"height":"320px","width":"100%"}}`. For a choice field, `isChoice` is `true`. Nobody tried which of these keys can go. [UNSURE]
+
+- **The chart reads again when its query changes.** `filterQuery` is bound to client state above. A change of the state made the bar grow from 1 to 2 with no reload (PV110-T13). [TEST]
+- **Charts over time.** Column and Line in OPS-1 have `groupBy` `null` and this `trendBy`: `{"trendByFrequency":"date","trendByMinuteInterval":null,"trendByFields":[{"field":"<date field>","metric":"m1"}]}`. An area or line chart with only one day or one week drew nothing. Use a Column chart, or show a mark for each point. [TEST]
+- **Whole numbers.** Scores showed two decimals (48129.00). This `numberFormat` took them away: `{"customFormat":true,"rounding":"HALF_UP","decimalPrecision":0,"abbreviationEnabled":false,"numberInTooltipsEnabled":true,"thousandSeparatorEnabled":true}`. [TEST] Nobody tried a shorter one. [UNSURE]
+- **A chart that shows only its title.** The local storage of the browser for the instance can be full. In OPS-1 it held 5 MB, of which 4.1 MB was the platform key `headerMenuItems`. The chart writes to local storage, gets a `QuotaExceededError` and stops. The console says "Chart component threw exception" at the warning level only. With the error caught, all charts drew. PV110-T13 met the same case. A chart that failed once stays empty until a reload. [TEST] So test in a clean browser profile before you change the page.
+- **A user who is not an admin sees the chart too.** An impersonated user with only `itil` opened the bar chart in both runs of PV110-T13 and saw the bars of all players (`tests/prompt-v1.10/results-N.md`). [TEST] The storage error was caught in the page, as above. Both tables have an ACL with the operation `report_view` for `itil`. A table without this ACL was not tested, so we do not know if the chart needs it. [UNSURE]
+
 Facts from the videos.
 
 - The configuration has sections for the header and border, the data source, the metric and the group by. [VID WqTcGjG9Gk8 0:48]
@@ -1408,6 +1560,7 @@ Facts from the videos.
 - The Kanban Board needs all its data and actions from the page. A speaker calls this "a heavy lift". [VID PdfKkQXckoU 40:00] Without a handler a dragged card moves back. [VID klm-HJr7KVE 14:05]
 - A Share page sets `laneHeaderTag` to `"sn-vtb-lane-header"`. [SHARE] A video sets the card template to `sn-vtb-card`. [VID lM-swfp8pN8 2:52] On a page the move event is `now-visual-board.NOW_VISUAL_BOARD#CARD_MOVED`. [SHARE]
 - A Kanban lane object has `id`, `title`, `name`, `styles` and `options`. A card object has `id`, `title`, `order`, a lane ID and a `record`. The exact key spellings are not confirmed. [VID klm-HJr7KVE 2:49] [UNSURE]
+- In test OPS-1 a Kanban Board with no `cardTag` drew no card and gave no message. The default of `cardTag` is empty. [TEST] The code and stock rows use `cardTag` `sn-vtb-card`, `laneHeaderTag` `sn-vtb-lane-header` and `loadTagsFromUxf` `true`. A card there has `lane_id`, `order`, `attachments` (a list) and `record`. [PDI] The lane headers also stayed away in the test. The cause is not known, and no corrected board was seen. [UNSURE]
 - Other card keys named in the videos are `options`, `labels`, `users`, `dueDate` and `dueDateDisplayValue`. Speakers disagree on how many keys a card needs. One says seven. Another names three. [VID klm-HJr7KVE 10:02] [VID lM-swfp8pN8 10:57] [UNSURE]
 - Nested comments takes `comments` and `actions` as JSON arrays. A comment carries a sys_id, a date, a text, user details, a reaction flag and `children`. The exact keys are not confirmed. A wrong icon name in `actions` shows an ellipsis icon. [VID O4mu-BL92Yo 15:48] [UNSURE]
 - The Playbook component supports deep links. Wire "update selection" to URL parameters. [VID PMGKlU5Komc 44:30]
@@ -1454,7 +1607,7 @@ These rows have `internal_component = false` on our instance and are not in the 
 - Workspace and chat: Agent chat (`sn-agent-chat`), Collab Chat, Collab Chat Util Menu, Collab Create Chat Modal, Collaborate, Workspace global search tab, Stackable Side By Side Panel, Activity Timer.
 - Email: Email composer, Email composer (mini), Email quick messages, Email viewer.
 - Record side components: Record tags (`sn-record-tags-connected`), Record templates, Form record presence (`now-record-common-record-presence`), Form AI record indicator (`now-tag-line`), Related content, Knowledge content, Recommended Actions.
-- Search: Search facets, Search result preview for Admin Console, AI Search UX Bundle.
+- Search: Search facets, Search result preview for Admin Console, AI Search UX Bundle. A facet of Search facets needs a key `data`, such as `{"count":1,"options":[{"label":"","value":"","count":1}]}`. We read this in the code. With another shape it drew nothing in test OPS-1, with no message. [TEST]
 - Catalog and tasks: Catalog browse, Catalog Wizard, Create change, CAB Meeting.
 - Analytics and tools: App Analytics Center, Usage Insights Funnel, Filter Overview, Predicate Builder, Node map, Comparator, Process Mining - Map, Spreadsheet.
 - Other: Appointment calendar, Digital signature, Feedback, Guest OTP Verification, MFA setup, Schedule Recurrence, Color selector, ServiceNow context menu, PAR Share Dialog, Spacer.
@@ -1573,6 +1726,8 @@ A page stores a layout in two places.
 
 - `sys_ux_macroponent.layout` holds the layout of the root nodes of the page.
 - `overrides.layout` of a container node holds the layout of its children. It has the same shape. [GH]
+
+The second place matters for a Container. It draws an outer and an inner element, and the children stand in the inner one. `gap`, `flex-wrap`, `align-items` and `justify-content` in the node `styles` go to the outer element and do nothing. Write them in `overrides.layout.default.styles` (test OPS-1). [TEST] Chapter 4, section 4.4.7, has the detail.
 
 The top keys of a layout object:
 
@@ -1865,8 +2020,9 @@ The value `"reference":"macroponent"` is the same in every sample. One note read
 
 - When `now_medium` and `now_small` both match, `now_small` wins. [TEST]
 - `max-width` is the only condition that works. Other keys than `min-width` were not tried. [UNSURE]
-- With the auto reflow flags `false` and no `queries`, flex rows become columns at 640 px and below. With the flags `true` they stay rows. The three flags were not split. [TEST]
+- With the auto reflow flags `false` and no `queries`, flex rows become columns at 640 px and below. With the flags `true` they stay rows. That test did not split the three flags. Test AD2027 split the screen flag and the macroponent flag (section 7.6.8). [TEST AD2027]
 - A binding works inside a `CLIENT_RESPONSIVE_QUERY`, as the default value and as a query value. [TEST]
+- `default` and `queries` must stand inside the key `value`. Without that key the whole page is white and the browser console is empty. Only `syslog` shows a `NullPointerException` (test OPS-1; chapter 4, section 4.3.5). [TEST]
 
 Layouts with `queries` have `"version":"3.1.0"` in the samples that were read by hand. [SHARE] [GH] [PDI]
 
@@ -1942,7 +2098,7 @@ So the row-to-column switch works with one `layout.queries` entry. Do not give t
 
 The prompt v1.2 rerun of test T5 (2026-11-29) gave the same card sizes to 0.1 pixel, on both paths (update set and Fluent). [TEST] The window was 1512 pixels wide. The computed `flex` of each card was `0 1 auto`, and the gap was 16 pixels. So flex-row cards take their content width by default. Equal widths are still not tested. The detail is in `tests/prompt-v1.2/results-T5.md`.
 
-[TEST] Prompt v1.9 test T5 (2026-11-30, path C) found the exact switch point of the `max-width: 640` query on `reference: macroponent`. In an iframe with no side frame, 900 px and 660 px gave the row, and 640 px gave the column (each card 640 by 88 pixels). So the query switches at a page area of 640 px (`tests/prompt-v1.9/results-T5.md`).
+[TEST] Prompt v1.9 test T5 (2026-11-30, path C) found the exact switch point of the `max-width: 640` query on `reference: macroponent`. In an iframe with no side frame, 900 px and 660 px gave the row, and 640 px gave the column (each card 640 by 88 pixels). So the query switches at a page area of 640 px (`tests/prompt-v1.9/results-T5.md`). Test PV110-T5 (2026-12-24, path C) measured the edge itself: a row at 641 px and a column at 640 px. At 768 px the page was still one row, with the same card widths as on a wide screen. [TEST]
 
 ### 7.6.8 Auto reflow
 
@@ -1959,6 +2115,8 @@ The switches for auto reflow:
 | Layout part | `"disableAutoReflow":true` in a node layout | [SHARE] [GH] |
 
 A new page from UI Builder has `disable_auto_reflow = false` and `form_factors = {}`. [GH] Test B1-11: `form_factors` = `{}` is true for a page made with **Build without responsive**. [TEST] So auto reflow is on for a new page unless a switch turns it off.
+
+**A window follows the switch of the macroponent.** [TEST AD2027] A page had `disable_auto_reflow` = `true` on `sys_ux_screen` and `false` on `sys_ux_macroponent`. At 390 px the rows of the page stayed rows. In a Custom modal of the same page every row and also a grid became one column. `flex: 1 1 240px` was then a height and left a hole of 240 px. With `true` on `sys_ux_macroponent` too, rows and grids in the modal stayed as written. In a window, give a part a `width` such as `min(100%, 240px)` and no flex basis in px.
 
 The `breakpoints` entry in the column section `scratchPad` has `"behavior":"stack"` at `"max-width":640`. [SHARE] This matches the stacking of columns on a narrow screen.
 
@@ -2173,9 +2331,11 @@ Limits that the speakers state:
 | No data-bound styles: "you can't do any dynamic styling right now". | [VID BGqsCO4YC9M 43:14] |
 | No media queries in custom CSS. | [VID h24e-6Db9Y8 40:55] |
 | No stylesheet and no CSS library such as Bootstrap. | [VID 3KDrbJK25FA 53:00] [VID Lmdcura6wz4 27:37] |
-| A builder cannot change the background colour of a button in UI Builder. The theme sets it. | [VID QjHOqdHRybk 42:57] |
+| A builder cannot change the background colour of a button in UI Builder. The theme sets it. Hand-written styles changed the text colour of a bare button (section 7.7.4). | [VID QjHOqdHRybk 42:57] [TEST PONDLIGHT] |
 
 Two later features loosen the limit on dynamic styling. A page can bind a style class, as section 7.7.5 shows. And styles can differ per breakpoint, as section 7.6.7 shows. [PDI]
+
+The table is about the Styles tab. The property `css` of Stylized text is not under these limits. It took `::before` and `::after`, `@keyframes`, a `prefers-reduced-motion` query and a binding in test OPS-1. [TEST] Section 7.4.2 has the rules.
 
 In an early release the Styles tab was one CSS block that started with `* { }`. Any other selector had no effect. The editor showed the message "Only global * CSS block will be considered." [VID Akpc0xarW6s 39:12]
 
@@ -2190,6 +2350,8 @@ CSS for one component can sit in three places.
 | `styles` of the node | CSS of the component host. | `{"width":"100%"}` [GH] |
 | `items[].styles` in the layout of the parent | CSS of the component as a child of the layout. | `{"grid-area":"main"}`, `{"height":"66vh"}` [SHARE] |
 | `styles` of a layout part | CSS of the container for its children. | `{"display":"flex","flex-direction":"column"}` [SHARE] |
+
+The first row does not place children. For a Container, write `gap`, `align-items`, `justify-content` and `flex-wrap` in the third place (test OPS-1, section 7.6.2). [TEST]
 
 The node key `styles` has five forms in the samples.
 
@@ -2229,6 +2391,25 @@ Colour hooks hold three numbers for red, green and blue. So a style must wrap th
 A custom component can define its own hooks. One Share component uses the tag as a prefix: `var(--x-363288-uib-drawer-background,var(--now-color_background--primary,255,255,255))`. [SHARE]
 
 A speaker states the rule: the framework does not allow a stylesheet, and components expose theming hooks only. [VID 9cmCOxE2gaY 50:45] Hover styling of a component is possible only through its hook in the theme. [VID h24e-6Db9Y8 40:55] UI Builder uses the same theme variables as Theme Builder. [VID eB1Kr7kp1_4 39:25]
+
+**A hook can also stand in the styles of a Container.** [TEST PONDLIGHT] It then reaches the stock components inside it, and no theme row is needed. The value is three numbers, and each state has its own name. This made the text of a bare button light on a black page:
+
+```json
+{"default": {"background": "#111111",
+  "--now-button--bare_primary--color": "237, 237, 237",
+  "--now-button--bare_primary--color--hover": "237, 237, 237",
+  "--now-button--bare_primary--color--active": "237, 237, 237"}}
+```
+
+Test AD2027 did the same with hooks of the card, in the styles of the card itself (section 7.4.8). [TEST AD2027]
+
+**A custom property of your own gives a page one size.** [TEST PONDLIGHT] Set it on a Container. It also reaches `var()` in the `css` of a Stylized text below it, and a query can change it for a narrow page. The page was looked at 1512, 844, 667 and 375 px wide:
+
+```json
+{"default": {"width": "100%", "height": "100%", "position": "relative", "overflow": "hidden",
+   "--u": "calc(min(100vw / 48, (100vh - 52px - 64px) / 30))"},
+ "queries": [{"queryId": "custom_ff_1", "value": {"--u": "calc(min(100vw / 48, (100vh - 52px - 132px) / 30))"}}]}
+```
 
 ### 7.7.5 Style classes: `sys_ux_macroponent.style_config`
 
@@ -2352,6 +2533,13 @@ Patterns from the videos.
 - Hide a component, do not delete it, when a page template may need it later. [VID foQ2zFjDTQI 10:40]
 - Inside a repeater, the data picker did not offer the repeater value for **Hide component** in one video. The speaker used a script. [VID hJSDMHPIJSI 4:37]
 
+**A press can hit what has just come under the mouse.** [TEST AD2027] Two columns stood in the same place, and `isHidden` swapped them with no pause. A player who pressed the button of the first column quickly hit a button of the second one with the next press, and a new game began. Two steps stopped it, seen in a browser before and after:
+
+- Keep the place of the old button empty: give the new column a `min-height` and put its buttons elsewhere.
+- Let the script ignore presses for one second after the change.
+
+**Hide a text by the number of rows.** A text "No scores yet" whose `isHidden` looked at the number of rows of a look-up showed with no rows and was gone after the first row (the second run of test PV110-T13). [TEST]
+
 A hidden component is still loaded with the page. A speaker prefers the conditional renderer for whole sections. [VID F_QjTIF3m-E 30:59]
 
 Each tab of a Tabs component has its own **Hide tab** setting that can be bound. [VID QZaDPqlX6mw 41:01] A preset can also carry a hide rule in `sys_ux_component_preset.hide_component`. Section 7.10.2 gives examples. [PDI]
@@ -2385,6 +2573,8 @@ The children are under `conditionals[].item`, not under `overrides.composition`.
 A wider read of 34 pages on our instance found 60 conditional nodes with 92 entries. Every entry has exactly the two keys. The `condition` types are `BINARY` (47), `STATE_BINDING` (18), `CLIENT_TRANSFORM` (16), `CLIENT_TRANSFORM_SCRIPT` (5), `UNARY` (4) and `ELEMENT_BINDING` (2). [PDI] An `item` can be a viewport node. One app shell has an `item` with `definition.type` `MACROPONENT_VIEWPORT`. [PDI] A `condition` inside a repeater can use `REPEATER_ITEM_BINDING`. [PDI] So the conditional renderer works inside a repeater.
 
 No entry in that read has a literal condition. So the samples do not show how the page stores an **Always** condition. [UNSURE]
+
+Test OPS-1 wrote a `CONDITIONAL` node by hand as part of a floating window, and the window opened (section 7.14.7). [TEST] As a plain part of a page the node is still untested. The probe page that had one was white for another reason (chapter 4, section 4.3.5). [UNSURE]
 
 In other samples the key `conditionals` is present on normal nodes with the value `null` or an empty value. [SHARE] [GH]
 
@@ -2426,7 +2616,7 @@ The instance has 576 rows. [PDI]
 | `sys_ux_component_preset.repeat_with` | json | The array binding of a repeater preset. |
 | `sys_ux_component_preset.is_repeated_element` | boolean | `true` when the preset sits inside a repeater preset. 17 rows have `true`. |
 | `sys_ux_component_preset.parent_repeater_preset` | reference to `sys_ux_component_preset` | The repeater preset that holds this preset. |
-| `sys_ux_component_preset.allow_extended_component` | boolean | `false` in the samples. Not explained. [UNSURE] |
+| `sys_ux_component_preset.allow_extended_component` | boolean | `false` in the samples. With `false`, the preset fits only a node whose `definition.id` equals `component` (section 7.10.3). The case `true` was not tested. [UNSURE] |
 | `sys_ux_component_preset.required_translations` | json_translations, read only | Translations that the preset needs. |
 
 [PDI]
@@ -2485,6 +2675,8 @@ A node that uses a preset stores a reference:
 [GH] [SHARE] [PDI]
 
 A node with a preset usually has `"propertyValues":{}`. [GH] One node on our instance has a preset and also two values in `propertyValues`: `disableDismiss` and `size`. [PDI] So a node can set values next to its preset. A node value wins over a preset value. Test UIBT-123 proved it for `label` and `level` of a Heading with the preset "Record title". [TEST] Chapter 8, section 8.5.4, has the test.
+
+**A preset fits one component.** `sys_ux_component_preset.component` must equal the `definition.id` of the node. The field `allow_extended_component` = `true` may lift this rule, but nobody tested it. [UNSURE] In test OPS-1 the preset "List menu" stood on another component with the same label. The build gave no error. A review found it before the install, so nobody saw what the wrong pair does on the page. [UNSURE] With the right component the menu drew. [TEST] Section 7.4.9 has the two ids.
 
 In the Share sample 53 of 883 nodes carry a preset object. [SHARE]
 
@@ -2578,7 +2770,12 @@ The types of `repeatWith` in the samples:
 | `CONTEXT_BINDING` | `{"type":"CONTEXT_BINDING","binding":{"address":["payload","children"],"category":"props"}}` | [PDI] |
 | `CLIENT_TRANSFORM_SCRIPT` | A script that returns the array | [SHARE] |
 
-`overrides.layout` is `null` on the two repeater nodes read from our instance and on one repository sample. [PDI] [GH] It holds a flex layout on the Share sample above. [SHARE] This fits the **Enable styles** switch: a repeater with styles has a layout. The notes do not prove the link. [UNSURE]
+`overrides.layout` is `null` on the two repeater nodes read from our instance and on one repository sample. [PDI] [GH] It holds a flex layout on the Share sample above. [SHARE] This fits the **Enable styles** switch: a repeater with styles has a layout. We did not test the switch itself. [UNSURE] At runtime the layout works. In tests OPS-1, PV110-T13 and PV110-T14 a repeater with a `grid` layout stood as a grid of 4 by 3 or 3 by 3 squares. [TEST] The value from PV110-T13:
+
+```json
+{"default":{"children":null,"items":[{"element_id":"square","styles":{}}],"root":null,"rules":null,
+  "styles":{"grid-template-columns":"repeat(3, minmax(0, 1fr))","gap":"8px"},"type":"grid"},"version":"3.1.0"}
+```
 
 Test UIBT-33 wrote a repeater node by hand, and it works. [TEST] The node had `definition` = `{"id":"REPEATER","type":"REPEATER"}`, `repeatWith` = a `STATE_BINDING` on a client state parameter of type `json`, `propertyValues` = `{}` and one Heading in `overrides.composition`. `overrides.layout` was `null`. The page showed one Heading for each of the three items. UI Builder showed "Repeater 1" with Data array = `rows`. Delete and Undo worked in the editor.
 
@@ -2604,7 +2801,19 @@ The binding also works in event handlers of the children. A handler in a repeate
 "payload":{"container":{"appSysId":{"binding":{"address":["_row_data","uniqueValue"],"category":"value"},"type":"REPEATER_ITEM_BINDING"}},"type":"MAP_CONTAINER"}
 ```
 
-[SHARE] A handler script reads the item from `event.context.item.value`. [VID Y8gfGxmj-zM 238:07]
+[SHARE] A handler script reads the item from `event.context.item.value`. [VID Y8gfGxmj-zM 238:07] Tests PV110-T13 and PV110-T14 confirm it. One script served nine squares: `event.elementId` was `square` for each of them, and `event.context.item.value.id` told which one. [TEST]
+
+The binding also works for the property `css` of a Stylized text. So each copy can have its own colour (OPS-1, PV110-T13, PV110-T14): [TEST]
+
+```json
+{"css":{"type":"REPEATER_ITEM_BINDING","binding":{"address":["css"],"category":"value"}}}
+```
+
+A repeater is fast enough for a game. In OPS-1, 600 of 600 writes to state were on the screen within 50 ms, with a median of 10 ms and a longest time of 22 ms. Fixed parts gave the same numbers. [TEST]
+
+**99 cards are fast enough too.** [TEST AD2027] A repeater drew 11 by 9 Card Base Containers from one list in the page state, each with a Stylized text. When a press changed 2 of the 99 entries, the new picture stood after 18 ms in the middle and 34 ms at most (40 presses by a script). A change of all 99 entries took 24 to 34 ms (two presses). This was desktop Chrome on one fast computer. No phone was measured. Keep the entries that did not change as the same objects.
+
+A repeater matches its children by their place in the list. So keep the list at one length when something in it moves, or its css transition breaks. [PDI]
 
 One video says the repeater gives no row index. [VID EkVXnbJxhko 46:21] The stored `index` category shows that a later release has one. [SHARE]
 
@@ -2779,6 +2988,7 @@ Test UIBT-12 wrote these fields by hand and the nested page worked. [TEST] The r
 - The route decides. It must name the parent page in `sys_ux_app_route.parent_macroponent` and the viewport in `parent_macroponent_composition_element_id`. [TEST]
 - The screen field made no difference at runtime. The same handler loaded both forms. [TEST]
 - The sub-pages that UI Builder made load too. [TEST]
+- One child page cannot serve two parents through two screen rows. In test OPS-1 one macroponent had two `sys_ux_screen` rows with two different values in `parent_macroponent`. It loaded under the first parent. The viewport of the second parent said "No content available." Give each parent its own macroponent, screen and route. [TEST]
 - A route with an empty parent, or with a parent sys_id that no row has, added no tab to the viewport `contextual_sidebar`. [TEST]
 
 The route then leads to a screen collection (`sys_ux_screen_type`), a screen (`sys_ux_screen`) and the child page macroponent. Chapter 3 describes these tables. So a child page has variants and audiences like any page. [VID svsT5rco43Q 44:39]
@@ -2974,8 +3184,9 @@ The Contextual sidebar works the same way. Its tabs are viewports. UI Builder ca
 
 **Only the selected tab is in the page at first.** [TEST] The prompt v1.1 rerun of test T6 (2026-11-29, UI Builder 30.1.12) put a headless viewport with a sub-page in the second of two tabs. Before the second tab was clicked, the viewport was not in the DOM at all. About 0.25 seconds after the click, the sub-page showed its count. After a tab had been shown once, its content stayed in the DOM at 0 by 0 pixels when the user went back to the first tab. The page loaded the viewport with a load request on its own `MACROPONENT_READY`, before the viewport existed, and that request still took effect. The v1.0 runs of the same test had seen the hidden tab's text in the DOM only because their broken layout drew every child at 0 by 0 pixels. So a check of a tab's content must click the tab first. The detail is in `tests/prompt-v1.1/T6/A/result.md` and `tests/prompt-v1.1/T6/C/result.md`.
 
-**The sub-page data call goes out on the first click only.** [TEST] The prompt v1.2 rerun of test T6 (2026-11-29) watched the network on both paths. The sub-page in the second tab had a "Look up multiple records" data resource with `limit` 1000. Before the click there was no data call. About 20 ms after the first click, one `POST /api/now/v1/batch` call ran. The look-up did not use `graphql`. The `graphql` calls of the page load carried no incident data. A second click on the tab, after a visit to the first tab, made no new data call. The page showed `results.length` = 166, and the live count of active incidents was 166. So the count was not cut at the default page size of 100. The sub-page bundle (`/uxpf/en/<macroponent>.jsdbx`) was fetched at page load, before the click. The detail is in `tests/prompt-v1.2/T6/A/result.md` and `tests/prompt-v1.2/T6/C/result.md`.
+**The sub-page data call goes out on the first click only.** [TEST] The prompt v1.2 rerun of test T6 (2026-11-29) watched the network on both paths. The sub-page in the second tab had a "Look up multiple records" data resource with `limit` 1000. Before the click there was no data call. About 20 ms after the first click, one `POST /api/now/v1/batch` call ran. The look-up did not use `graphql`. The `graphql` calls of the page load carried no incident data. A second click on the tab, after a visit to the first tab, made no new data call. The page showed `results.length` = 166, and the live count of active incidents was 166. So the count was not cut at the default page size of 100. The sub-page bundle (`/uxpf/en/<macroponent>.jsdbx`) was fetched at page load, before the click. The detail is in `tests/prompt-v1.2/T6/A/result.md` and `tests/prompt-v1.2/T6/C/result.md`. Test PV110-T6 saw the same: no data call before the click, and one on the first click only. [TEST] In round 2 the sub-page had an Aggregation Query (chapter 5, section 5.6.8), and the timing was the same on both paths. The tabs also worked with the keys: an arrow key, then Enter. [TEST] On path A, the runs with prompts v1.4, v1.5 and v1.9 had one extra batch call before the click on the first open after the commit. This run had none.
 
+**Three kinds of tab ran in test OPS-1.** [TEST] Tabs from a page collection, fixed tabs and tabs from a repeater all worked on a hand-written page. The body of a tab is drawn as `inline`. So its top and bottom padding takes no space, and the first line touches the row of tabs. Put `"display":"block"` in `styles.default` of the Container that fills the tab.
 
 Test B1-15 added a Tabs component and three kinds of tab in UI Builder 30.1.12. [TEST] The test read what the builder writes. It did not run the pages.
 
@@ -3103,6 +3314,8 @@ That `overrides.layout` must hold `"version": "3.1.0"`. [TEST] In test T4 of pro
 
 A modal can hold a Viewport component in place of a page collection. [VID PwZLd2phUZQ 57:47]
 
+**Tabs and a Stepper work in a Custom modal.** [TEST AD2027] The modal had `defer` `true`. The Tabs had its own children, and the open tab stayed open when the data behind it changed. The Stepper had `manageSelectedItem` `true` and sent `sn_stepper.NOW_STEPPER#SELECTED_ITEM_SET`, so it can turn the pages of a file. In a narrow window it showed three steps and two arrows. Section 7.6.8 tells how to keep rows as rows in a modal on a phone.
+
 On a responsive page, a narrow modal stacked a footer of two columns in one video. [VID NxDBVxHlNJU 50:53]
 
 ### 7.14.4 The viewport modal node
@@ -3145,12 +3358,13 @@ A stored handler that opens a custom modal on page load:
 | `modalId` | A selector that ends with the `elementId` of the modal node: `[component-id$='select_app_modal']`. |
 | `showModal` | `true` to open. |
 | `headerLabel` | The title. |
-| `bare`, `displayOptions`, `preserveState` | Display options. |
+| `bare`, `displayOptions` | Display options. |
+| `preserveState` | `true` keeps the properties of the content at the close. See "A Custom modal puts old properties back" below. |
 | `viewportElementId`, `viewportRoute`, `viewportFields`, `viewportParams` | For a viewport modal: the route to load. `null` here. |
 
 [SHARE] The event in this sample is an event of the application itself, with a name that starts with `MODAL_SELECTED_RELAY_`. [SHARE] Chapter 6 describes event relays. Screens also map events to `sn_canvas_core.MODAL_SELECTED`. [SHARE]
 
-The source event `sn_uxf_page.CANVAS_MODAL#CLOSED` appears six times in the Share sample. [SHARE]
+The source event `sn_uxf_page.CANVAS_MODAL#CLOSED` appears six times in the Share sample. [SHARE] It fires on the node of the Custom modal, also when a script closed the modal (test PV110-PROBE). [TEST]
 
 Test UIBT-35 wrote the whole chain by hand. [TEST] A relay row `MODAL_SELECTED_RELAY_<page sys_id>` was in `dispatched_events`. A button had an `EVENT` target to the relay with the ten-key payload. `modalId` was `[component-id$='custom_modal_1']`, `showModal` was `true` and `headerLabel` was the title. `sys_ux_screen.event_mappings` mapped the relay to `sn_canvas_core.MODAL_SELECTED` (sys_id `882eed4091382d3a41f1bb3f382ae089`) with ten pass-through keys. The modal opened with the header and the body. The same relay with `showModal` = `false` closed it. UI Builder showed the handler as "Open or close modal dialog" > "Open Custom modal 1".
 
@@ -3164,6 +3378,28 @@ Test UIBT-35 wrote the whole chain by hand. [TEST] A relay row `MODAL_SELECTED_R
 The first form needs fewer rows. The detail is in `tests/prompt-v1.1/T4/A/result.md` and `tests/prompt-v1.1/T4/C/result.md`.
 
 [TEST] A client script can close the modal through the relay too. In prompt v1.9 test T4 (2026-11-30), on path C, the success script called `api.emit` with the page's relay `MODAL_SELECTED_RELAY_<page sys_id>` and `showModal` = `false`, and the Custom modal closed after the good Save (`tests/prompt-v1.9/T4/C/result.md`).
+
+[TEST] A script can open the modal too, with no click. In prompt v1.10 tests T13 (path C) and T14 (path A) a client script include opened a Custom modal from a timer, through the relay of the page (`tests/prompt-v1.10/results-T13-T14.md`). The same relay with `showModal` = `false` closed it. In T13 the include sent it. In T14 an event target of the button Play again sent it. The call that opens:
+
+```js
+api.emit('MODAL_SELECTED_RELAY_<page sys_id>', { bare: null, displayOptions: null, headerLabel: 'Time is up',
+  modalId: "[component-id$='result_modal']", preserveState: null, showModal: true,
+  viewportElementId: null, viewportFields: null, viewportParams: null, viewportRoute: null });
+```
+
+**A text in the modal can miss a change that comes with the close.** [TEST] In the second run of test PV110-T13, the button Play again ran one script. It closed the Custom modal through the relay and set the points to 0 in the same run. The text in the modal is bound to the points, and it did not get that change. It is sent again only when the value changes later. So the next game that ended with 0 points showed the points of an earlier game. This was seen 3 times. The page behind the modal and the saved row were right. A modal that is already closed does get changes: after a close with X and a press on Start 2 seconds later, the hidden text went from 1 to 0.
+
+**A Custom modal puts old properties back when it closes.** This is the cause (test PV110-PROBE). [PDI] [TEST] When a Custom modal opens, it copies all properties of every component inside it. When it closes, it puts them back, unless the request that opened it had `preserveState` `true`. In the game the new 0 was written, and then the close put the old text back. The state stayed 0, so nothing was sent again. This is also why an Input is empty when the modal opens again, while the state keeps the text.
+
+**The way out: send `preserveState` `true` with the request that opens the modal.** Nothing else has to change. A script played 14 games in a row, once with a pause of 700 ms and once with 130 ms. All 28 end windows were right. The old form was wrong in 4 of 14 games each time. Six games with real clicks were right too. It works with the relay and with the handled page event. [TEST] By the code, only the request that opens counts. The test sent `true` with the close too. [PDI] Not tested: `preserveState` `true` on a modal with a form. [UNSURE]
+
+Other ways that were right in all 28 games: a state of its own for the text, written just before the window opens; the points in `headerLabel`; a new game that starts on `CANVAS_MODAL#CLOSED`. A later timer is not safe: with 0 ms, 3 of 14 games were wrong at the short pause. A timer of 600 ms was right at the long pause and was not tried at the short one. [TEST]
+
+Three more facts from test OPS-1. [TEST]
+
+- **An open modal can open again.** A second open event puts a second window over the first one. The user must close both. So send the event one time only.
+- **A sub-page in a modal did not load with plain `sn_canvas_core.MODAL_SELECTED`.** The payload had the viewport keys, and the window said "No content available." In the code, the runtime reads the four viewport keys only when the event name has `MODAL_SELECTED_RELAY` in it. A corrected page was not seen. [UNSURE]
+- Escape closes a window, with an animation of about one second. In T13 and T14 a first Escape closed the tooltip of the X, and the next one closed the window.
 
 Deleting a modal leaves its handlers. The builder must point them to another modal. [VID EkVXnbJxhko 29:42]
 
@@ -3212,6 +3448,17 @@ More facts from the videos.
 - A popover has no close handler. It closes on loss of focus. [VID tIzhbxppOFU 15:14]
 - Opening a popover from inside the Form component "gets a little more complex". [VID eB1Kr7kp1_4 47:31]
 
+**A popover on a hand-written page.** [TEST AD2027] A Button and a Button bare each opened it with the event above and this payload:
+
+```json
+{"popoverElementId": "[component-id$='settings_box']", "popoverTargetElementId": null, "popoverTriggerElement": null}
+```
+
+- It opens at the pressed button. With no room below, it opens above. Escape closes it, and the focus goes back to the button. Toggles in it work.
+- The panel is at most 320 px wide.
+- The component in the slot `content` loses its own padding and width. Put a second Container in it and style that one.
+- With `disableScroll` `false`, two rows of 24 px got a scroll bar. With `true` they did not.
+
 The Calendar and Timeline components have their own popover features. They are not page overlays. [VID p6mWrFEmpC0 2:52] [PDI]
 
 ### 7.14.7 Modeless dialogs
@@ -3255,6 +3502,13 @@ A page that uses the bundle lists it in `sys_ux_macroponent.bundles`. The record
 [PDI] On a new page UI Builder 30.1.12 writes `instanceId` `"_1"` (test B1-08). [TEST] The bundle comes with a controller named "Modeless dialog". Five presets belong to that controller. One is a repeater preset named "Modeless dialog repeater". [PDI] So the page can open more than one dialog from one definition.
 
 The open handler takes a title and a "single instance" ID. With no ID, each click opens another dialog. [VID o_B8bIiOTOU 12:36]
+
+Test OPS-1 wrote a modeless dialog by hand on a plain page, and it opened. [TEST] The page had the structure of section 7.14.8: a root `REPEATER` with the preset `a571a832434d711025f01220bfb8f2f9`, in it a `CONDITIONAL`, and in that the element `49f8386797ee87db5a39da2e3d7a39c3` with the preset `31fdb4e14399311025f01220bfb8f2e6`. The controller `7cac5d4077343110c9d933c1fa5a99a6` was in `data`. A button ran its operation `UXF#OPEN_DIALOG` with this payload. `compositionId` is the literal in the condition.
+
+```json
+{"instanceId":"probe_dialog","compositionId":"floating_window","category":"probe","dialogTitle":"Floating window",
+ "hideOthers":false,"minimizedTitle":"Floating","payload":{"word":"arrived"}}
+```
 
 Known problems from the videos: a button added to the action slot did not render. [VID o_B8bIiOTOU 12:36] While the builder edits a modeless dialog, the stage shows it as a modal. [VID o_B8bIiOTOU 41:19] The dialog stays inside the browser window. [VID sOQzachwvCc 40:32] After a later update of the Form controller, a second form can open in a modeless dialog. [VID WdDIT1QM7JM 14:33]
 
@@ -3362,6 +3616,7 @@ The placeholder is not put into the tabs and not into `resizable_panes`. At run 
 | A builder cannot take out part of a component. Only properties can hide parts. | [VID hzLjmo577Ro 21:29] |
 | UI Builder does not save pages by itself. The builder must click Save. | [VID qzR_Rn-OJ7M 19:18] |
 | The stage does not always match the run time. | [VID z27BOcWKqQM 18:20] |
+| A JSON property with wrong inner keys gives an empty component, most of the time with no message. Appendix E, section E.2, has the cases. | [TEST] (test OPS-1) |
 | Only base components are published on npm. Complex ones, such as the form and the calendar, are not. | [VID PdfKkQXckoU 10:55] |
 | Next Experience and workspaces do not support tablet or phone browsers. | [DOC] |
 
@@ -3378,7 +3633,7 @@ The points below turn the chapter into test cases.
 7. **Style a node.** Test the five forms of `styles`. Use theme hooks in values.
 8. **Define and use a style class.** Fill `style_config.classes` and set `styleClass` on a node, once as a literal and once as a formula.
 9. **Hide a component.** Test `isHidden` as a literal, a state binding, a `BINARY`, a `UNARY` and a script.
-10. **Write a conditional renderer.** Write a `CONDITIONAL` node with two entries in `conditionals`. Test it once inside a repeater.
+10. **Write a conditional renderer.** Write a `CONDITIONAL` node with two entries in `conditionals`. Inside the repeater of a modeless dialog it works (test OPS-1). [TEST] Test it once as a plain part.
 11. **Write a repeater.** Test `repeatWith` from a data resource, from client state and from a page property. Bind a child with `REPEATER_ITEM_BINDING` for `value` and `index`. Test with and without `overrides.layout`.
 12. **Use a preset.** Set the `preset` key to a known preset of the Form controller, with the controller in `data`.
 13. **Write a viewport with a sub-page.** Write a `MACROPONENT_VIEWPORT_HEADLESS` node with `pageCollectionMode` `false`, a nested `sys_ux_app_route`, a screen and a child page. Add the load handler on page ready. Then test a viewport with `pageCollectionMode` `true` and one entry in `extensionPoints`. Section 7.12.6 gives the builder's rows for both cases (test B1-15). [TEST]
@@ -3394,16 +3649,16 @@ Open points that need a write test on the instance:
 
 - Closed: a node may leave out `isHero`, `isNonDestructive`, `extensionPoints` and `items`. The builder of UI Builder 30.1.12 writes none of them on a plain node (test B1-06). [TEST]
 - What `isNonDestructive` = `true` does. Only app shell nodes have it. [PDI]
-- Whether an auto reflow rule applies to a page made with **Build responsive**. Section 7.6.9 lists the rules.
+- Closed in part: such a page has `disable_auto_reflow` = `true` on the screen only. With these flags the rows of a page stayed rows at 390 px, and the rows in a Custom modal became columns (section 7.6.8). [TEST AD2027] The other rules of section 7.6.9 were not checked one by one.
 - Whether a customer rule in `sys_ux_auto_reflow_rule` changes the runtime. No source shows one.
 - Whether `sys_ux_auto_reflow_rule.max_width` is measured on the page or on the browser window.
 - Whether `definition.id` of a repeater may be `""`. The builder writes `"REPEATER"` (test B1-06). [TEST]
 - Closed: the runtime reads column widths from the layout. `scratchPad` is editor memory only (test UIBT-102). [TEST]
-- Whether `templateId` may be absent on a new layout part.
+- Closed: `templateId` may be absent on a layout part. The grid of a repeater in tests PV110-T13 and PV110-T14 had none, and it drew. [TEST]
 - Closed: `now_medium` is the Medium breakpoint (1280px and below) and `now_small` is the Small breakpoint (500px and below) (test B1-11). [TEST]
 - How the page stores an **Always** condition of a conditional renderer.
 - Closed in part: a root Heading outside the layout items is not shown at all (test UIBT-102). [TEST] So such a node is not always an overlay.
-- Which `items[].type` a page collection tab has. Closed for the other part: a repeater tab and a related list tab differ only in the child `REPEATER` node (test B1-15). [TEST]
+- Closed: a page collection tab has `items[].type` `extension_point` (test UIBS-16, section 7.13.4). [TEST] Closed for the other part: a repeater tab and a related list tab differ only in the child `REPEATER` node (test B1-15). [TEST]
 - Closed: the sys_ids of a deployed custom component are the MD5 values that the package source gives. [TEST]
 - Closed [TEST]: dev435256 has no table `sys_ux_lib_component_slot`. The preview of an update set with three slot rows gave three errors "Could not find a table sys_ux_lib_component_slot" (test UIBT-105). After "Skip remote update" on the three rows the set committed, and the component shows its three slots. UI Builder 30.1.12 reads slots from `root_component_definition.availableSlots` (section 7.2.3).
 - ANSWERED [TEST] (test UIBS-40): the builder writes no `overrides.layout` for a parent with named slots. It writes it only for a parent whose children go to the default slot (section 7.3.4). On a hand-made page `overrides.layout` emptied the slots.

@@ -33,6 +33,7 @@ What the tool does:
 Exit code 0 when the copy was made, 2 when it stopped.
 """
 import argparse, json, os, re, sys
+sys.dont_write_bytecode = True  # leave no __pycache__ in the prompt folder
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uiblib as U
 

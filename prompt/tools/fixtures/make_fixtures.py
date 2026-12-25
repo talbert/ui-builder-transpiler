@@ -8,10 +8,13 @@ good/  page_setc.json            set C page (UIBT-23 "UIBM Gen C") in the page-o
        escapes_records.json      one client script whose text holds a backslash, ${, a backtick, quotes, < > &
 readback_good/                   rows of uibm-t23x read back after the commit (UIBT-23-XML/rows-after-commit.json)
 readback_bad/                    the same with the client script row removed and the page layout changed
+       v110_records.json         one app with the right form for every check that v1.10 added (CP45 to CP58), and a
+                                 controller row, a dock, and one page in two collections
 bad/   page_*.json               broken copies of page_setc.json, one fault each
+       v110_*.json               broken copies of good/v110_records.json, one fault each
        us_*.xml                  broken copies of tested update set files, one fault each
 """
-import copy, json, os, re, sys
+import copy, hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(TOOLS, "..", ".."))
@@ -39,6 +42,199 @@ def page_variant(base, fn):
     for k, v in parsed.items():
         mp[k] = json.dumps(v, indent=4)
     return d
+
+
+# ---- v1.10: one app with the right forms, and one broken copy per new check ----
+def hid(name):
+    return hashlib.md5(("uibt v1.10 fixture " + name).encode()).hexdigest()
+
+
+def lit(v):
+    return {"type": "JSON_LITERAL", "value": v}
+
+
+def words(message):
+    return {"type": "TRANSLATION_LITERAL", "value": {"code": None, "comment": "", "message": message}}
+
+
+def bind(kind, *address, **more):
+    return {"type": kind, "binding": dict(address=list(address), **more)}
+
+
+def concat(*values):
+    return {"type": "CLIENT_TRANSFORM", "transform": {"operator": "CONCAT", "operands": {"type": "LIST_CONTAINER", "container": list(values)}}}
+
+
+def node(eid, comp, pv=None, **more):
+    return dict(dict(definition={"id": comp, "type": "MACROPONENT"}, elementId=eid, elementLabel=eid.replace("_", " ").capitalize(),
+                     eventMappings=[], isHidden=lit(None), preset=None, propertyValues=pv or {}, slot=None, styles=None), **more)
+
+
+def inside(children, styles):
+    return {"overrides": {"composition": children, "layout": {"default": {"children": None, "items": [
+        {"element_id": c["elementId"], "styles": {}} for c in children], "root": None, "rules": None, "styles": styles, "type": "flex"},
+        "version": "3.1.0"}}}
+
+
+def heard(api_name, *targets):
+    return {"eventMappingId": targets[0]["targetId"].rsplit("_", 1)[0], "isConfiguration": False, "offRowStorageId": None, "sourceEventApiName": api_name,
+            "sourceEventCorrelationId": None, "sourceEventDefinition": {"apiName": api_name, "id": None, "type": "UXEVENT"}, "sourceEventSysId": None,
+            "targets": list(targets)}
+
+
+def run(script, target_id):
+    return {"broker": None, "clientScript": {"payload": lit({}), "sysId": hid(script)}, "conditional": None, "declarativeAction": None,
+            "event": None, "operation": None, "targetId": target_id, "type": "CLIENT_SCRIPT"}
+
+
+HEADING, BUTTON, CONTAINER = "1f6e0643eca7a637e36bd7833549ec9e", "d37ce8abca89d02905fed903c8e34d8e", "d356d14b6e293a3020a244b63d278d8f"
+STYLIZED, AUDIO = "4335ba6dca80378f7ba7a67cd6667bec", "48058b886ca5dc3a5cb3f5de8bc2f40c"
+INPUT, TEXTAREA = "bb0f92e8d7eff1590624bfe69d316f23", "d667a5e769598b2e5c6e92ebe73394f6"
+SCREEN_PROP = {"name": "screen", "label": "screen", "description": None, "readOnly": False, "fieldType": "json", "mandatory": False,
+               "defaultValue": None, "valueType": "string", "typeMetadata": None, "selectable": False}
+SCRIPTS = {"start": """function handler({api, event, helpers, imports}) {
+    // no window.setTimeout and no document here: these words stand in a comment
+    imports['global.uibt_counter'](api, helpers).start();
+}
+""", "active": """function handler({api, event, helpers, imports}) {
+    const { name, value } = event.payload || {};
+    if (name === 'screen' && value && value.isActive === false) helpers.timing.clearTimeout(api.state.timer);
+}
+"""}
+INCLUDE = """function include({ imports }, api, helpers) {
+    const fetch = () => { 'use strict'; return api.data.look_up_records_1.refresh(); };
+    const tick = () => {
+        api.setState('count', ({ currentValue }) => currentValue + 1);
+        if (/document.|'/.test(`${api.context.props.kind} fetch(`)) fetch();
+        api.setState('timer', () => helpers.timing.setTimeout(tick, 1000));
+    };
+    return { start: tick };
+}
+"""
+
+
+def v110_page(name, comp, **more):
+    f = dict(name=name, category="page", extends=U.PAGE_TEMPLATE, schema_version="1.0.0", props=[], bundles=[], data=[], state_properties=[],
+             internal_event_mappings={}, keyboard_shortcuts={}, style_config={}, required_translations=[], form_factors={
+                 "custom_ff_1": {"max-width": 640, "reference": "macroponent"}}, composition=comp, layout={"default": {
+                     "children": None, "items": [{"element_id": n["elementId"], "styles": {}} for n in comp if "hoistedContent" not in n],
+                     "root": None, "rules": None, "styles": {"flex-direction": "column"}, "type": "flex"}, "version": "3.1.0"})
+    return dict(table="sys_ux_macroponent", sys_id=hid(name), fields=dict(f, **more))
+
+
+def v110_screen(name, page, group, parent):
+    return dict(table="sys_ux_screen", sys_id=hid(name), fields=dict(name=name, macroponent=hid(page), screen_type=hid(group),
+                parent_macroponent=parent, event_mappings=[], macroponent_config={}))
+
+
+def v110_fields():
+    """A required Input and a required Textarea in the form that worked (PV110-PROBE); each one fills a client state."""
+    out = []
+    for eid, comp, api, label in (("subject", INPUT, "sn_input.NOW_INPUT", "Subject"), ("details", TEXTAREA, "sn_textarea.NOW_TEXTAREA", "Details")):
+        put = {"broker": None, "clientScript": None, "conditional": None, "declarativeAction": None, "operation": None,
+               "targetId": eid + "_value_set_1", "type": "EVENT", "event": {
+                   "apiName": "sn_uxf.MACROPONENT_STATE_UPDATE_REQUESTED", "sysId": "32408b42ff7a10109046e490703bf176", "payload": {
+                       "type": "MAP_CONTAINER", "container": {"propName": lit(eid), "value": bind("EVENT_PAYLOAD_BINDING", "value")}}}}
+        out.append(node(eid, comp, {"label": words(label), "required": lit(True), "manageInvalid": lit(True), "invalid": lit(False),
+                                    "value": bind("STATE_BINDING", eid)}, eventMappings=[heard(api + "#VALUE_SET", put)]))
+    return out
+
+
+def v110_records(setc_data):
+    title = node("title", HEADING, {"level": lit("1"), "size": {"type": "CLIENT_RESPONSIVE_QUERY", "value": {
+        "default": lit("md"), "queries": [{"queryId": "custom_ff_1", "value": lit("sm")}]}},
+        "label": concat(lit("Newest: "), bind("DATA_OUTPUT_BINDING", "look_up_records_1", "results", 0, "number", "displayValue"),
+                        lit(", place "), bind("STATE_BINDING", "place", "name"))}, preset={"id": hid("preset")})
+    start = node("start", BUTTON, {"label": words("Start")}, eventMappings=[{
+        "eventMappingId": "start_clicked", "isConfiguration": False, "offRowStorageId": None, "sourceEventApiName": "sn_button.NOW_BUTTON#CLICKED",
+        "sourceEventCorrelationId": None, "sourceEventDefinition": {"apiName": "sn_button.NOW_BUTTON#CLICKED", "id": None, "type": "UXEVENT"},
+        "sourceEventSysId": None, "targets": [run("start", "start_clicked_1")]}])
+    hint = node("hint", STYLIZED, {"tag": lit("p"), "text": words("Start"), "css": lit("p { margin: 0; } @keyframes a { to { opacity: 0; } } :host { flex: 1; }")})
+    sound = node("sound", AUDIO, {"sources": lit(["data:audio/wav;base64,UklGRg=="]), "autoplay": lit(True)},
+                 eventMappings=[heard("sn_audio_player.SN_AUDIO_PLAYER#ENDED", run("active", "sound_ended_1"))])
+    row = node("row", CONTAINER, styles={"default": {"padding": "8px"}}, **inside([title, start, hint, sound, *v110_fields()], {
+        "flex-direction": "row", "gap": "16px", "align-items": "center"}))
+    menu = node("menu", "9c14401e25035251d5ea66326d73bdfb", preset={"id": "259c0fea9323ce154fa0d7f25995808e", "controllerElementId": "list_ctrl"})
+    dock = node("dock_1", CONTAINER, hoistedContent={"id": "zoneThreeHoistTarget", "position": "windowManager", "type": "INJECTION_POINT_SOURCE"},
+                **inside([node("dock_title", HEADING, {"level": lit("2"), "label": words("Notes")})], {"flex-direction": "column"}))
+    ctrl = {"definition": {"id": "5865e308432021105571609dc7b8f23b", "type": "CONTROLLER"}, "elementId": "list_ctrl", "elementLabel": "List controller",
+            "eventMappings": [], "inputValues": {}, "readEvaluationMode": "EAGER"}
+    states = [dict(description=None, fieldType=t, initialValue=lit(v), label=n, name=n, shape="", valueType=t)
+              for n, t, v in (("count", "number", 0), ("timer", "number", 0), ("place", "json", {"name": "Desk"}), ("subject", "string", ""), ("details", "string", ""))]
+    part = lambda n: [node("part_title", HEADING, {"level": lit("2"), "label": lit(n)})]
+    script = lambda n, text: dict(table="sys_ux_client_script", sys_id=hid(n), fields=dict(name=n, macroponent=hid("home"), type="default",
+                target="macroponent", script_api_version="2.0.0", required_translations=[], includes=hid("counter") if n == "start" else "", script=text))
+    return [
+        v110_page("home", [row, menu, dock], props=[SCREEN_PROP], data=setc_data + [ctrl], state_properties=states,
+                  required_translations=[{"message": m, "comment": ""} for m in ("Start", "Notes", "Subject", "Details")],
+                  internal_event_mappings={"MACROPONENT_PROPERTY_CHANGED": [run("active", "page_changed_1")]},
+                  keyboard_shortcuts={hid("shortcut"): [run("start", "page_shortcut_1")]}),
+        script("start", SCRIPTS["start"]), script("active", SCRIPTS["active"]),
+        dict(table="sys_ux_client_script_include", sys_id=hid("counter"), fields=dict(name="uibt_counter", api_name="global.uibt_counter",
+             includes="", script_api_version="2.0.0", required_translations=[], script=INCLUDE)),
+        dict(table="sys_ux_component_preset", sys_id=hid("preset"), fields=dict(name="Title", component=HEADING, controller="", allow_extended_component="false")),
+        v110_page("part a", part("A")), v110_page("part b", part("B")), v110_page("shared part", part("Shared")),
+        dict(table="sys_ux_macroponent", sys_id=hid("own controller"), fields=dict(name="Own controller", category="controller", composition=[], layout={},
+             data=[], props=[], state_properties=[], internal_event_mappings={})),
+        v110_screen("home default", "home", "group home", U.SHELL_WORKSPACE),
+        v110_screen("part a default", "part a", "group parts", hid("home")), v110_screen("part b default", "part b", "group parts", hid("other")),
+        v110_screen("shared 1", "shared part", "group one", hid("home")), v110_screen("shared 2", "shared part", "group two", hid("other")),
+    ]
+
+
+def v110_bad(good):
+    """{name: record list} with one fault each."""
+    out = {}
+
+    def add(name, change):
+        d = copy.deepcopy(good)
+        change({r["fields"]["name"]: r["fields"] for r in d}, d)
+        out[name] = d
+    kids = lambda f: f["home"]["composition"][0]["overrides"]["composition"]
+
+    def query(f, d):
+        v = kids(f)[0]["propertyValues"]["size"]
+        v.update(v.pop("value"))
+    add("responsive_no_value", query)
+    add("two_parents", lambda f, d: d.append(v110_screen("part a second", "part a", "group parts", hid("other"))))
+    add("bare_timer", lambda f, d: f["start"].update(script=f["start"]["script"].replace(
+        "    imports", "    setTimeout(() => document.title, 100);\n    imports")))
+    add("old_state", lambda f, d: f["uibt_counter"].update(script=INCLUDE.replace("({ currentValue }) => currentValue + 1", "api.state.count + 1")))
+    add("old_state_inline", lambda f, d: f["active"].update(script=f["active"]["script"].replace(
+        "helpers.timing.clearTimeout(api.state.timer)", "helpers.timing.setTimeout(() => helpers.focus(api.state.next), 100)")))
+    add("container_gap", lambda f, d: f["home"]["composition"][0]["styles"]["default"].update({"gap": "24px", "flex-wrap": "wrap"}))
+    add("shortcut_only", lambda f, d: kids(f)[1].update(eventMappings=[]))
+    add("timer_no_handler", lambda f, d: f["home"].update(internal_event_mappings={}))
+    add("timer_no_screen_prop", lambda f, d: f["home"].update(props=[]))
+    add("preset_of_other", lambda f, d: f["Title"].update(component=BUTTON))
+    add("preset_list_menu", lambda f, d: f["home"]["composition"][1]["definition"].update(id="d5119191a4d27b765b12d0b563e00ee6"))
+    add("concat_field", lambda f, d: kids(f)[0]["propertyValues"]["label"]["transform"]["operands"]["container"][1]["binding"]["address"].pop())
+    add("concat_state", lambda f, d: kids(f)[0]["propertyValues"]["label"]["transform"]["operands"]["container"][3]["binding"]["address"].pop())
+    add("dock_no_hoist", lambda f, d: f["home"]["composition"][2].pop("hoistedContent"))
+
+    def root_child(f, d):
+        kids(f)[0].update(elementId="root")
+        f["home"]["composition"][0]["overrides"]["layout"]["default"]["items"][0].update(element_id="root")
+
+    def root_data(f, d):
+        f["home"]["data"][-1].update(elementId="root")
+        f["home"]["composition"][1]["preset"].update(controllerElementId="root")
+
+    def second_player(f, d):
+        kids(f).append(node("sound_2", AUDIO, {"sources": lit([])}))
+        f["home"]["composition"][0]["overrides"]["layout"]["default"]["items"].append({"element_id": "sound_2", "styles": {}})
+    add("root_child", root_child)
+    add("root_data", root_data)
+    add("root_conditional", lambda f, d: kids(f)[3].update(conditionals=[{"item": node("root", HEADING, {"level": lit("2"), "label": lit("A")})}]))
+    add("strict_include", lambda f, d: f["uibt_counter"].update(script=INCLUDE.replace("helpers) {", "helpers) {\n    'use strict';")))
+    add("strict_handler", lambda f, d: f["active"].update(script=f["active"]["script"].replace("imports}) {", 'imports}) { // strict\n    "use strict"')))
+    add("audio_two_sources", lambda f, d: kids(f)[3]["propertyValues"]["sources"]["value"].append("/other.wav"))
+    add("audio_two_players", second_player)
+    add("required_input", lambda f, d: [kids(f)[4]["propertyValues"].pop(k) for k in ("manageInvalid", "invalid")])
+    add("required_textarea", lambda f, d: kids(f)[5]["propertyValues"]["manageInvalid"].update(value=False))
+    for name, css in (("host", ":host { flex: 1; }"), ("keyframes", "/* p first */ @keyframes a { to { opacity: 0; } }"), ("media", "@media print { p { margin: 0; } }")):
+        add("css_" + name, lambda f, d: kids(f)[2]["propertyValues"]["css"].update(value=css + " p { margin: 0; }"))
+    return out
 
 
 def main():
@@ -97,6 +293,10 @@ def main():
                      ("named_slot_layout", named_slot), ("bad_json", bad_json), ("eager_write", eager_write),
                      ("translation_placeholder", placeholder)]:
         w(os.path.join(HERE, "bad", f"page_{name}.json"), page_variant(page, fn))
+    good = v110_records(json.loads(page["page"]["data"]))
+    w(os.path.join(HERE, "good", "v110_records.json"), good)
+    for name, recs in v110_bad(good).items():
+        w(os.path.join(HERE, "bad", f"v110_{name}.json"), recs)
 
     # ---- record lists ----
     t23 = os.path.join(UIBT, "UIBT-23-XML", "out", "uibm-t23x.xml")

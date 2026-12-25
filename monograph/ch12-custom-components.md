@@ -519,7 +519,7 @@ The samples show three cases. [GH]
 | `NOW_TOGGLE#CHECKED_SET` | none shown | [GH] |
 | `NOW_INPUT#VALUE_SET` | `action.payload.value`; fires on blur | [VID ydtlrsFjwBA 33:11] [VID qVzkxmm22x0 41:13] |
 | `NOW_INPUT#INPUT` | not shown | [VID ydtlrsFjwBA 33:11] |
-| `NOW_INPUT#INVALID_SET` | not shown | [VID ydtlrsFjwBA 33:11] [UNSURE] |
+| `NOW_INPUT#INVALID_SET` | `value` (`true` when the field is not valid) and `fieldValue`, seen on a UI Builder page (test PV110-T4) | [VID ydtlrsFjwBA 33:11] [TEST] |
 | `NOW_DROPDOWN#SELECTED_ITEMS_SET` | `action.payload.value` is an array | [VID qVzkxmm22x0 41:13] [UNSURE] |
 
 One speaker warns not to handle actions of shipped components that the documents do not list. [VID 6MbgVMrB8vo 50:13]

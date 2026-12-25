@@ -1234,6 +1234,8 @@ A Global broker read `sys_ux_list`, a table of the scope `sn_rec_list_menu_c`, w
 
 An older test application on the instance shows what tracking creates. `x_906694_tt11` has 6 rows made by `system`, for example `sc_task` create and `ScopedGlideElement` execute. [PDI]
 
+**The row of the platform and the row of a package exclude each other.** [TEST AD2027] The table has a unique index. When the platform has made a row, an install cannot insert the same right with another sys_id. The install says that it is completed, and only its log has the failed INSERT. Chapter 13, section 13.10.5, has the way out. A script that follows a reference with a dot makes a `ScopedGlideElement` row.
+
 Videos report the visible effect. A server-side UI action in a scoped workspace showed several application-scope privilege messages when clicked. [VID 9Kldo72QG4I 2:30] Workspace generation in App Engine Studio shows "cross-scope app privileges" messages. [VID -jd7_dDKKxU 14:27]
 
 ### 14.12.3 Client script include access

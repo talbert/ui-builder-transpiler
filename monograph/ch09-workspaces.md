@@ -531,16 +531,16 @@ On the insert, the instance filled `sys_ux_page_property.required_translations` 
 | `label.translatable` | Marks the label for translation | [VID YKHqQ7Rm-Wo 2:05] |
 | `icon` | An icon name, such as `home-outline` or `list-fill` | [PDI] [SDK] |
 | `routeInfo.route` | A `sys_ux_app_route.route_type` of the workspace | [PDI] |
-| `routeInfo.fields` | Required route parameters, such as `{"table":"...","sysId":"-1"}` | [GH] |
+| `routeInfo.fields` | Required route parameters, such as `{"table":"...","sysId":"-1"}`. An item with `{"route":"shift","fields":{"mode":"runbook"}}` works (test OPS-1). | [GH] [TEST] |
 | `routeInfo.optionalParams` | Optional route parameters, such as `{"configId":"<sys_id>"}` | [SHARE] |
 | `group` | `top` or bottom placement | [PDI] [DOC] |
 | `order` | Sort order | [PDI] |
 | `badge` | A counter, such as `{"count":0}` on the inbox. `{"count":7}` shows the badge "7" on the icon (test UIBT-137). | [PDI] [TEST] |
 | `presence` | Empty in all samples. `{"status":"available"}` shows a presence dot on the icon (test UIBT-137). | [PDI] [TEST] |
-| `availability.roles` | An array that holds one comma-joined string of role names | [PDI] |
+| `availability.roles` | An array that holds one comma-joined string of role names. It is not a safe way to hide an item: in test OPS-1 the shell drew the icon for a user without the role too (see below). | [PDI] [TEST] |
 | `availability.plugin` | A plugin id that must be active, such as `com.glide.awa` | [PDI] |
 | `viewportInfo` | A viewport target. The SOW inbox uses `{route:"inbox-sidebar", fields:{opened:false}, viewportElementId:"wsInboxSidebar"}`. | [PDI] |
-| `show` | `false` on the SOW inbox item. `false` hides the icon. A tab of the item's route still takes its label and icon from the hidden item (test UIBT-137). | [PDI] [TEST] |
+| `show` | `false` on the SOW inbox item. `false` hides the icon. A tab of the item's route still takes its label and icon from the hidden item (test UIBT-137). The hidden item also keeps its route in the first tab (test OPS-1, section 9.4.5). | [PDI] [TEST] |
 
 Test UIBT-137 also proved the value `group` = `bottom`. The icon then sits at the bottom end of the side navigation. [TEST]
 
@@ -574,7 +574,9 @@ Known problems with the side navigation:
 
 - The `sys_ux_page_property.type` of `chrome_toolbar` must be `json`. This rule is safe. Every stored sample has the type `json`. [PDI] [SDK] [GH]
 - UI Builder 30.1.12 writes the row with the type `json`. Test B1-16 added one item in the Side navigation section, and the icon showed at once. [TEST] One export from October 2024 shows the same type. [GH] Two older videos show UI Builder writing the row with the type `string`, and no side navigation until the type was `json`. [VID z27BOcWKqQM 6:16] [VID BU79zq1-L6g 21:11]
-- An item that points at a page with required parameters gives "Page not found". The record page is such a page. [VID HR32lso2q1Y 5:13]
+- An item that points at a page with required parameters, and does not give them, shows "Page not found". The record page is such a page. [VID HR32lso2q1Y 5:13] Give the values in `routeInfo.fields`. Test OPS-1 did this for a page with one required parameter, and the route opened. [TEST]
+- `availability.roles` did not hide an icon. Test OPS-1 is a native game of 16 pages in a workspace shell (dev435256, UI Builder 30.1.12, desktop Chrome, 2026-12-24). It gave one item `"availability": {"roles": ["x_906694_opsfloor.lead"]}`. The shell drew the icon for a user without that role too. The cause is not known. [TEST] [UNSURE] The game now sets `"show": false` on the item and opens the page with a button and a link in the All menu. The access rule of the page is what keeps other users out.
+- The tooltip of an icon can cover the icon above it (seen with the two small games of section 9.4.5). That is how the shell works. [TEST]
 - An item whose `routeInfo.route` names no route opens a tab "Not found" with the text "Page not found". Test UIBT-52 proved this. [TEST]
 - A duplicate object gives two icons that highlight together. [VID FPH6RTC0P7c 0:00]
 - An icon did not render in one video. The presenter typed the icon name by hand in the advanced settings. [VID 94NunUG9KyE 4:48]
@@ -635,7 +637,7 @@ The "Side navigation" section of UI Builder writes the same item shape as `Works
 | `maxMainTabLimit` | The maximum number of main tabs | [PDI] |
 | `maxTotalSubTabLimit` | The maximum number of sub-tabs | [PDI] |
 
-The key name `params` comes from a spoken description in a video. No stored sample in the notes shows it. [UNSURE]
+The key name `params` first came from a spoken description in a video. Test UIBT-137 then proved it. [TEST]
 
 The menu label from `Workspace()` is the raw table name, such as "New incident". It is not the table label. [SDK]
 
@@ -668,7 +670,24 @@ Tab behaviour at run time:
 - With two `newTabMenu` entries, "+" opens a menu with both entries. Test UIBT-53 wrote "New incident" and "New problem". "New problem" opened a new problem form in a tab. [TEST]
 - The URL of a new record ends in `-1_uid_<n>`, for example `/now/uibm-t50/record/problem/-1_uid_1`. The key `multiInstField` = `sysId` makes this value (test UIBT-53). [TEST]
 - Users can drag main tabs and sub-tabs to reorder them. The Home tab cannot move. [VID 8VscbX1FiSA 0:48]
-- A dot on the tab marks a record with unsaved changes. [VID w-TPY5-C0uw 41:00]
+- A dot on the tab marks a record with unsaved changes. [VID w-TPY5-C0uw 41:00] A page of your own can set the same dot from a script. Set it and clear it from the same event (test OPS-1, chapter 6, section 6.11.9). [TEST]
+
+**Which page opens in the first tab (tests OPS-1, PV110-T13 and PV110-T14).** [TEST] PV110-T13 and PV110-T14 are two small games that a model built with prompt v1.10, as a scoped Fluent app and as an update set (2026-12-24, `tests/prompt-v1.10/results-T13-T14.md`).
+
+- A route that is named in `chrome_toolbar` opens in the first tab, and its page stays in the browser when the user goes to another page of the list.
+- Any other route opens a new tab. So tabs pile up when a page is missing from the list.
+- An entry with `"show": false` has no icon, but its route still opens in the first tab. The entry needs the route and its required `fields`. OPS-1 has two such entries, one for each mode of its Shift page:
+
+```json
+{"id": "runbook", "label": {"translatable": true, "message": "Runbook"}, "icon": "change-outline",
+ "routeInfo": {"route": "shift", "fields": {"mode": "runbook"}}, "group": "bottom", "order": 300, "show": false,
+ "badge": {}, "presence": {}, "availability": {}, "viewportInfo": {}}
+```
+
+- A button with the "Open page or URL" handler finds the page that is open already. It does not make a second one.
+- The experience need not be in the Workspaces menu. The two pages of each small game stayed in the first tab without such an entry.
+- The tab strip of this shell cannot be hidden. OPS-1 found no setting for it. A page with the platform header and no tabs is possible with another shell: the UXR Base Experience Shell under Unified Navigation (test PONDLIGHT; chapter 3, section 3.4).
+- A script names the tab with `helpers.screen.updateStatus({title, icon})` (chapter 6, section 6.6.3).
 
 A query in a "+" entry can fill fields on the new record. One video sets `priority=1^impact=1^urgency=1`. The speaker sets priority too, because the form does not calculate priority until save. [VID ahSTqx3AMTM 1:40]
 
@@ -685,6 +704,8 @@ In UI Builder, the path to this property is View experience settings > General >
 The shell passes it to the element `wsContent` as the prop `mainConfig`. [PDI] The element `wsContent` is the component `sn-canvas-main`. The value reaches the prop `mainConfig` of `sn-canvas-main` (test UIBT-137). [TEST] The documents say only "Main configuration." [DOC]
 
 Test UIBT-137 changed `maxCachedPageCount` from 5 to 1. [TEST] It is the number of pages that are not shown and are kept alive in the DOM. With 5, the page elements of earlier pages stay in the DOM. With 1, only one hidden page is kept, and the next one is dropped. The keys `maxActivePageCount` and `timeLeftWarning` were not tested. [UNSURE]
+
+A page that is kept alive is not asleep. Its client state stays, and its timers go on. The shell tells the page through the page property `screen` with the key `isActive` (tests OPS-1, PV110-T13 and PV110-T14). [TEST] When the user comes back, "Page ready" does not fire again (code read). [PDI] Chapter 6, section 6.9.2, has the property and the handler. OPS-1 runs with `{"maxCachedPageCount":10,"maxActivePageCount":5,"timeLeftWarning":15}`. It did not test each key alone.
 
 Nine experiences on the PDI have this property. [PDI] `Workspace()` does not write it. [SDK]
 
@@ -2279,6 +2300,8 @@ The generated workspace in the repository points at `97a574ea53c0130084acddeeff7
 ### 9.9.4 Behaviour and related settings
 
 - The search box of the Next Experience header defaults to "Search <workspace>". A drop-down switches to Global or to another workspace. Results open inside the workspace. [VID 3XFU6AkiAMU 0:56]
+- In test OPS-1 the header search found a record of the game, but it opened the search page of the shell, not the `search` page of the workspace. [TEST] The notes of the game say that this page refuses a user with only the player role. For such users the game has a field of its own. It opens `search/<sys_id of the sys_aw_global_search_config row>/params/search-term/<word>`. The required field `globalSearchViewConfigId` must be in the path. An address `search/ops-floor/<word>`, typed by hand, gave "Page not found". [TEST]
+- A result showed "No Title" at first. The title comes from a list view with the name `text_search` on the table. After the game got such a list, the result had its title (test OPS-1). [TEST]
 - A click on a result uses the dynamic routes of the workspace. The page property `routeConfigId` names a `sys_ux_dynamic_route_config` row. SOW has a `sys_ux_dynamic_route_mapping` row for `kb_knowledge` with `source_component` = `workspace_global_search`. It sends the click to the route `kb_view`. [PDI]
 - The system property `glide.ui.polaris.global_search` turns the header search on or off. [PDI]
 - The system property `com.snc.agent_workspace.global_search.typeahead.exact_match_request_criterion_regex` has the value `\d{2}`. Terms that match it get an exact match search. [PDI]
@@ -2589,15 +2612,17 @@ The steps in the product: open Now Experience Framework > Experiences, open the 
 
 Sorting: create the system property `glide.ui.next_experience.workspace_sorting` with the value `Order`. Then set Order on the rows at `sys_ux_registry_m2m_category_list.do`. The lowest number shows first. [DOC]
 
-`Workspace()` writes this row with `order` = 1000 by default. [SDK] UI Builder does not write it. The author adds it by hand. [TEST] [VID O9wzfnGujvY 19:53] The new entry always shows in a new session. In a running session, a reload was enough in one test and not in another. The cause is not known. [TEST] [UNSURE] Test UIBT-11 saw a stale menu for hours (below). Test UIBT-143 saw the new entry after one page reload. One video says that the entry can take some time or a refresh to show. [VID Y8gfGxmj-zM 10:34]
+`Workspace()` writes this row with `order` = 1000 by default. [SDK] UI Builder does not write it. The author adds it by hand. [TEST] [VID O9wzfnGujvY 19:53] The new entry always shows in a new session. In a running session, a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known. [TEST] [UNSURE] Test UIBT-11 saw a stale menu for hours (below). Test UIBT-143 saw the new entry after one page reload. One video says that the entry can take some time or a refresh to show. [VID Y8gfGxmj-zM 10:34]
 
 Test UIBT-11 wrote this row by Table API for a hand-made experience. [TEST] The row had `experience_category` = `afb4e3e173322010f0ca1e666bf6a726` and `order` = `500`. The instance stored it as sent. The Workspaces menu did not list the experience. We reloaded the page 20 and 45 minutes after the insert. The first run did not try a new login.
 
 A recheck on 2026-11-28 ruled the row shape out. [TEST] The row has the same fields as the rows of the two Fluent test workspaces. Only `order` and the scope differ. The menu of the running `admin` session was stale. It still showed the old list 6 hours after the insert. It also lacked "UIBM T50 Workspace" and "UIBM T82 Workspace", which got their rows on the same evening. Fluent `Workspace()` made the row of "UIBM T82 Workspace". So the row shape is not the cause. A new session shows the entry. The impersonated user `uibm.roletest` saw "UIBM T04 One Variant", "UIBM T50 Workspace" and "UIBM T82 Workspace" in the menu. No row was changed. So one `sys_ux_registry_m2m_category` row is enough, and the user sees the entry in a new session. Back as `admin`, the menu was still the old list.
 
-Test UIBT-143 saw the opposite on 2026-11-28 at about 17:00 Denver time. [TEST] It inserted a row for "UIBM T137 Workspace". About 15 seconds later, one reload of a `/now/` page in the same `admin` session listed the workspace. A second row, for "UIBM T141 Workspace B", showed after the next reload. The menu then also listed "UIBM T04 One Variant", "UIBM T50 Workspace" and "UIBM T82 Workspace", which the earlier check saw missing. No cache flush and no new login was needed.
+Test UIBT-143 saw the opposite on 2026-11-28 at about 17:00 Denver time. [TEST] It inserted a row for "UIBM T137 Workspace". About 15 seconds later, one reload of a `/now/` page in the same `admin` session listed the workspace. A second row, for "UIBM T141 Workspace B", showed after the next reload. The menu then also listed "UIBM T04 One Variant", "UIBM T50 Workspace" and "UIBM T82 Workspace", which the earlier check saw missing. No cache flush and no new login was needed. Test PV110-T7 (2026-12-24) saw it again: about 6 minutes after the commit the menu did not list the new workspaces, and after later page loads it did, with no new login. [TEST]
 
-So a reload was enough in one test and not in another. The cause is not known. [UNSURE] Possible causes are a newer `admin` session, or a cache reset by the upgrade tests of the same afternoon. Neither was checked. A writer should tell the user: reload the page first, and log in again when the entry is still missing.
+So a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known. [UNSURE] Possible causes are a newer `admin` session, or a cache reset by the upgrade tests of the same afternoon. Neither was checked. A writer should tell the user: reload the page first, and log in again when the entry is still missing.
+
+**A full browser storage can keep the old menu.** [TEST] In round 2 of tests PV110-T7 and PV110-T8 the new workspaces were not in the menu in three tries, also after reloads. The server gave the right menu: the answer of `/api/now/ui/polaris/menu` listed each new workspace. The `localStorage` of the test browser was full (chapter 16, section 16.11.6). So the shell most likely could not store the new menu and showed an old copy. [UNSURE] A new login was not tried, and the storage was not cleared. To see what the server gives, read `/api/now/ui/polaris/menu` in the signed-in browser.
 
 The menu also filters by route access. [TEST] `uibm.roletest` did not see Asset Workspace, CMDB Workspace, Request App Workspace and Service Operations Workspace. `admin` sees them. A cache flush as a way to refresh a running session is not tested. Test UIBT-143 did not run `cache.do`, because its menu was already fresh. [UNSURE]
 
@@ -2880,7 +2905,7 @@ Each row is one workspace feature that can become a test case.
 | Workspace opens | Rows 1 to 6 and a `home` route | The URL loads the shell and the page |
 | Workspace in the Workspaces menu | Row 3 | The name shows under Workspaces in a new session. A running session keeps its old menu (test UIBT-11, 9.11). The user also needs route access to the experience. |
 | Side navigation item | An object in `chrome_toolbar` | The icon shows and opens the route |
-| Side navigation item with roles or plugin | `availability.roles`, `availability.plugin` | The icon shows only for the role |
+| Side navigation item with roles or plugin | `availability.roles`, `availability.plugin` | The icon should show only for the role. In test OPS-1 it showed for others too (9.4.4). Test with a second user. |
 | Tabs | `chrome_tab` with `contextual` | A record opens in a tab |
 | "+" menu entry | A `newTabMenu` object | The entry shows and opens a new record |
 | "+" entry with roles | `condition.roles` | The entry shows only for the role |
@@ -2923,9 +2948,11 @@ Each row is one workspace feature that can become a test case.
 
 ### 9.14.3 Results of the workspace write tests (UIBT-50 to UIBT-54, UIBT-64)
 
-**A workspace with no list menu.** [TEST] The prompt v1.1 rerun of test T8 (2026-11-29) made two workspaces that need no list menu, one on each path. The update set workspace had **no** `listConfigId` page property: `/list` opened, the list menu said "No lists available. You can request list access from your admin.", the main area kept a loading spinner, and nothing else broke. The Fluent workspace had its own `UxListMenuConfig()` with no categories: the Lists tab was empty, and My Lists still showed the user's personal lists. Both record pages and their form buttons worked. The detail is in `tests/prompt-v1.1/results-T7T8.md`.
+**A workspace with no list menu.** [TEST] The prompt v1.1 rerun of test T8 (2026-11-29) made two workspaces that need no list menu, one on each path. The update set workspace had **no** `listConfigId` page property: `/list` opened, the list menu said "No lists available. You can request list access from your admin.", the main area kept a loading spinner, and nothing else broke. The Fluent workspace had its own `UxListMenuConfig()` with no categories: the Lists tab was empty, and My Lists still showed the user's personal lists. In test PV110-T8 a list menu of the app with no categories worked on both paths, and the Lists tab said "No lists available". [TEST] Both record pages and their form buttons worked. The detail is in `tests/prompt-v1.1/results-T7T8.md`.
 
 **A just-installed `Workspace()` record page as the source of a copy.** [TEST] In the same rerun, the record page that the Fluent install of test T8 had built was the source for the update set workspaces of tests T7 and T8. The copies, the original and their buttons all worked side by side. A `now-sdk query` read of the page with all 45 fields, written into an `<unload>` file, was equal to the browser's "Export > XML" file (SHA-256 per field).
+
+**The record page can also come from a `Workspace()` build that is never installed.** [TEST] Test PV110-T7 (path A) built a small Fluent project, took the `sys_ux_macroponent` file out of the build and put it into an update set. The import, the read-back, the run time and the editor were all clean. Against a page that was read from the instance, only three empty fields are missing: `extension_point`, `keyboard_shortcuts` and `required_sys_props`. The detail is in `tests/prompt-v1.10/T7/A/result.md`.
 
 
 Six tests wrote a workspace by Table API on 2026-11-27. [TEST] The instance was dev435256 with UI Builder 30.1.12. The user was `admin`, in the Global scope. The test workspace is "UIBM T50 Workspace" with the path `uibm-t50`. No test imported the rows as an update set. No other user opened the pages.
@@ -2988,9 +3015,24 @@ Test UIBT-63 also showed three facts about the experience row. [TEST]
 
 So a workspace writer must send `parent_app` = `c86a62e2c7022010099a308dc7c26022` on the insert. Chapter 3, section 3.4, describes the two business rules.
 
+### 9.14.5 Results of the native games (OPS-1, PV110-T13, PV110-T14)
+
+Three games ran in the Workspace App Shell on 2026-12-24 on dev435256 with UI Builder 30.1.12 and desktop Chrome. [TEST] Two later games use other shells (chapter 18, section 18.13.17). OPS-1 is a scoped Fluent app with 16 pages. A second user with only the player role also opened it.
+
+| Test | What it proved for a workspace shell | Section |
+|---|---|---|
+| OPS-1 | Routes of `chrome_toolbar` share the first tab. Hidden entries do too. `availability.roles` did not hide an icon. | 9.4.4, 9.4.5 |
+| OPS-1 | A kept page goes on with its state and its timers. | 9.4.6 |
+| OPS-1 | The unsaved mark, the tab name, sub-pages under two parents | Chapter 6, sections 6.6.3, 6.11.7 and 6.11.9 |
+| OPS-1 | Page-level keyboard shortcuts | Chapter 11, section 11.16.7 |
+| PV110-T13 | A game with a clock, a window, a saved score and a chart, as a scoped Fluent app at `/x/906694/uibm-k20/`. It passed with no hand fix. | 9.4.5; chapter 6, section 6.19.10 |
+| PV110-T14 | A game with a clock and a window, as an update set in Global at `/now/uibm-k21/`. It passed with no hand fix. | 9.4.5; chapter 6, section 6.19.10 |
+
 ## 9.15 Open points
 
 - ANSWERED in part [TEST]: `maxCachedPageCount` in `chrome_main` is the number of hidden pages that stay alive in the DOM (test UIBT-137, 9.4.6). `maxActivePageCount` and `timeLeftWarning` are not tested.
+- Why did `chrome_toolbar[].availability.roles` not hide the icon for a user without the role in test OPS-1 (9.4.4)? The SOW items use the same shape. [UNSURE]
+- How to hide the tab strip of the Workspace App Shell. Test OPS-1 found no way (9.4.5). [UNSURE] A page that needs no tabs can use the other shell of section 9.4.5. [TEST PONDLIGHT]
 - The target table of `chrome_notification_uiRoute` is not confirmed.
 - ANSWERED [TEST]: the key `params` inside `newTabMenu[].routeInfo` works. Its values become the optional URL parameters (test UIBT-137, 9.4.5).
 - The run-time rule for ties between configuration rows. ANSWERED in part [TEST]: among headers the lowest `order` wins (test UIBT-141). `specificity` and ties inside one configuration are not tested.
@@ -3013,7 +3055,7 @@ So a workspace writer must send `parent_app` = `c86a62e2c7022010099a308dc7c26022
 - ANSWERED [PDI] (UIBT-148, 9.4.10): `chrome_notificationsEnabled` is a page property name. No experience on the instance has that page property.
 - The effect of `sys_ux_page_property.suffix` at run time is not known.
 - Who sees a `sys_ux_list` row that has no `sys_ux_applicability_m2m_list` row: `admin` sees it (test UIBT-51). [TEST] ANSWERED [TEST] by test UIBT-115: no other user sees it (section 9.5.6). The fields `sys_ux_list.roles` and `sys_ux_list.groups` are not tested. [UNSURE]
-- The Workspaces menu of a running session. A new session always lists a new entry. A reload was enough in one test (UIBT-143) and not in another (UIBT-11). The cause is not known (9.11). [UNSURE] Still open too: whether a cache flush refreshes a running session.
+- The Workspaces menu of a running session. A new session always lists a new entry. A reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known (9.11). [UNSURE] Still open too: whether a cache flush refreshes a running session.
 - The three playbook status tables were not counted or sampled on the PDI. No write test covers a custom playbook card.
 - The fields of `pa_dashboards` and `pa_tabs` are not in the notes.
 - ANSWERED [TEST] by test UIBT-207: an empty `read` row in `sys_ux_route_permission` means nobody, for a route under "Dashboard viewport" (9.10.9). On a normal page route the rows have no effect (test UIBT-142). [TEST]

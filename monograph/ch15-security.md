@@ -818,6 +818,8 @@ The page `/now/uibm-t23x/home` has a route ACL for `canvas_user` (test UIBT-23-X
 
 So a tester must read the title or the page text. The HTTP status does not show a refusal. [TEST]
 
+**The text depends on the shell.** [TEST] Impersonated users without the role opened pages of prompt v1.10 (`tests/prompt-v1.10/results-N.md`). In the Workspace App Shell (test PV110-T10 and path C of test PV110-T12) they saw the page above, with a picture of a lock. In the Portal App Shell with an empty `auth_routes` (test PV110-T9) they saw an empty page with one red line: "403: You do not have permissions to access this page." The tab title was the normal one, "UIBM K9 Themed | ServiceNow", with no "Access Denied". That the shell makes the difference is the likely cause. [UNSURE] Section 15.10.2 shows how a portal experience gets a page of its own for this case.
+
 **Limits of this test.** It ran on one PDI, with impersonation. Test UIBT-106 repeated the cases with real logins, and it opened the Fluent page `/x/906694/uibm-t80/home` as users without the role `admin` (section 15.4.11). [TEST] Test UIBT-200 tested the empty **Roles** field of the Create experience dialog: such an experience is open to every logged-in user (section 15.3.1). [TEST]
 
 ### 15.4.10 Three transform data brokers: the test of the execute ACL
@@ -1061,6 +1063,44 @@ The prompt v1.2 rerun repeated these checks on 2026-11-29, with all 17 checks as
 
 The detail is in `tests/prompt-v1.2/results-N.md`.
 
+### 15.4.14 A real app with two roles: test OPS-1
+
+Test OPS-1 is a game of 16 pages from the Fluent SDK (chapter 18, section 18.13.16). It has two roles of its own. The role `x_906694_opsfloor.player` contains `canvas_user` and `template_read_global`. The role `x_906694_opsfloor.lead` contains the player role. [PDI] A user with only the player role used the app in a browser on 2026-12-24.
+
+| Part | Route ACL that decides | The player |
+|---|---|---|
+| Lobby, both games, High scores, Logbook | `x.906694.ops-floor.*`, role `player` | opened and worked, also saving a score [TEST] |
+| Shift desk | `x.906694.ops-floor.shift-desk`, role `lead` | refused [TEST] |
+| Wallboard, a second experience of the app | its own wide ACL, role `player` | opened [TEST] |
+
+So a page by `Record()` rows, its data brokers, its table ACLs and its includes all work for a user without the role `admin`. [TEST] And one rule from section 15.4.11 is easy to miss: the ACL of one route replaces the wide ACL. It must name every role that may enter. A lead gets in here because the route ACL names `lead`.
+
+**Error pages need their own route ACL.** The Wallboard uses the Portal App Shell and names two error pages in `sys_ux_page_registry.auth_routes`:
+
+```json
+{"custom404": "not-found", "custom403": "no-access"}
+```
+
+These pages are routes of the same experience, so the wide ACL with the role `player` covers them too. That ACL would refuse the very users who must see the error page. This is reasoning from the rule of section 15.4.11. The app has one more route ACL for each of the two pages, with the security attribute `UserIsAuthenticated` and no role: `x.906694.ops-floor-wallboard.no-access` and `x.906694.ops-floor-wallboard.not-found`. Both rows are on the instance. [PDI] No refused user opened the Wallboard, so the effect is not tested. [UNSURE] Chapter 13, section 13.8.3, has the Fluent call.
+
+**A stock data broker can need an ACL of the app.** The search page of the app uses the stock data broker "Get Global Search Configurations" (`7e7ece495fd9921087a2067660731365`). Its stock ACLs name roles such as `workspace_user`, `agent_workspace_user` and `knowledge`, not the player role. The app adds its own `ux_data_broker` `execute` ACL for that sys_id with the role `player`. [PDI] The sources do not say that the player user ran the search. [UNSURE]
+
+### 15.4.15 A save that the player cannot fake: test PONDLIGHT
+
+A value that comes from the page can be any value, because the user controls the browser. The game of test PONDLIGHT sends no score. It sends the seed of the game and the presses. The server plays the game again with the same code and stores its own result. [TEST PONDLIGHT] A game of 1,997 steps took 611 ms on the server.
+
+Two rules came out of it. They were run in Node, outside the instance. [PDI]
+
+- **Make the row unique by a hash of the seed alone.** The table needs a unique index on that column. With the presses in the hash, a copy with one more press that changes nothing counts as a new game:
+
+```js
+var gameId = new GlideDigest().getSHA256Hex('seed ' + seed);
+```
+
+- **Drop presses that change nothing**, because a held key repeats.
+
+Only an admin has played this game, so a save by a user with fewer roles is not tested. [UNSURE]
+
 ## 15.5 Table ACLs and data broker ACLs
 
 These two kinds of ACL answer different questions.
@@ -1146,6 +1186,9 @@ Acl({
 Decide the `query_match` ACL and the `query_range` ACL for each of these fields.
 Then test as a user with that role. Do not test as `admin`.
 The role `admin` passes the read ACL of `sys_app.*`, so a test as `admin` does not show this failure. [PDI]
+
+**A read rule with a condition (test OPS-1).** The shift plans of the game have a read ACL with a condition: a player reads ready and played plans, and own plans. The source of the app says that the wide platform rule then does not let a player sort by a column such as Mode. So the app has one `query_range` ACL for each plain column that a list sorts or filters by. Seven are on the instance: `state`, `mode`, `pace`, `seed`, `owner`, `sys_created_on` and `sys_updated_on`. [PDI] No source records the list before and after for a player. [UNSURE]
+The free-text columns have no such ACL on purpose. A user who may filter on a column can count the matches, also of rows that the user cannot open. The count would tell what stands in the draft of somebody else. This is the design reason of the app, not a tested leak. [UNSURE]
 
 ## 15.6 Audiences: `sys_ux_applicability`
 
@@ -1607,7 +1650,7 @@ Some role checks are not ACLs and not audiences. They are keys inside JSON or fi
 
 | Where | Key or field | What it does | Example | Evidence |
 |---|---|---|---|---|
-| Page property `chrome_toolbar` (`sys_ux_page_property.value`) | `availability.roles[]`, `availability.plugin` | Shows a toolbar button only to users with a role, or only when a plugin is active | `roles: ["itil,sn_sow.sow_home,sn_sow_srm.srm_responder"]` | [PDI] |
+| Page property `chrome_toolbar` (`sys_ux_page_property.value`) | `availability.roles[]`, `availability.plugin` | Meant to show a toolbar button only to users with a role, or only when a plugin is active. In test OPS-1 the shell drew the icon for a user without the role too (chapter 9, section 9.4.4). Do not use it as access control. | `roles: ["itil,sn_sow.sow_home,sn_sow_srm.srm_responder"]` | [PDI] [TEST] OPS-1 |
 | Page property `chrome_tab` | `condition.tableDescription.canCreate`, `condition.roles[]`, `condition.plugin` | Shows a "+" new-record entry only when the user can create on the table and has a role | `condition:{ tableDescription:{table:"incident", canCreate:true}, roles:["sn_incident_write","itil"] }` | [PDI] [VID YKHqQ7Rm-Wo 2:05] |
 | Page property `chrome_header` | `_roles` arrays | Gate one header item by role | (see Chapter 9) | [PDI] |
 | Page property `chrome_header` | `privatePage`, `publicPage` | Separate settings for users who are logged in and users who are not | `publicPage: { menuEnabled: false, searchEnabled: false, logoRoute: {}, actionButtons: [] }` | [TEST] |
@@ -1793,6 +1836,17 @@ Each value is a route name of the same experience. Test UIBT-207 proved it on th
 
 - The route `signin` was not public in the test. So the guest saw the title of the experience and no content.
 - The Workspace App Shell ignores the registry field. The HTML document there always names `custom403` and `custom404` of the parent app (tests UIBT-142 and UIBT-207).
+
+**When the sign-in has ended, a portal page can answer 403.** [TEST AD2027] A browser whose session had ended opened a page on the Portal App Shell. It got no sign-in page. It got one red line on an empty page: "403: You do not have permissions to access this page." That looks as if a role is missing. After a visit to a workspace page in the same tab, the portal page opened again. The line was seen on one occasion, twice in a row in one browser. A signed-in user without the role sees the same line in this shell (test PV110-T9, `tests/prompt-v1.10/results-N.md`). [TEST]
+
+So give a portal experience its own two error pages:
+
+- `auth_routes` = `{"custom404": "not-found", "custom403": "no-access"}`.
+- For each of the two routes: a page of its own, a `ux_route` ACL with the role `public`, and the stock audience "Public" (`7ec133e677022110df17f120aa5a9940`) on the variant.
+- On the page for no access, say that the sign-in has probably ended, and give a link to `/login.do`. Show no data there.
+
+What was seen in test AD2027: a signed-in user at a wrong address got the `custom404` page. The page for no access opened at its own address, signed in and not signed in. The platform sending a refused user to it was not seen in that test; test UIBT-207 above saw it for signed-in users. Whether a user whose sign-in has ended gets there is not known. [UNSURE]
+
 The experience `documents` leaves `auth_routes` empty and is still public by its ACL and audience. [PDI]
 Test UIBT-142 shows which rows make a route public (section 15.10.3). [TEST] `auth_routes` is not part of it.
 
@@ -1902,7 +1956,7 @@ A package-private example is `sn_cmdb_ws.cmdbWSCommonUtil`. [PDI]
 
 This field is a scope rule and not a user rule.
 It does not check roles. The script runs in the browser of any user who opens the page.
-Tests UIBT-116 and UIBT-120 ran this case as `admin`. [TEST] A script in another scope imports a `package_private` include with no refusal. The test crossed `x_` to `x_`, `x_` to Global, a named global application to Global and to `x_`, and a store scope to `x_`. So the field did not act as a run-time gate for `admin`. A user without the admin role was not tested. [UNSURE] Chapter 14, section 14.12.3, has the detail.
+Tests UIBT-116 and UIBT-120 ran this case as `admin`. [TEST] A script in another scope imports a `package_private` include with no refusal. The test crossed `x_` to `x_`, `x_` to Global, a named global application to Global and to `x_`, and a store scope to `x_`. So the field did not act as a run-time gate for `admin`. A user without the admin role was not tested across scopes. [UNSURE] Inside one scope it works: in test OPS-1 a user with only the player role played both games, and the scripts of those pages import `package_private` includes of the same app. [TEST] Chapter 14, section 14.12.3, has the detail.
 
 A client script itself has no access field. It always belongs to one macroponent. [PDI]
 
@@ -1913,6 +1967,22 @@ Impersonation is the platform feature that lets an admin act as another user.
 - The UI Builder preview runs under your own session and not under the impersonated user. Test personas and session behaviour in the real workspace. [VID VL4xMBPMKRs 0:02]
 - To test an audience, impersonate a user with the role and open the real URL. [VID -OicoBuL4pY 6:23] [VID Eq1vCWp611g 6:20]
 - The tests UIBT-07, UIBT-09 and UIBT-27 used impersonation by a REST call: `POST /api/now/ui/impersonate/<sys_id>`. The test users have no password. The route ACL, the audience and the data broker ACL all followed the impersonated user. [TEST] The prompt v1.0 tests T10 and T12 used the same call on 2026-11-29 for variant and route ACL checks in four scope cases (section 15.4.13). [TEST]
+- **A server script can ask for the rights of another user, but only from the global scope.** [TEST AD2027] In a global script `gs.getSession().impersonate(<user sys_id>)` works. In a scoped script it does not exist ("Cannot find function impersonate"). After it, `hasRightsTo` answers for that user. Always go back to the first user in a `finally`. The calls, put together:
+
+```js
+// Global scope only.
+var me = gs.getUserID();
+try {
+    gs.getSession().impersonate(userSysId);
+    var security = GlideSecurityManager.get();
+    var page = security.hasRightsTo('ux_route/x.906694.ad2027.play/read', null);
+    var broker = security.hasRightsTo('ux_data_broker/' + brokerSysId + '/execute', null);
+} finally {
+    gs.getSession().impersonate(me);
+}
+```
+
+  Without the role of the app, all routes and data brokers gave false. With the role, all gave true. The script of a Transform broker can run from there too, in its own scope: set the field `script` on the GlideRecord in memory only, and call `new GlideScopedEvaluator().evaluateScript(record, 'script', null)`. This ran on one instance, with one user, without and with the role. It tests the rules. It does not show the page.
 - A user who signs in for the first time sees a "Work your way" tour dialog over the page. It came up for each impersonated test user on 2026-11-29 (section 15.4.13). [TEST]
 - A test that needs a real login needs a test user with a password. The Table API sets `sys_user.user_password` only with the URL parameter `sysparm_input_display_value=true`. [TEST] The password policy of the instance applies silently. On dev435256 the policy text is "Password must contain at least 1 special character(s)." The Table API gives no error for a password that breaks the policy. The password is then not usable, and the login fails. [TEST] The test user `uibm.t.session` was made this way for the save conflict test (Chapter 16, section 16.10.2).
 - **Preview** opens an overlay for the current variant. **Open URL path** asks the server, which checks audience and conditions. [DOC]
@@ -1937,7 +2007,7 @@ The official documents name three more controls. [DOC]
 - The route ACL and its role row take the scope of the experience. [TEST]
 - A route-level ACL can be in another scope. `now.sow.home` is in `sn_sow_inc`. [PDI]
 - A data broker ACL takes the scope of the data broker. [PDI]
-- Scoped applications also carry `sys_scope_privilege` rows for cross-scope access. [SHARE] Chapter 14 covers scopes.
+- Scoped applications also carry `sys_scope_privilege` rows for cross-scope access. [SHARE] Chapter 14 covers scopes. With `runtime_access_tracking` = `permissive` the platform writes such a row at the first call, also when the caller has no `admin` role: in test OPS-1 the row for reading `sys_user` was made in the session of a test user. [TEST] Chapter 13, section 13.10.5, shows how a Fluent source carries the rows.
 - Newer application files in a source control repository carry a `sys_claim` element next to each record. [GH] It names the scope that owns the record, in `claim_owner_scope`. [GH]
 - `sys_claim` is ownership data of the file. The notes show no use of it as an access control. [UNSURE] One repository from late 2025 has it on all 31 records. [GH] It seems that the instance writes it when it saves an application to source control. No source states when. [UNSURE] Chapter 16 covers it.
 
@@ -2025,7 +2095,7 @@ This section turns the chapter into rules for a tool that writes UI Builder reco
 17. An experience with no route ACL of its own is not open to every logged-in user. It falls under the two `*` ACLs. So write the route ACL pair, or state that every user needs `canvas_user` (test UIBT-09, 15.4.9). [TEST]
 18. With the route ACL pair, the user needs a role of the pair. `canvas_user` alone is then not enough. [TEST]
 19. A custom role can travel in the same update set as the ACL pair. The `sys_update_xml.type` of a `sys_user_role` row is "Role". [TEST]
-20. A refusal is not an HTTP error. A check must read the title "Access Denied" or the text "Security constraints prevent access to requested page". [TEST]
+20. A refusal is not an HTTP error. A check must read the title "Access Denied" or the text "Security constraints prevent access to requested page". In the Portal App Shell it must look for the line "403: You do not have permissions to access this page." (test PV110-T9, 15.4.9). [TEST]
 21. A transform data broker needs an ACL with the operation `execute`, also for `admin`. No ACL and a `read` ACL both fail for every user (test UIBT-27, 15.4.10). [TEST]
 22. For an audience, write `role_names` and one `sys_ux_applicability_m2m_screen` row. Give the audience variant a lower `sys_ux_screen.order` than the default variant (test UIBT-07, 15.6.7). [TEST]
 23. **The route ACL protects the view, not the data.** A refused page still runs its data resources, and the answer reaches the browser of the refused user (tests UIBT-106 and UIBT-112, 15.4.11). [TEST] Protect the data with table ACLs, field ACLs and data broker ACLs. The refusal is in the HTML document of the page URL. The same document holds an early data request for the real page (test UIBT-200). [TEST]
@@ -2046,7 +2116,8 @@ This section turns the chapter into rules for a tool that writes UI Builder reco
 38. A scripted route ACL follows the same name rule. Its role row and its script are joined with AND. Write `answer =` in the script (test UIBT-207, 15.4.11). [TEST]
 39. An empty Roles field in Create > Experience opens the experience to every logged-in user. Always name a role (test UIBT-200, 15.3.1). [TEST]
 40. Write no `sys_ux_route_permission` row for a page route. The rows share route records under "Dashboard viewport" only. An empty `read` row there means nobody (test UIBT-207, 15.8.1). [TEST]
-41. A custom component deploy by a user without the role `admin` can end with "Finished deploying!" and write empty `sys_ux_lib_component_attr` rows. Never reuse a component tag across scopes (tests UIBT-155 and UIBT-156, 15.14). [TEST]
+41. A side navigation icon is not a guard. The shell drew an icon for a user without the role in its `availability` (test OPS-1, chapter 3, section 3.15). Close the page with a route ACL. [TEST]
+42. A custom component deploy by a user without the role `admin` can end with "Finished deploying!" and write empty `sys_ux_lib_component_attr` rows. Never reuse a component tag across scopes (tests UIBT-155 and UIBT-156, 15.14). [TEST]
 
 ### 15.16.3 Test cases
 

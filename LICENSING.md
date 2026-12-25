@@ -6,7 +6,7 @@ Copyright (c) 2026 Craig Talbert.
 |---|---|
 | The monograph (`monograph/`), diagrams, screenshots, test write-ups, README files and other documents | [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE) (CC BY-SA 4.0) |
 | Source code: every `.py`, `.sh`, `.js` and `.ts` file, the commit hook and the workflow file | [MIT](LICENSE-MIT) |
-| The future prompt in `prompt/` | CC BY-SA 4.0, with the same output exception as the Flow Designer Transpiler: what a model writes with the prompt is yours, and it is not a changed version of the prompt |
+| The prompt in `prompt/` | CC BY-SA 4.0, with the same output exception as the Flow Designer Transpiler: what a model writes with the prompt is yours, and it is not a changed version of the prompt |
 
 ## What the licences do not cover
 

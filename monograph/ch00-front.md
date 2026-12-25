@@ -20,7 +20,7 @@ The monograph also lists every UI Builder feature that we found. Each feature is
 
 ## How it was made
 
-Research agents read the sources and wrote notes. Chapter writers then wrote from the notes. A checker read each chapter. Then we tested on one instance: we wrote records, read the result and corrected the chapters. We counted the files and the result tables before we wrote these numbers. The numbers hold for the evening of 2026-11-28.
+Research agents read the sources and wrote notes. Chapter writers then wrote from the notes. A checker read each chapter. Then we tested on one instance: we wrote records, read the result and corrected the chapters. We counted the files and the result tables before we wrote these numbers. The numbers hold for the evening of 2026-11-28. The rows of the prompt tests and the games in the second table are newer.
 
 | Source | What we used |
 |---|---|
@@ -33,7 +33,7 @@ Research agents read the sources and wrote notes. Chapter writers then wrote fro
 
 Appendix D lists every source that is not a video. Appendix B lists every video.
 
-The tests ran on dev435256 on 2026-11-27 and 2026-11-28. Section [18.13](#1813-proposed-test-plan) has the detail of every batch.
+The tests ran on dev435256 on 2026-11-27 and 2026-11-28. The tests of the transpiler prompt followed on 2026-11-29 and 2026-11-30, and the five games and the construct tests of prompt v1.10 on 2026-12-24. A probe and a second round of the construct tests ran on 2026-12-25. Section [18.13](#1813-proposed-test-plan) has the detail of every batch.
 
 | Kind of test | How many | Result |
 |---|---|---|
@@ -47,10 +47,17 @@ The tests ran on dev435256 on 2026-11-27 and 2026-11-28. Section [18.13](#1813-p
 | Upgrade tests | 2 | We changed 25 stock records and then updated their Store apps. The updates skipped all 25 (sections 16.9.14 and 16.9.15). |
 | Share imports | 4 update sets | All four committed. Three work in full, and one is stored and has no effect (section 16.4.12). |
 | Component deploy test | 9 rounds | The test component `uibm-hello`, with the `snc` tool and with real logins of test users (section 12.7). Tests UIBT-155 and UIBT-156 then traced every manifest key and found two faults (sections 12.5.8 and 12.7.19). |
+| Construct tests of the prompt, v1.0 to v1.9 | 264 runs | A model wrote each answer from the prompt alone. v1.0: 25 runs, 12 pass, 1 partial, 12 fail. v1.1: 13 reruns, 12 pass. v1.2 to v1.9: 226 runs, 224 pass (sections 18.13.13 to 18.13.15). |
+| Prompt v1.10, two full rounds, 2026-12-24 and 2026-12-25 | 59 runs | Round 1: 29 runs, 26 pass, 3 partial. Both faults were fixed. Round 2: 30 runs, 30 pass (section 18.13.16). |
+| A native game (test OPS-1), 2026-12-24 | 1 app of 16 pages | It plays, saves scores and holds two roles apart. Built with prompt v1.9, extra tools and several rounds of fixes (section 18.13.16). |
+| Small games from prompt v1.10 alone (tests PV110-T13 and PV110-T14), 2026-12-24 | 2 runs | Both pass with no hand fix, one on the Fluent path and one on the update set path (section 18.13.16). |
+| Construct tests of prompt v1.10 (tests PV110-T1 to PV110-T12, and a second run of PV110-T13), 2026-12-24 | 29 runs | 26 pass and 3 are partial, with no hand fix: T4 on both paths, and the second run of T13 (section 18.13.16). |
+| Probe of the two faults of that round (test PV110-PROBE), 2026-12-25 | 1 app of 3 pages | It found the cause of each fault and a form that stops it (chapter 7, sections 7.4.4 and 7.14.5). |
+| Two more native games (tests PONDLIGHT and AD2027), 2026-12-24 | 2 apps, of 1 page and 2 pages | Both run on dev435256. PONDLIGHT moves all the time, plays music and hears letter keys. AD2027 has a board of 99 cards. Both were built with several rounds of fixes, not from a prompt alone (section 18.13.17). |
 
 The write totals count the test cases of the plan and of the backlog only. They do not count the read-only cases, the web report tests, the sweeps, the upgrade tests and the Share imports. [TEST]
 
-The chapters hold about 5,200 TEST tags, 6,200 PDI tags and 1,200 UNSURE tags. The file `tests/uibt/UNSURE-BACKLOG-2.md` lists every open point with its class and a proposed test.
+The chapters hold about 6,100 TEST tags, 6,200 PDI tags and 1,200 UNSURE tags (counted on 2026-12-24). The file `tests/uibt/UNSURE-BACKLOG-2.md` lists every open point with its class and a proposed test.
 
 ## The evidence tags
 
@@ -72,6 +79,21 @@ Each fact carries one or more tags. A tag says where the fact comes from.
 
 When two tags disagree, trust the one higher in the table. One example: the SDK documentation gives a URL form that our test proved wrong for one scope case.
 
+**The names of the game tests.** The games of 2026-12-24 use the tag [TEST] too, with a test name in the text. For PONDLIGHT and AD2027 the name stands inside the tag: [TEST PONDLIGHT] and [TEST AD2027]. Such a tag counts as [TEST].
+
+| Name | What it is | What [TEST] means there |
+|---|---|---|
+| OPS-1 | The native game "Ops Floor": 16 UI Builder pages in one Fluent app on dev435256. Its sources are public at [github.com/talbert/ops-floor](https://github.com/talbert/ops-floor). | Somebody or a script played the page in desktop Chrome and saw the result, or read the row back after the install. Some facts come from its probe app `x_906694_ofprobe`, which is not one of the 16 pages. |
+| PV110-T1 to PV110-T12 | The construct tests T1 to T12, written by a model from prompt v1.10, on both write paths. The answers and results are in `tests/prompt-v1.10/T<n>/`. | A tester applied each answer as written and opened the pages in Chrome as `admin`. Other users were tried by impersonation for T3, T4, T9, T10 and T12 (`tests/prompt-v1.10/results-N.md`). |
+| PV110-T13 | A small game that a fresh model wrote from the first draft of prompt v1.10. Fluent path. | A tester installed it as written and played it in Chrome as `admin`. A second run with a new answer ("the second run of PV110-T13") is in `tests/prompt-v1.10/T13/C2/`. |
+| PV110-T14 | The same game as an update set in Global. | The same. |
+| PV110-T1 to PV110-T14, round 2 | The same tests again on 2026-12-25, with new answers that fresh models wrote from the corrected prompt v1.10. The files are in `tests/prompt-v1.10/round-2/T<n>/`. | A tester applied each answer as written and used the pages in Chrome as `admin`. |
+| PV110-PROBE | A probe app of 2026-12-25, `x_906694_uibm_k30`, with pages for a form, for the same fields with no modal, and for a small game. It tried several forms of each fix. The report is `tests/prompt-v1.10/PROBE-K30/result.md`. | A tester used the form with real keys and clicks in Chrome as `admin`. The games were played mostly by a script in the page, and some with real clicks. What was only read in the code of the components has the tag [PDI]. |
+| PONDLIGHT | The native game "Pondlight": one page in one Fluent app on dev435256. | The page ran in desktop Chrome, or the row was read back from the instance. |
+| AD2027 | The native game "2027 AD": two pages in one Fluent app on dev435256, and a probe page. | The same. Some layouts were also looked at in frames of 390, 375 and 360 px. |
+
+A fact of these games that was only read in the code of the platform has the tag [PDI], not [TEST]. Where something ran only in Node, outside a browser, the text says so, and the fact has no [TEST] tag. The name PV19 in the prompt files means the full rerun with prompt v1.9.
+
 When a test and a video disagree, this book follows the test. A video may show an older version. A speaker may also say something wrong by mistake. The text then gives the test result as the fact, with the test id and the tested version. It keeps one short sentence on what the video says, with its [VID] tag.
 
 The same rule holds against a problem record and a forum report. The test result is the fact for the tested version. The report stays in the text with its [COMM] tag.
@@ -87,7 +109,7 @@ The Horizon Design System site and the official documentation both carry the tag
 - The book describes UI Builder as it is on dev435256. The instance ran UI Builder (`sn_ui_builder`) 30.0.31 until 2026-11-27. On that day a Store update moved it to 30.1.12, and the toolkit apps (`sn_uibtk*`) to 30.1.3. The reads, the screenshots, the import tests and the first run of test UIBT-23 are from 30.0.31. The test run of the evening of 2026-11-27 (tests UIBT-01 to UIBT-83) is from 30.1.12. [TEST] [PDI]
 - The Store lists 30.1.12 as a version for the Brazil family (Chapter 1, section 1.7.3). [DOC]
 - The Fluent SDK is version 4.14.3. [SDK]
-- All tests ran on one instance. No second instance and no second release was used.
+- Almost all tests ran on one instance. Only the facts with the tag [INST2] come from a second instance with another release.
 
 **The evidence rule.** A test of ours beats a video, a problem record and a forum report. The section "The evidence tags" says how the text shows this. One limit stays: a test with one page load cannot disprove a fault that comes and goes.
 
@@ -105,8 +127,9 @@ The Horizon Design System site and the official documentation both carry the tag
 - Checkers verified a sample of claims in each chapter. They did not verify every sentence.
 - Behaviour that needs a write test stays [UNSURE] until someone runs that test.
 - We do not track versions exactly. A release name appears only where a source or a test gives it.
-- Only the user `admin` opened the generated pages of that test run. On 2026-11-28 a further batch opened five generated experiences as users without the admin role (tests UIBT-07, UIBT-09 and UIBT-27). [TEST] Batch N-access2 of 2026-11-28 opened more pages with real logins of test users: pages in Global, in a named global app and in two `x_` scopes (tests UIBT-106, 109, 112, 115, 128 and 142). One access rule held in every scope case (chapter 15, section 15.4.11). [TEST] For all other generated pages, no test proves access for such a user. [UNSURE]
-- All instance facts come from one instance on one release. Row counts and sys_ids of our test records hold only there.
+- Only the user `admin` opened the generated pages of that test run. On 2026-11-28 a further batch opened five generated experiences as users without the admin role (tests UIBT-07, UIBT-09 and UIBT-27). [TEST] Batch N-access2 of 2026-11-28 opened more pages with real logins of test users: pages in Global, in a named global app and in two `x_` scopes (tests UIBT-106, 109, 112, 115, 128 and 142). One access rule held in every scope case (chapter 15, section 15.4.11). [TEST] On 2026-12-24 a user with only the player role used the game of test OPS-1: the lobby, both games, saving, High scores, the logbook and the Wallboard. The page for leads refused the user (chapter 15, section 15.4.14). [TEST] The small game PV110-T14 ran as `admin` only. Both runs of PV110-T13 were also played by an impersonated user with only `itil`, one game each, and each game was saved (`tests/prompt-v1.10/results-N.md`). [TEST] PONDLIGHT was not tried by a user without `admin`. For all other generated pages, no test proves access for such a user. [UNSURE]
+- The five games ran in desktop Chrome, the first three on a Mac. A real phone, a real finger, a screen reader, Safari, Firefox and Windows are not tested. [UNSURE] AD2027 was looked at in frames of 390, 375 and 360 px, and PONDLIGHT got taps that a script made. [TEST AD2027] [TEST PONDLIGHT]
+- All instance facts, apart from those with the tag [INST2], come from one instance on one release. Row counts and sys_ids of our test records hold only there.
 - Video transcripts are machine captions. A name in a transcript can be spelled wrong.
 - We imported generated update sets of `sys_ux_*` rows for the smallest page and for one page with content. That page is set C of section 18.6.3. It has a button, a data resource, a client state parameter and a client script (test UIBT-23-XML). [TEST] Most other test cases went in through the Table API, not as update set files.
 - Batches Q-backlog4 and R-backlog5 of 2026-11-28 ran as `admin` only. Their cross-scope results, the shell property keys and the action bar rules are not tested for a user without the admin role. [UNSURE]
@@ -161,7 +184,7 @@ The Horizon Design System site and the official documentation both carry the tag
 
 [Chapter 17c. Feature catalogue C](#chapter-17c-feature-catalogue-c-workspaces-actions-shell-and-theming) lists the workspace, action, shell and theming features.
 
-[Chapter 18. Notes for a UI Builder transpiler](#chapter-18-notes-for-a-ui-builder-transpiler) joins the rules for a generator. It covers output forms, minimal record sets, naming rules, known failures, open questions and a test plan. [Section 18.8.1](#1881-three-write-paths-what-the-platform-does-on-each) compares the three write paths. [Section 18.13](#1813-proposed-test-plan) has the results of every test batch. [Section 18.14](#1814-notes-for-the-prompt) is the list of rules for the prompt.
+[Chapter 18. Notes for a UI Builder transpiler](#chapter-18-notes-for-a-ui-builder-transpiler) joins the rules for a generator. It covers output forms, minimal record sets, naming rules, known failures, open questions and a test plan. [Section 18.8.1](#1881-three-write-paths-what-the-platform-does-on-each) compares the three write paths. [Section 18.13](#1813-proposed-test-plan) has the results of every test batch. [Section 18.13.16](#181316-two-proofs-that-ui-builder-pages-can-be-a-game-and-prompt-v110) shows the two proofs that UI Builder pages can be a game. [Section 18.13.17](#181317-two-more-games-tests-pondlight-and-ad2027) has two more games. [Section 18.14](#1814-notes-for-the-prompt) is the list of rules for the prompt.
 
 [Appendix A](#appendix-a-every-ux-table-and-every-field) lists every UX table and field of the instance. [Appendix B](#appendix-b-video-index) lists every video. [Appendix C](#appendix-c-glossary) is the glossary.
 

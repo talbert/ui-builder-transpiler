@@ -1,6 +1,6 @@
 # Tools for the UI Builder transpiler prompt (phase 4)
 
-Offline helpers for the two write paths of the prompt (version 1.9): **A** update set XML and **C** Fluent SDK.
+Offline helpers for the two write paths of the prompt (version 1.10): **A** update set XML and **C** Fluent SDK.
 Target: UI Builder 30.1.12 on Brazil (tested on dev435256). Python 3 standard library only, no network.
 Run every tool with `python3 -I`. Rule ids (for example `PJ-004!`) are the ids of `prompt/LEDGER.md` (shipped with the prompt);
 a `!` marks a critical rule. Exit codes of the checkers: **0** clean (notes allowed), **1** warnings, **2** errors.
@@ -28,15 +28,15 @@ a `!` marks a critical rule. Exit codes of the checkers: **0** clean (notes allo
 
 | Tool | What it does |
 |---|---|
-| `check_page.py <page.json> [--target-rows <rows.json>] [--copied <ids>]` | Lints one page: `{"page": {...}, "screen": {...}, "client_scripts": [...], "events": [...], "brokers": [...]}`, a bare `sys_ux_macroponent` row, or a record list (every page in it, with the rows around it). |
+| `check_page.py <page.json> [--target-rows <rows.json>] [--copied <ids>]` | Lints one page: `{"page": {...}, "screen": {...}, "client_scripts": [...], "events": [...], "brokers": [...], "includes": [...], "presets": [...]}`, a bare `sys_ux_macroponent` row, or a record list (every page in it, with the rows around it). |
 | `check_update_set.py <file.xml> [--previous <earlier.xml>] [--target-rows <rows.json>] [--copied <ids>]` | Lints an update set file; runs every page row through `check_page.py`. `--target-rows`: rows on the target that a change file leaves out. `--copied`: copied stock pages. |
-| `to_update_set.py <records.json> -o <out.xml> --name "<set>" [scope options] [--previous <earlier.xml>]` | Writes the update set file in the exact shape of the tested files (port of `tests/import/gen.py`, `_J-backlog1/jlib.py`, `_K-backlog2/klib.py`: sorted fields, entity-escaped payload, `sys_translated_text` tail, Java hash, wrapper fields). Then runs the check. Writes the manifest `<out without .xml>.manifest.json` (guids and hashes for a later `--previous`) and prints its path on a `manifest:` line, after the line `wrote <out>: <n> bytes, <n> rows`. With `--previous`, a changed row keeps `sys_created_on`/`sys_created_by` of the earlier file and gets `sys_mod_count` + 1. |
+| `to_update_set.py <records.json> -o <out.xml> --name "<set>" [scope options] [--previous <earlier.xml>]` | Writes the update set file in the exact shape of the tested files (port of `tests/import/gen.py`, `_J-backlog1/jlib.py`, `_K-backlog2/klib.py`: sorted fields, entity-escaped payload, `sys_translated_text` tail, Java hash, wrapper fields). Then runs the check. Writes the manifest `<out without .xml>.manifest.json` (guids and hashes; a later `--previous` needs the XML file) and prints its path on a `manifest:` line, after the line `wrote <out>: <n> bytes, <n> rows`. With `--previous`, a changed row keeps `sys_created_on`/`sys_created_by` of the earlier file and gets `sys_mod_count` + 1. |
 | `to_fluent.py <records.json> -o <dir>/src/fluent/<name>.now.ts` | Writes `Record()` rows with `$id: Now.ID['<sys_id>']`, JSON fields as template strings with the three escapes of ch13 13.18.10, route and broker ACLs as `Acl()` (without `active`, `admin_overrides`, `advanced`, `decision_type`: `Acl()` sets the defaults itself, ACC-033; `decisionType` only for deny; a WARN when the record list has another value, v1.9), `client_action: ''` and the role array on an action assignment, `sys_domain`/`sys_domain_path` when given. Empty fields are left out (FLU-028), except an empty `parent_app` (G1). Imports only the calls the file uses. Then runs the page checks. It does not write `Workspace()`, `UxListMenuConfig()` or `Applicability()`. |
-| `verify_readback.py <records.json> <dir> [--alias <a>] [--global \| --urls --instance <host>]` | Without read-back files: prints the `npx now-sdk query ... -q "sys_idIN..." -f ...` commands, each with the absolute path of `<dir>`; route ACL role rows are read only by their ACL (`sys_security_aclIN...`). With them: reports MISSING rows, CHANGED fields (JSON compared parsed), FILLED fields; an `Acl()` role row bound to another role of the same name is a note. Where to run: the `npx` commands from the Fluent project folder after `npm install` (path C). **Path A** has no project: `--global` (v1.7; the easier way) prints `now-sdk query` with no `npx`, for a global install (`npm install -g @servicenow/sdk`), which runs from any folder and writes the files; `--urls --instance <host>` (the fallback; v1.7, `--instance` v1.8) prints browser `JSONv2` URLs on that host to open and save by hand (no `now-sdk`, no alias). `--instance` takes `dev12345.service-now.com`, `dev12345` or `https://dev12345.service-now.com`; a missing or placeholder host (`<instance>`, `your-instance`) is refused: error V12, exit 2, no URLs (v1.8). `--alias` is the user's alias (prompt question A8); without it the commands have no `-a`, so `now-sdk` uses the default alias: note V10, exit 0 (v1.6). A placeholder `--alias` (`<alias>`, `YOUR_ALIAS`) is refused: error V11, exit 2. `--check-commands <file> ...` checks saved command and URL files for a placeholder alias (V11) and a placeholder host such as `<instance>` (V12, v1.8). The `__status` key of each row of a `JSONv2` file is not a field: it is never reported as V06 (v1.8). A read-back file that is empty or not JSON is V09 (EMPTY), not MISSING. |
+| `verify_readback.py <records.json> <dir> [--alias <a>] [--global \| --urls --instance <host>]` | Without read-back files: prints the `npx now-sdk query ... -q "sys_idIN..." -f ...` commands, each with the absolute path of `<dir>` on this computer (so on another computer run the tool again, CHK-018); route ACL role rows are read only by their ACL (`sys_security_aclIN...`). With them: reports MISSING rows, CHANGED fields (JSON compared parsed), FILLED fields; an `Acl()` role row bound to another role of the same name is a note. Where to run: the `npx` commands from the Fluent project folder after `npm install` (path C). **Path A** has no project: `--global` (v1.7; the easier way) prints `now-sdk query` with no `npx`, for a global install (`npm install -g @servicenow/sdk`), which runs from any folder and writes the files; `--urls --instance <host>` (the fallback; v1.7, `--instance` v1.8) prints browser `JSONv2` URLs on that host to open and save by hand (no `now-sdk`, no alias). `--instance` takes `dev12345.service-now.com`, `dev12345` or `https://dev12345.service-now.com`; a missing or placeholder host (`<instance>`, `your-instance`) is refused: error V12, exit 2, no URLs (v1.8). `--alias` is the user's alias (prompt question A8); without it the commands have no `-a`, so `now-sdk` uses the default alias: note V10, exit 0 (v1.6). A placeholder `--alias` (`<alias>`, `YOUR_ALIAS`) is refused: error V11, exit 2. `--check-commands <file> ...` checks saved command and URL files for a placeholder alias (V11) and a placeholder host such as `<instance>` (V12, v1.8); do not run it on an answer that keeps `<instance>` for the user to replace. The `__status` key of each row of a `JSONv2` file is not a field: it is never reported as V06 (v1.8). A read-back file that is empty or not JSON is V09 (EMPTY), not MISSING. |
 | `xml_to_records.py <file.xml or folder> [-o records.json] [--plain]` | Reads an update set file, a plain "Export > XML" record file, or a Fluent build output (`dist/app/update/` or one file of it) back into a record list. |
 | `splice_record_page.py <records.json> --export <export.xml> -o <records.spliced.json>` | Copies an exported page (a workspace record page) into the stand-in row (`"copy_from_export": true`) under its new sys_id and name; copies its own client scripts when the export has them; stops on relay rows. Writes a new file and never changes `<records.json>` (v1.4): without `-o` it writes `<records>.spliced.json`, and it refuses `-o` equal to the input, so the splice can run again after a fix of the input. Prints `wrote <out>: <n> rows` (v1.5). |
-| `catalog.json` | Compact component catalogue (ids, labels, slots, property names) of UI Builder 30.1.12, from test B1-06. |
-| `fluent_template/` | Clean Fluent project skeleton (SDK 4.14.3) with `npm run new-scope-id`, for a **new** app only (to change an installed app, change its own project); see its README for the warnings and commands. Order (v1.7): set `scope` and `name`, `npm install`, the FLU-043 pre-flight, then `npm run new-scope-id`. `package.json` has no `deploy` script (removed in v1.8): install with `npx now-sdk install`, with `-a` and the alias name, or with no `-a` for the default alias. |
+| `catalog.json` | Compact component catalogue (ids, labels, slots, property names) of UI Builder 30.1.12, from test B1-06. Since v1.10 also `sn-now-list-menu`, the component of the preset "List menu"; its key `presets` names that preset (CP52). |
+| `fluent_template/` | Clean Fluent project skeleton (SDK 4.14.3) with `npm run new-scope-id`, for a **new** app only (to change an installed app, change its own project); see its README for the warnings and commands. Order (v1.7): set `scope` and `name`, `npm install`, the FLU-043 pre-flight, then `npm run new-scope-id`. `package.json` has no script that reaches an instance (`deploy` removed in v1.8, `transform` and `types` in v1.10): with no `-a` such a script goes to the default alias with no word about it. The steps of its README take the alias from one shell variable and stop when it is empty (v1.10). |
 | `selftest.sh` | Runs everything on the tested files and the broken fixtures (below). |
 
 Scope options of `to_update_set.py` (ledger ID-007!): Global `--scope global` (default). Named app in global scope:
@@ -55,7 +55,7 @@ asks for it since v1.3). `--omit-sys-policy` leaves the element out (not run on 
 | CP01 | error | PJ-002! | every JSON field parses (`composition`, `layout`, `data`, `state_properties`, `internal_event_mappings`, `form_factors`, `props`, `required_translations`, ...; screen `event_mappings`, `macroponent_config`) |
 | CP02 | error | PJ-002! | each JSON field has the right type (list or object) |
 | CP03 | note | PJ-013, EDT-004 | an empty JSON field (UI Builder writes `[]`/`{}`); page `bundles` or screen `event_mappings` as empty text (write `[]`, the default since v1.4) |
-| CP04 | error | PJ-001! | `category` page/sub_page, `extends` = Page Template, `schema_version` 1.0.0 |
+| CP04 | error | PJ-001! | `category` page/sub_page, `extends` = Page Template, `schema_version` 1.0.0. A row with `category` `controller` is not judged as a page (note; v1.10): only its bindings, state and scripts are checked |
 | CP05 | error/note | UPG-003! | `sys_policy` with a value (error); empty element (note) |
 | CP06 | error | PJ-004!, ID-005!, ID-010! | every node has `eventMappings` (a list), `elementId`, `definition` |
 | CP07 | warning/note | PJ-021, PJ-020 | `elementLabel`; the other builder keys (`isHidden`, `preset`, `propertyValues`, `slot`, `styles`); the older 13-key form (`isHero`, `isNonDestructive`, `extensionPoints`) is a warning since v1.4 (a note on a `--copied` page; a node-level `items` alone is the Tabs form and is not flagged) (C16 settled: 9 keys) |
@@ -76,17 +76,31 @@ asks for it since v1.3). `--omit-sys-policy` leaves the element out (not run on 
 | CP26 | warning | EVT-002! | `EVENT` target with `sysId` null |
 | CP27-CP29 | error/warning | EVT-002!, EVT-010 | a relay target `<scope>.<EVENT>_RELAY_<page>` has its event id in `dispatched_events`, a mapping in the screen `event_mappings`, the event row's `event_name` matches, the relay names this page |
 | CP30 | error | DATA-001!, DATA-002! | `DATABROKER_OP`: `parentResourceId` is a data elementId, `dataBrokerId` its definition id, operation REFRESH/EXECUTE |
-| CP31-CP33 | error/warning | DATA-008!, STATE-001! | binding addresses: data output -> data elementId; state -> `state_properties`; props context -> `props` |
+| CP31-CP33 | error/warning | DATA-008!, STATE-005 (CP32), STATE-001! (CP33) | binding addresses: data output -> data elementId; state -> `state_properties`; props context -> `props` |
 | CP34 | error | OVL-003! | each `[component-id$='x']` names an existing node |
 | CP35 | warning | PJ-016 | each `TRANSLATION_LITERAL` message is in `required_translations` |
 | CP36 | error | EXP-010! | screen `macroponent` and `screen_type` not empty |
-| CP37-CP38 | error/warning | SCR-002!, SCR-003! | script row has `macroponent`, `type` default, `function handler(...)`; no `window.`, no GlideAjax |
+| CP37-CP38 | error/warning | SCR-002!, SCR-008, SCR-003! | script row has `macroponent`; `type` `default` with `function handler(...)` for a handler, or `transform` with `function evaluateProperty(...)` for a computed property (v1.10); no `window.`, no GlideAjax (words in comments and strings do not count, v1.10) |
 | CP39 | error | LAY-003! | every non-empty `overrides.layout` has `version` (v1.1: without it the children draw at 0 by 0 px; blind tests T4 to T6) |
 | CP40 | error/note | CMP-017! | a REPEATER has `repeatWith` on the node, not in `propertyValues` (v1.1: blind test T3); a stock repeater with a preset and no `repeatWith` is a note |
 | CP42 | warning | THM-015 | a theme of one experience (named by `m2m_app_config_theme`) sets the Unified Navigation header variable, not `--now-canvas-header-container--background-color` (v1.1: blind test T9) |
 | CP41 | warning | LAY-016 | a node `styles.default.flex` with a 0 basis on a page that stacks in a column query (v1.1: blind test T5) |
 | CP43 | error | SCR-025! | a page client script has code outside `function handler` (for example a helper function declared before it); the script then does nothing, with no error (v1.2: blind rerun T4 path C) |
 | CP44 | warning | STATE-006! | a field component whose `VALUE_SET` writes a client state (the "Set client state parameter" handler with a literal `propName`, or a page script that sets the state from `event.payload.value`) has no `value` bound to that state; or, on a page that writes (an `EXECUTE` operation or a script that calls `.execute(`), nothing clears the state (`api.setState('<name>', '')` or the handler with a literal empty value). A reopened modal then shows an empty field while the state keeps the last text, and a second Save with an empty field sends it (v1.9: rerun of v1.8, test T4 on both paths) |
+| CP45 | error | LAY-013! | a `CLIENT_RESPONSIVE_QUERY` has `default` and `queries` inside `value`; without it the whole page is white (v1.10, OPS-1) |
+| CP46 | error | OVL-018 | one page in two screens of **one** collection with different `parent_macroponent` (v1.10). The same page in screens of different collections is a normal stock form and is not reported (92 pages on the test instance have it; none has it inside one collection) |
+| CP47 | warning | SCR-003! | a client script or an include uses a global name that does not exist there: a bare `setTimeout`, `setInterval`, `clearTimeout` or `clearInterval`, `fetch`, `document`, `globalThis`, `crypto`, `performance`, `window` without a dot, `localStorage`, `sessionStorage`, `navigator`, `location`, `requestAnimationFrame`, `alert`, `confirm`, `prompt` (v1.10). A name that the script declares itself is not reported |
+| CP48 | warning | SCR-026! | `api.state` read in the callback of a timer or of `.then()`; or in a function of the same script that the callback names, when that function writes the same state or starts itself again; or a value copied from `api.state` before the timer that the callback writes back to the same state (v1.10) |
+| CP49 | warning | LAY-017 | `gap`, `flex-wrap`, `align-items` or `justify-content` in the node `styles` of a Container that has an `overrides.layout` (v1.10) |
+| CP50 | warning | EVT-031 | a client script that only `keyboard_shortcuts` names: the browser never gets it (v1.10). The targets of `keyboard_shortcuts` also get the checks CP24 to CP30 |
+| CP51 | warning | EVT-028! | a page script (or an include that it lists) starts an interval, or a timer that starts itself again after 1000 ms or more or after a delay that is not a plain number (a timer that fires once is not reported), and the page has no `MACROPONENT_PROPERTY_CHANGED` handler or no `screen` entry in `props` (v1.10). Not for sub-pages, nor for pages whose screens have another parent than the Workspace App Shell |
+| CP52 | error | CMP-015 | the preset of a node belongs to another component: read from the `sys_ux_component_preset` rows of the record list (or `--target-rows`) and from `presets` in `catalog.json` (v1.10) |
+| CP53 | warning | PJ-038 | an object as an operand of `CONCAT` (also inside `STRING` or `SLICE`), when the page proves it: a literal object, a state whose first value is an object at that address, or a whole output, row or field of "Look up multiple records", also through a repeater item (v1.10) |
+| CP54 | error | ID-043! | a node (any depth, also in a conditional) or a data entry has the `elementId` `root`: the page stays at "Loading..." with an empty console (v1.10). Seen in a browser for nodes, not tried for data entries |
+| CP55 | error | SCR-032 | `'use strict'` in a function of a handler, a transform script or an include whose brackets hold `{ }`, `[ ]`, `...` or a default value: JavaScript refuses the function (v1.10). In a function with plain names, such as `() => {`, it is right |
+| CP56 | warning | CMP-027 | an Audio player has more than one address in a literal `sources`, or the page maps `ENDED` of a player and has two or more players (v1.10) |
+| CP57 | warning | CMP-023 | the literal `css` of a Stylized text begins with `:host` or an at-rule such as `@keyframes` or `@media` (comments do not count): the component puts `div ` before the first rule, so that rule is lost (v1.10). A `css` from a binding is not read |
+| CP58 | warning | STATE-006! | an Input, Textarea, Input password or Input URL with a literal `required` true fills a client state on `VALUE_SET` (the "Set client state parameter" handler, or a page script that calls `setState(`), with no `manageInvalid` and no `INVALID_SET` handler: when the user empties the field no `VALUE_SET` comes, and a Save sends the deleted text (v1.10, PV110-PROBE; the last two components by their code only). A `required` or `manageInvalid` from a binding is not judged |
 
 On a page marked as copied (`--copied`, or `"copied_page": true`), CP07, CP10, CP11, CP13, CP24, CP26 and CP30 findings are
 notes: the stock record page of a workspace has older forms that work (flat styles, a transform script named by
@@ -129,7 +143,8 @@ printed commands have no `-a` and use the default alias (note, exit 0; v1.5 prin
 v1.6), V11 a placeholder alias (`<alias>`, `<your alias>`, `YOUR_ALIAS`, `[-a <alias>]`) in `--alias` or, with
 `--check-commands`, in a saved command file (error, exit 2, v1.6), V12 a missing or placeholder instance host
 (`<instance>`, `<your instance>`, `your-instance`, `{{instance}}`) in `--urls`/`--instance` or, with `--check-commands`,
-in a saved command or URL file (error, exit 2, v1.8). `--urls` and `--global` (v1.7) change only the printed form; the
+in a saved command or URL file (error, exit 2, v1.8), V13 a `now-sdk query` with no `-q` in a saved command file (error,
+exit 2, v1.10). `--urls` and `--global` (v1.7) change only the printed form; the
 findings are the same.
 
 ## Self-test
@@ -138,7 +153,7 @@ findings are the same.
 bash prompt/tools/selftest.sh
 ```
 
-It runs (157 cases on 2026-11-30, all pass). The tested files written before v1.4 use the older 13-key node form, so their cases run with `--old-nodes`:
+It runs (221 cases on 2026-12-25, all pass; in the public copy 149 pass and 58 are skipped, because they need raw test files that are not published). The tested files written before v1.4 use the older 13-key node form, so their cases run with `--old-nodes`:
 1. `check_update_set.py` on the files imported on dev435256: UIBT-23-XML, UIBT-09, UIBT-100, UIBT-111, UIBT-114 p/w,
    UIBT-107 a/c are clean. Expected findings: UIBT-107 b (flat `styles` on a copied List node, LAY-001!),
    UIBT-107 d (portal with empty `parent_app`, warning), UIBT-114 o (the empty `specificity` that emptied every
@@ -155,7 +170,9 @@ It runs (157 cases on 2026-11-30, all pass). The tested files written before v1.
    every field text equals the record list (skipped when `node` is missing).
 6. `verify_readback.py`: commands printed; the UIBT-23-XML read-back after the commit is clean; a removed row and a
    changed `layout` are reported.
-7. `fluent_template/` has no `keys.ts`, `node_modules`, `dist`, `target`; `scopeId` is a placeholder.
+7. v1.10: `fixtures/good/v110_records.json`, one app with the right form for each of CP45 to CP58, is clean; each broken copy
+   `fixtures/bad/v110_*.json` gives its one finding and nothing else.
+8. `fluent_template/` has no `keys.ts`, `node_modules`, `dist`, `target`; `scopeId` is a placeholder.
 
 ## Not built, or only partly
 
@@ -190,6 +207,37 @@ It runs (157 cases on 2026-11-30, all pass). The tested files written before v1.
 - `to_fluent.py`: keeps an empty `parent_app` on `sys_ux_page_registry` without `--keep-empty` (a G1 experience needs it empty; FLU-028). Imports only `Record` or `Acl` when the file uses only one of them (an unused import stopped the build with TS6133, v1.2 rerun T7/C).
 - `check_update_set.py`: U12 gives a note, not a warning, for an empty `parent_app` when the set holds the `m2m_app_config_theme` row of that experience (G1, EXP-002!, THM-001!). The U13 and P05 (CP05 since v1.4) notes now say that the empty `<sys_policy/>` is the tested shape that UPG-003! asks for.
 - `selftest.sh`: 8 new cases from `tests/prompt-v1.2`; the Fluent build folder case uses the kept build output of UIBT-226 when the git-ignored `dist/` of T11/C is missing (a fresh clone).
+
+## Changes in v1.10 (2026-12-25, from the full rerun with prompt v1.9 and from a whole app built with it, test OPS-1)
+
+- `fluent_template/README.md`: every command that reaches the instance takes the alias from the variable `ALIAS` and
+  stops when it is empty; the extra scope query only after a shortening; the second rename; the search for
+  `action="DELETE"` before an install; one place for `records.json`; the folder for XML files.
+- `fluent_template/package.json`: the scripts `transform` and `types` are removed (they reach the default alias).
+- `fluent_template/.gitignore`: also `readback/` and `*.log`.
+- The seven tools write no `__pycache__` folder any more.
+- `check_page.py`: fourteen new checks, CP45 to CP58 (table above). On the pages of three finished games they give three
+  lines: two real faults of CP58 (an emptied `required` field, in Ops Floor) and one page with a timer that never leaves (CP51). On older states of the same game and on its test pages they find the real faults: the value that made a page
+  white (CP45), and the `gap` words that did nothing (CP49).
+- `check_page.py`: CP54 to CP57 (table above), from two more games on the same instance. They report nothing on 728
+  `sys_ux_macroponent` rows read on that instance (the pages of three games, and other pages with a Stylized text), nor on the
+  `records.json` files of the v1.9 and v1.10 tests.
+- `check_page.py`: a `sys_ux_macroponent` row with `category` `controller` is no longer an error CP04. A root with
+  `hoistedContent` (a dock or a utility panel) outside `layout.default.items` is the right form (CMP-005): a note, no longer
+  an error CP17. CP38 no longer reads the words of comments and strings.
+- `check_page.py`: a client script with `type` `transform` and `function evaluateProperty` is right (CP37, test PV110-T13). New: CP37
+  when a property names a script of another type, or a handler names a `transform` script. CP32 names STATE-005.
+- `catalog.json`: `9c14401e25035251d5ea66326d73bdfb` (`sn-now-list-menu`), read on the instance.
+- `check_page.py`: no warning for `extensionPoints` on a tabs or viewport node, for a `UXF#...` operation, or for a controller
+  data entry with no `readEvaluationMode`: these forms ran (Appendix H.4).
+- `to_fluent.py`: a route ACL for every signed-in user gets `securityAttribute: 'user_is_authenticated'` (ACC-039). Any other
+  attribute gives a note.
+- `verify_readback.py` (from T13, a small game on path C): `sys_db_object`, `sys_dictionary` and `sys_documentation` rows are read and
+  compared by name, because the platform gives the rows of a `Table()` sys_ids of its own; before, 7 right rows were MISSING.
+  New finding V13. 5 new cases in `selftest.sh`.
+- `check_page.py`: CP58 (table above), from the probe PV110-PROBE. In 543 record files of `tests/` it names only the faulty forms of
+  the probe page and the T4 create forms of v1.0 to v1.10, which all have the fault. So the v1.7 T4/A list, clean until now, gets CP58.
+- `make_fixtures.py`, `selftest.sh`: 27 new fixtures and 63 new cases (v1.10 block).
 
 ## Changes in v1.9 (2026-11-30, from the full rerun with prompt v1.8)
 
@@ -261,7 +309,7 @@ It runs (157 cases on 2026-11-30, all pass). The tested files written before v1.
 
 ## Changes in v1.4 (2026-11-30, from the full rerun with prompt v1.3)
 
-- **Check ids.** The findings of `check_page.py` are now `CP01` to `CP43` (they were `P01` to `P43`). A bare `P01` to `P97` is
+- **Check ids.** The findings of `check_page.py` are now `CP01` to `CP43` (they were `P01` to `P43`). A bare `P01` to `P109` is
   only a pattern of the prompt (Section 13.2). Old name to new name: add `C` (`P07` is now `CP07`, `P39` is now `CP39`).
   The ids of `check_update_set.py` (`U..`) and `verify_readback.py` (`V..`) did not change.
 - `check_page.py`: the older 13-key node form (`isHero`, `isNonDestructive`, `extensionPoints`) is a warning CP07, and node

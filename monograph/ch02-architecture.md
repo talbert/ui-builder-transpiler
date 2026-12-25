@@ -231,7 +231,7 @@ Chapter 15 covers the UX ACL types.
 - A page with no route ACL of its own is NOT open to every logged-in user. Two `ux_route` ACLs with the name `*` decide. One asks for `canvas_user`. The other asks for `delegated_developer`, `sn_app_eng_studio.admin` or `sn_app_eng_studio.user`.
 - A specific ACL `now.<path>.*` wins over `*`. A user with only `canvas_user` did not get a page whose ACL asks for another role.
 - No base role is needed for the shell. A user with no role still gets the Polaris header.
-- A refusal is HTTP 200. The title is "Access Denied | (experience name) | ServiceNow". The content area shows "Security constraints prevent access to requested page".
+- A refusal is HTTP 200. The title is "Access Denied | (experience name) | ServiceNow". The content area shows "Security constraints prevent access to requested page". A page in the Portal App Shell shows another text (chapter 15, section 15.4.9).
 - The HTML of a refused page still holds the sys_id of the page macroponent.
 - `admin` opens every page.
 
@@ -1412,6 +1412,8 @@ One table lists the server addresses that the framework calls. The table is `sys
 | Asynchronous Message Bus (AMB) | GET and POST | `/amb` | processor |
 
 All rows in this table are [PDI]. The table shows 19 of the 38 rows. The names match steps of this chapter. One row serves audiences, two rows serve scripted conditions and one row runs data brokers. Test UIBT-27 saw the transform data brokers of a page run through the longer path `/api/now/uxf/databroker/exec/macroponent`. The app shell called the plain `/exec` path for the page properties (section 15.4.10). [TEST] The table label says that the rows serve "embeddables". The notes do not show whether the framework uses the same list for a normal page load. [UNSURE] Chapter 16 covers the network calls of a page load.
+
+**The first change of page can write a 500 in the console.** [TEST AD2027] After a fresh load of one page, the first press on a link to another page of the experience wrote `Data broker execution for click through failed` and `Request failed with status code 500`. The new page still loaded its data. The failing call is a POST to `/api/now/uxf/page/hydrate`. Its answer is `class com.glide.rest.domain.ServiceException cannot be cast to class com.glide.rest.domain.ServiceResult`. The same call by hand gave the same 500 for four stock experiences, with `excludeEarlyEval` true and false. So it is no proof of a fault in your page. It was seen two times, on one instance and one version. When the shell decides to make the call is not known. [UNSURE]
 
 The `chrome_main` page property of SOW holds `{"maxCachedPageCount":5,"maxActivePageCount":3,"timeLeftWarning":15}`. [PDI] Test UIBT-137 found the meaning of the first number. `maxCachedPageCount` is the number of pages that are not shown and are kept alive in the DOM. The value reaches the prop `mainConfig` of the element `sn-canvas-main`. [TEST] The other two numbers were not tested. [UNSURE]
 

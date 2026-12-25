@@ -1,6 +1,6 @@
 # UI Builder transpiler prompt
 
-`ui_builder_prompt_v1.9.md` is a system prompt. It makes a language model write a ServiceNow UI Builder experience from a plain description. The output is records you can import or install, not clicks in the editor.
+`ui_builder_prompt_v1.10.md` is a system prompt. It makes a language model write a ServiceNow UI Builder experience from a plain description. The output is records you can import or install, not clicks in the editor.
 
 Made and tested for UI Builder 30.1.12 on Brazil for optimal compatibility; it should work reasonably well on near versions.
 
@@ -18,8 +18,8 @@ Made and tested for UI Builder 30.1.12 on Brazil for optimal compatibility; it s
 
 | File | What it is |
 |---|---|
-| `ui_builder_prompt_v1.9.md` | The prompt. A "read index" at the top says which sections to read for which kind of request. |
-| `LEDGER.md` | The full rule list (about 500 rules; the ones marked `!` are critical). Each rule names the tests behind it. |
+| `ui_builder_prompt_v1.10.md` | The prompt. A "read index" at the top says which sections to read for which kind of request. |
+| `LEDGER.md` | The full rule list (546 rules; the ones marked `!` are critical). Each rule names the tests behind it. |
 | `tools/` | Python tools the prompt tells the model to run: converters (`to_update_set.py`, `to_fluent.py`, `xml_to_records.py`), checkers (`check_page.py`, `check_update_set.py`), `verify_readback.py` and `splice_record_page.py`. `tools/README.md` explains each one. `selftest.sh` runs their tests. |
 
 ## How it was tested
@@ -38,21 +38,29 @@ For each run, a fresh model got only the prompt and the tools, with no other hel
 | v1.7 | 29 | 29 |
 | v1.8 | 29 | 27: the create form failed a stricter check (an empty Save after a good Save reused the old text) |
 | v1.9 | 29 | 29, including that stricter check, no hand fix, no regression |
+| v1.10, first round | 29 | 26: stricter checks found two faults. The create form saved a text that the user had typed and then deleted (v1.9 has this fault too), and the small game could show the points of an earlier game |
+| v1.10, second round | 30 | 30, after both faults were fixed, with the stricter checks, no hand fix |
 
-The results of every round are in `tests/prompt-v1/` to `tests/prompt-v1.9/`. Start with `RESULTS.md` in each folder.
+New in v1.10: tests T13 and T14. A fresh model gets a request for a small game (nine squares, a clock, points, an end window, saved scores, a chart) and writes it from the prompt alone, once as a Fluent app and once as an update set. Both run.
+
+The results of every round are in `tests/prompt-v1/` to `tests/prompt-v1.10/`. Start with `RESULTS.md` in each folder.
+
+After the last round, 37 small word fixes went in: contradictions, missing quotes in commands, and details that the round had proved. The tool tests ran again after them; the page tests did not.
 
 ## Known issues
 
 None of these made a test fail. They are on the list for the next version.
 
-1. **Scope-taken branch can loop.** When a new app's scope is taken, step 0 (Section 14.2, rule FLU-043) renames it to `<scope>_2`. It also says to query "the scope without its `_<n>`". That extra query is only meant for a shortened scope; for a plain `_2` it finds the original taken scope again. Do not cut the name again in that case.
-2. **`now-sdk` without `-a` in the Fluent template.** The template README and the `transform` script in `package.json` run `now-sdk` with no `-a`, so they use your default alias. Add `-a <your alias>` if your default alias points somewhere else.
-3. **Where `records.json` lives.** Section 6.1 says inside the project folder; the output rules say next to the answer. Check the `../` paths in the commands against where your copy is.
-4. **A second rename.** Renaming a scope again (`_2` then `_3`) is not covered; change the scope string by hand with care.
-5. **Saved command files hold the model's own folder paths.** Run `verify_readback.py` again in your own folder to get commands with your paths.
+1. **A record that is missing or not allowed.** A page that shows one record says nothing when the record does not exist or the user may not read it. The user sees empty values.
+2. **Lists that others change.** A list of the newest records is not read again when somebody outside the app adds a record. The user must reload the page.
+3. **Saving from an app of its own.** An insert from a scoped app was tested only with the permissive setting for cross-scope access. The strict setting is not tested.
+4. **Cards of equal width.** A row of cards takes the width of each title. There is no tested form for equal widths that also becomes one column on a phone.
+5. **A workspace on path A.** The prompt must take the record page from your instance or from a small Fluent project that is never installed. It names both ways but gives few steps for the second.
+6. **An app that exists already.** Its version (0.0.1) is a guess until you run the check that the answer gives you.
+7. **Colours of the header.** A theme for one app can set the colour of the header bar. No setting for the colour of its text is known.
 
-Smaller wording points are listed in `tests/prompt-v1.9/RESULTS.md`. Not tested yet: equal-width cards in a row, a Save in UI Builder after import, and a non-admin write through a broker in another scope.
+Longer lists are in `tests/prompt-v1.10/RESULTS.md`. Not tested yet: Safari, Firefox, a real phone, a screen reader, and a Save in UI Builder after an import.
 
 ## Size
 
-The prompt is about 822 KB. It is too big to read whole in one go, so use the read index at the top.
+The prompt is about 960 KB. It is too big to read whole in one go, so use the read index at the top.

@@ -24,10 +24,11 @@ its stock forms as notes.
 --omit-sys-policy: leave the <sys_policy/> element out of every payload (rule UPG-003!). The default writes it
 empty, as every tested file did.
 After writing, the file runs through check_update_set.py (unless --no-check); the exit code is the check's.
-A manifest lists the sys_ids, update_guids and hashes (keep it for a later --previous). Its name is <out> without
+A manifest lists the sys_ids, update_guids and hashes (a later --previous needs the XML file, not this list). Its name is <out> without
 its extension plus .manifest.json (my_page.xml -> my_page.manifest.json); v1.5: the tool prints it on a `manifest:` line.
 """
 import argparse, json, os, re, sys
+sys.dont_write_bytecode = True  # leave no __pycache__ in the prompt folder
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uiblib as U
 
@@ -135,7 +136,7 @@ def main():
     json.dump(man, open(man_path, "w"), indent=1)
     print(f"wrote {a.out}: {len(xml)} bytes, {len(w.rows)} rows")
     # v1.5 (rerun T10/A, T12/A): answers named the manifest `<name>.xml.manifest.json`; print the real name (CHK-017)
-    print(f"manifest: {man_path} (keep it for a later --previous; quote this name and the row count above)")
+    print(f"manifest: {man_path} (quote this name and the row count above; a later --previous needs the XML file)")
     if a.no_check:
         sys.exit(1 if problems else 0)
     import check_update_set as CU, check_page as CP

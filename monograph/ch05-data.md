@@ -1523,6 +1523,7 @@ Two videos say that dot-walked return fields work in newer releases, for example
 A look-up with no conditions returns all rows up to the limit. In one demo it returned 2011 rows, and the filtered look-up returned 3. [VID 8N9ciNzzrwc 14:43]
 
 To page through rows, bind **Pagination offset** and **Max results** to client state parameters. [VID FSf0qUo4qPQ 43:36]
+The component Pagination control counts pages from 0. So the offset is `selectedPage` times the page size. We read this in the definition of the component. [PDI]
 
 One speaker could not order by a dot-walked field. He did not say what failed. [VID RcQJLoa5jLA 26:13] In test UIBT-129 it works: `orderBy` = `caller_id.name` ordered the rows correctly, with `sortType` `asc` and `desc`. [TEST] The video may be out of date. One limit showed in the same test: the dot-walked return field `caller_id.name` in `returnFields` did not come back. Each row had only the keys `number` and `caller_id`. [TEST]
 
@@ -1728,6 +1729,19 @@ The count is under `@data.<id>.output.data`. [VID ldZicE9rfmg 8:35] Test UIBT-12
 | No group | `@data.<id>.output.data.GlideAggregate_Query.0.count` | 135 |
 | With `groupBy` | `@data.<id>.output.data.GlideAggregate_Query[n]` = `{count, groupBy:[{field, value, displayValue}]}` | 5 groups for `priority` |
 
+**A true count on a sub-page in a tab.** [TEST] In round 2 of test PV110-T6 this data resource gave the number of active incidents, on both paths. The page showed 270, and the live count was 270. It has no limit of 1000 rows, as a count of the rows of a look-up has. (The test had fewer rows than that.) `readEvaluationMode` was `EAGER`, and all eleven inputs were written:
+
+```json
+{"table":{"type":"JSON_LITERAL","value":"incident"},"encodedQuery":{"type":"JSON_LITERAL","value":"active=true"},
+ "returnRowCount":{"type":"JSON_LITERAL","value":true},"groupBy":{"type":"JSON_LITERAL","value":""},
+ "orderBy":{"type":"JSON_LITERAL","value":""},"avgField":{"type":"JSON_LITERAL","value":null},
+ "having":{"type":"JSON_LITERAL","value":null},"maxField":{"type":"JSON_LITERAL","value":null},
+ "minField":{"type":"JSON_LITERAL","value":null},"queryCategory":{"type":"JSON_LITERAL","value":null},
+ "sumField":{"type":"JSON_LITERAL","value":null}}
+```
+
+The call goes out at the first click on the tab (chapter 7, section 7.13.4).
+
 ### 5.6.9 GlideRecord Query and GlideRecord Collection Query
 
 These two GraphQL data brokers are the inner steps of the two look-ups. They are not private, so a page can use them directly. [PDI]
@@ -1799,6 +1813,8 @@ The output `user` comes from the private transform "GlideDomain User Query Trans
 | `includeRoles` | Include Roles | `boolean` | no | `false` |
 
 The output is `result`. A real script reads `api.data.look_up_user_preferences.result`. [PDI]
+
+**A preference that a script writes on the server does not reach a session that is already open.** In test OPS-1 a background script wrote a `sys_user_preference` row, once with GlideRecord and once with `gs.getUser().savePreference`. The page of the signed-in user went on reading the old value. Only a save from that same session changed what the page reads. [TEST] So test a preference with a save from the page, not with a row that you wrote on the side.
 
 **Look Up Properties.** Description: "Retrieves information for the selected properties." It has one input, `properties` (`string`, mandatory, "List of property names"). The output is `properties`. [PDI]
 
@@ -1894,6 +1910,8 @@ The picker also has data resources for data visualizations. One speaker names fo
 All rows are [PDI].
 
 Test UIBS-07 added "Data Visualization API for table data source" from the picker. [TEST] The builder wrote `definition.type` `REST`, mode `EAGER`, and 17 inputs with real defaults. Examples: `table` "incident", `filterQuery` "active=true", `groupBy` ["assigned_to.active"], `aggregateFunction` "COUNT(DISTINCT", `aggregateField` "sys_id", `cacheExpirationTime` "86400". It is the only stock entry in our sweep with the type `REST`. The other three kinds were not added. [UNSURE]
+
+A chart component needs no data resource of its own. It has a property `dataSources` and reads by itself. When `filterQuery` in it is bound to client state, a change of that state makes the chart read again (test PV110-T13, `tests/prompt-v1.10/results-T13-T14.md`). [TEST] Chapter 7, section 7.4.12, has the JSON.
 
 The speaker sets these inputs on the table kind: table, condition, aggregation, trend-by, trend interval and group-by. The condition is an encoded query. The default output is a time series. [VID D_1qP3bbP34 12:05]
 
@@ -2383,6 +2401,10 @@ To find where a page runs a data resource, search the scripts of the page for th
 
 The copied List template page in the Cafeteria application uses both calls. Its client scripts call `api.data.setListPreference.execute({...})` and `api.data.getListPreferences.refresh()`. Both entries have the mode `EXPLICIT` (see 5.7.2). [GH]
 
+`execute()` also works from a timer in a client script include. In test PV110-T13 the clock of a small game reached 0, and the include called `api.data.save_score.execute({ score })`. Each game wrote one row, for the right player. [TEST] The page maps `DATA_OP_SUCCEEDED` and `DATA_OP_FAILED` of the data resource to a second script, which shows the answer. The result file does not record that text as seen. [UNSURE]
+
+**A double click on Save.** In test PV110-T4 the script set a state `isSaving` before the call, the Save button was disabled by that state, and the script stopped when the state was already set. A double click then made one incident, on both paths. [TEST] In the second run of test PV110-T13 a column with a unique key and a save by a data broker gave exactly one row for each of 10 games. [TEST]
+
 ### 5.8.6 Refresh after a write
 
 A write does not refresh other data resources. [VID 9pZ3WQDjwVs 10:57]
@@ -2422,6 +2444,10 @@ Test UIBT-111 tested the first three rows. [TEST] All three statements hold.
 Rows 4 to 7 are not tested: a sub-page with new route parameters, the cache after a hard reload and the live demo. [UNSURE] One related fact: a `CACHE_ONLY` entry survived a normal page reload in the same tab (test UIBT-208). [TEST] A hard reload that skips the cache was not tested. [UNSURE]
 
 The stored `REFRESH` target in 5.8.4 shows that the platform itself refreshes a look-up on `MACROPONENT_PROPERTY_CHANGED`. [PDI]
+
+**A return to an open page does not load it again.** The app shell keeps a page alive when the user goes to another page (test OPS-1). [TEST] `MACROPONENT_READY` does not fire again (code read, chapter 6, section 6.9.2). [PDI] So `MACROPONENT_READY` and an eager data resource are no way to show new rows after a return. In test PV110-T13 the page Scores listened to the property `screen` and called `refresh()` when `isActive` changed to `true`. The new score showed with no reload. [TEST] In test PV110-T3 the same way worked for a list of incidents on both paths: new incidents and a changed short description showed after a press on the Home icon. [TEST] Chapter 4, section 4.10.1, has the event and its trap: the shell sends `screen` often with the same value.
+
+A page can draw before the first answer of a data resource arrives. A page of OPS-1 then showed the wrong part for a moment. Give the state a first value such as "unknown", and show neither part while it holds. [TEST]
 
 ## 5.9 Data binding
 
@@ -2637,7 +2663,7 @@ In the Quebec release, one property could not mix fixed text and a binding at al
 
 **A binding is one-way.** An input bound to `@state.name` shows the value. It does not write the typed text back. Add a handler that updates the client state parameter. [VID P_y1r0GncR4 27:53]
 
-**Bind to `value` or `displayValue`, not to the field object.** A record field in a look-up output is an object. A binding to the object shows "undefined" or "[object Object]". [VID 8N9ciNzzrwc 12:13]
+**Bind to `value` or `displayValue`, not to the field object.** A record field in a look-up output is an object. A binding to the object shows "undefined" or "[object Object]". [VID 8N9ciNzzrwc 12:13] Inside `CONCAT` the object makes the whole text empty, with no error (test OPS-1). [TEST]
 
 Use `.value` for filters and comparisons. For a reference field, `.value` is the sys_id. [VID gIePb4VuGaY 36:45]
 
@@ -2740,6 +2766,7 @@ A real `EMPTY`. [SHARE]
 ```
 
 Formulas can be nested. An operand can be another typed value of any type. [GH]
+For `CONCAT`, an operand must end at a last value such as `["record","displayValue"]`. With a whole field object the text is empty, and no error shows (test OPS-1). [TEST]
 
 The `operator` values in stored pages. [GH] [SHARE]
 
@@ -2947,6 +2974,12 @@ In a script, the current item is `api.item.value`. [VID mEhtN5SslZ8 8:04]
 In a nested repeater, `api.item.value` in the script for the inner data array is the item of the outer repeater. [VID cdXXnohwDyY 40:10]
 
 The stored form is `REPEATER_ITEM_BINDING` with the category `value` or `index` (see 5.9.3). In the ServiceNow Share files, `value` occurs 122 times and `index` 4 times. [SHARE] Test UIBT-33 wrote both categories by hand, and both work. [TEST] Chapter 7, section 7.11, has the node.
+
+The property `css` of Stylized text takes such a binding too. In tests OPS-1, PV110-T13 and PV110-T14 each square of a repeater got its own colour from the item: [TEST]
+
+```json
+{"type":"REPEATER_ITEM_BINDING","binding":{"address":["css"],"category":"value"}}
+```
 
 Chapter 7 covers the repeater component itself.
 
@@ -3656,7 +3689,7 @@ Each row is one thing that a transpiler test can write and check. The "Check" co
 | 30 | Make a composite with a transform as a middle driver. | Four keys in `data_drivers`; the middle driver takes `["<first driver>","output"]` as a `BROKER_INTERNAL_STATE_BINDING` (see 5.4.5). | [GH] |
 | 31 | Bind a list to the proxy data broker "List Navigation Information". | `DATA_OUTPUT_BINDING` addresses that start with `["list_navigation_information","listMenuData", ...]`, with no `output` element. | [GH] |
 | 32 | Bind a property to `@context.app.listConfigId`. | `CONTEXT_BINDING` with the address `["listConfigId"]` and the category `app`; a `sys_ux_page_property` row with that name. | [VID pZD_ClasOGc 3:49] [GH] |
-| 33 | Give a property one value for each breakpoint. | `CLIENT_RESPONSIVE_QUERY` with `default` and `queries[]`; each `queryId` is a key of `sys_ux_macroponent.form_factors`. | [GH] |
+| 33 | Give a property one value for each breakpoint. | `CLIENT_RESPONSIVE_QUERY` with `default` and `queries[]`; each `queryId` is a key of `sys_ux_macroponent.form_factors`. Both keys stand inside `value`. A value without the key `value` makes the page white (chapter 4, section 4.3.5). | [GH] [TEST] |
 | 34 | Script a property on a page that has breakpoints. | A `sys_ux_client_script` row with the name `<elementId>/<queryId>/<property>` and the type `transform`. | [GH] |
 | 35 | Create a page from the List template with "Copy contents of the page". | The five `data[]` entries in 5.7.2, with the same `definition.id` values and new client script sys_ids. | [GH] |
 | 36 | Bind a data resource input to a key inside a client state object. | `STATE_BINDING` with an address of more than one element. | [GH] |
@@ -3671,7 +3704,7 @@ Each row is one thing that a transpiler test can write and check. The "Check" co
 | 4 | How the builder uses `sys_ux_data_broker_rest_external`. |
 | 5 | What `batch_exclude` and "early evaluation" do. |
 | 6 | ANSWERED [TEST] (test UIBT-108): an empty `api_name` does not break a data broker that a page binds by sys_id. A call by API name from a script is not tested. |
-| 7 | The exact cases in which an eager data resource runs again by itself. |
+| 7 | The exact cases in which an eager data resource runs again by itself. PARTLY ANSWERED [TEST]: tests UIBT-111 and PV110-T13 (5.8.7). |
 | 8 | The stored names of `PICK`, `RANGE`, `SUM`, `TRANSLATE` and the array operators. |
 | 9 | What the `data[]` keys `requireExplicitEventMapping` and `deferred` do. PARTLY ANSWERED [TEST]: **Manage performance settings** > **Cache and headers** writes `headers` (tests UIBS-19 and UIBS-41). |
 | 10 | The full output shape of Create Record, Update Record, Delete Record and Aggregation Query. PARTLY ANSWERED [TEST] for Create Record (test UIBT-208): `data.output.data.GlideRecord_Mutation.insert_<table>.<field>` = `{value, displayValue}`. |

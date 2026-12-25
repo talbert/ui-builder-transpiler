@@ -34,7 +34,7 @@ ALLOW_EMAILS = {"1234567890@txt.att.net"}          # a made-up SMS gateway addre
 ALLOW_USERS = {"admin", "system", "guest", "maint", "glide.maint", "itil", "abel.tuter", "beth.anglin",
                "tt20.user", "tt20b.user", "{{creator}}", "{{creator_id}}"}
 ALLOW_U_NAMES = {"u_table", "u_app_id", "u_acme_claim", "u_active", "u_number"}  # shipped inputs and the made-up example
-ALLOW_SCOPE_CODES = {"snc", "sn", "906694", "1234", "acme", "vendor", "abc", "mycompany", "company",
+ALLOW_SCOPE_CODES = {"snc", "sn", "906694", "1234", "123456", "acme", "vendor", "abc", "mycompany", "company",
                      # public ServiceNow Share and video examples cited by the monograph
                      "1183263", "1738992", "104095", "759224", "363288", "827743", "961977", "555051",
                      "895127", "530453", "2140052", "513106", "527524", "758728", "85636", "lsmcb",

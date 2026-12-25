@@ -191,7 +191,7 @@ The table shows the default folders. Each one is a key in `now.config.json`. [SD
 | `generatedDir` | `generated` (inside `fluentDir`) | `keys.ts` and the output of `now-sdk transform` |
 | `clientDir` | `src/client` | Client files for UI Pages. An empty value turns the client build off. |
 | `serverModulesDir` | `src/server` | Server JavaScript modules. The build writes them to `sys_module`. |
-| `metadataDir` | `metadata` | XML record files |
+| `metadataDir` | `metadata` | XML record files. The files stand in `<metadataDir>/update/`, and the build copies them into the package unchanged (test OPS-1, 13.10.5). [TEST] |
 | `appOutputDir` | `dist/app` | The built application |
 | `packOutputDir` | `target` | The zip file for the install |
 | `staticContent.buildDir` | `dist/static` | The output of the client build |
@@ -383,6 +383,14 @@ The keys file also held two entries that our source did not write: `bom_json` an
 
 Test UIBT-226 ran the delete to the end. [TEST] Six `Record()` calls were removed from the source of the app "UIBM T226 Fluent 3". The build wrote six `DELETE` files into `dist/app/author_elective_update/`. The install deleted the four rows that existed. Each deleted row got a `sys_metadata_delete` row, with `sys_db_object`, `sys_update_name` and `sys_name` filled. A `DELETE` file for a row that the instance never stored gave no error. Every later build writes the same `DELETE` files again, because the key stays in `keys.ts` under `deleted`. [TEST] So a removed call is a delete on the instance. Check the folder before each install: each `DELETE` file must name a row of your own app.
 
+Test OPS-1 (2026-12-24, SDK 4.14.3) saw the same delete in a large app. [TEST] Two `sys_ux_client_script` rows, `shift_alt_close` and `shift_alt_add`, left the source. The next install deleted them, and `sys_metadata_delete` shows both.
+
+A file in `author_elective_update` is not always a delete. A build of that app wrote 12 files `sys_choice_<table>_<field>.xml` there, one for each choice column. All 12 had `action="INSERT_OR_UPDATE"`. [TEST] So read the action, not the number of files. Search all of `dist/app`:
+
+```bash
+grep -rl 'action="DELETE"' dist/app
+```
+
 For a workspace, the keys file holds the `sys_ux_page_registry` sys_id under the workspace `$id`. It holds the 22 child records under their generated names. [SDK] [TEST]
 
 **A 32-hex key fixes the sys_id.** `$id: Now.ID['<32 hex characters>']` makes a row with exactly that sys_id (test UIBT-80). [TEST] The `keys.ts` entry then holds the same 32 characters as the key and as `id`. [TEST] So the author knows the sys_id before the build. JSON in one row can then name another row.
@@ -494,6 +502,7 @@ Test T11/C of prompt v1.0 (2026-11-29) confirmed both points on a real change. [
 - The install updated the T2 rows in place. It made no second application. `sys_metadata` of the scope went from 15 to 16 rows (the new script).
 - The page content changed in exactly the three fields of the change. But `sys_updated_on` and `sys_mod_count` of the page did not move. The scoped page has no `sys_update_xml` row.
 - The other T2 rows were written again with the same values. No field changed, not even `sys_updated_on`.
+- Test PV110-T11 (2026-12-24) saw the same with one new `Record()`: exactly one new entry in `keys.ts` and one new row in `sys_metadata`. The ACL role row kept its sys_id. [TEST]
 
 So on the Fluent path no time stamp and no update set row shows that someone changed a page since the last install. Only `transform` or a compare of the fields can show it. The detail is in `tests/prompt-v1/T11/C/result.md`.
 
@@ -523,7 +532,7 @@ Section 13.18.10 shows what the command wrote after a change on the instance.
 
 So build the project after every `transform`, and read the difference before an install. In the tests we put the file `t132.now.ts` back by hand before each build.
 
-**`query`.** The command only reads. Its answer has the form `{ok, hasMore, nextOffset, records}`. [SDK] The defaults are `--limit` 100, `--offset` 0, `--display-value` false and `--timeout` 30000. [SDK] The skill file in the `ServiceNow/sdk` repository says `query` exists from SDK 4.8.0. [GH] This monograph used it for every read on dev435256.
+**`query`.** The command only reads. Its answer has the form `{ok, hasMore, nextOffset, records}`. [SDK] The defaults are `--limit` 100, `--offset` 0, `--display-value` false and `--timeout` 30000. [SDK] The skill file in the `ServiceNow/sdk` repository says `query` exists from SDK 4.8.0. [GH] This monograph used it for every read on dev435256. `-q` is mandatory: the CLI refuses a query command without it (test PV110-T13). [TEST]
 
 **`dependencies`.** The command writes type files to the folder `@types/servicenow`. `--add` takes a table or one of these aliases: `tables`, `roles`, `automation.actions`, `automation.triggers` and `automation.subflows`. [SDK] The guide warns against `--add tables '*' --scope global`. [SDK]
 
@@ -806,7 +815,7 @@ The build makes the `chrome_tab` value from `tables`. [SDK]
 
 Rules. [SDK]
 
-- The build writes one `newTabMenu` item for each table.
+- The build writes one `newTabMenu` item for each table. With `tables: []` the list is empty, the install is clean and the tab bar has no "+" (test PV110-T7). [TEST]
 - The label is the table name, not the table label. `incident` gives "New incident".
 - The limits are fixed: 10 main tabs and 30 sub-tabs.
 - `tables` changes nothing else.
@@ -1969,6 +1978,25 @@ Test T10/C of prompt v1.0 (2026-11-29) showed the same rule for a role that the 
 
 So `Acl()` binds a role by name when the sys_id is missing on the target. The ACL can then depend on a role of another application. If that application is removed, the ACL points at a deleted role. Check `sys_user_role` by `name` before the install. The detail is in `tests/prompt-v1/T10/C/result.md`.
 
+With a free name in the scope of the app this works. In test PV110-T10 a `Record()` wrote the role `x_906694_uibm_k10.viewer`. The instance stored it with the given sys_id, the suffix `viewer` and the scope of the app. `Acl()` bound its role row to that sys_id. [TEST]
+
+**One route with its own ACL (test OPS-1).** [TEST] The app has a wide ACL `x.906694.ops-floor.*` for its role `player` and a second `Acl()` call, `x.906694.ops-floor.shift-desk`, for its role `lead`. A user with only the role `player` opened the other pages and was refused on the Shift desk. So the rule of chapter 15, section 15.4.11, also holds for route ACLs from Fluent.
+
+**A route ACL for every signed-in user.** The error pages of an experience need an ACL that names no role of the app. Test OPS-1 used the security attribute `user_is_authenticated`:
+
+```ts
+Acl({
+    $id: Now.ID['f30ea146db42b104218f0915f70bd6fe'],
+    type: 'ux_route',
+    operation: 'read',
+    localOrExisting: 'Existing',
+    name: 'x.906694.ops-floor-wallboard.no-access',
+    securityAttribute: 'user_is_authenticated',
+})
+```
+
+The call builds with no role. On the instance, `sys_security_acl.security_attribute` shows "UserIsAuthenticated". [TEST] Nobody opened the error page as a refused user, so the effect in a browser is not tested. [UNSURE] Chapter 15, section 15.4.14, has the reason for this ACL.
+
 Both open points of this test are now settled. [TEST]
 
 - UI Builder still shows "Roles: No roles found" for this experience, although the ACL pair exists. Test UIBT-112 found the cause. UI Builder 30.1.12 looks up the ACL name `now.<path>.*` in every scope. The working name in an `x_` scope is `x.<company code>.<path>.*`, so UI Builder does not find it. Its Roles label is wrong for `x_` scope pages in both directions (chapter 15, section 15.4.11).
@@ -2042,6 +2070,8 @@ All six `sys_ui_action` fields in the table exist on dev435256. [PDI]
 `UiAction()` does not make the records that put the button on a workspace form. The guide says two more records "must be created explicitly" with `Record()`. Without them the button does not show in a workspace. [SDK]
 
 The guide adds one step first. Query the instance for a `sys_ux_form_action` row with the same `ui_action` and `table`. Make a new row only if none exists. [SDK]
+
+**Several rows with an empty `ui_action` stop the build (test OPS-1).** [TEST] A `sys_ux_form_action` row for a declarative action has no UI action. The SDK uses the field `ui_action` as the key of this table. So two or more `Record()` rows with an empty `ui_action` count as duplicates, and the build ends with an error that names one row several times. One such row builds. Write the others as XML files in the metadata folder (13.10.5). Test OPS-1 has five form action rows on the instance: four declarative ones from XML files and one with a UI action from `Record()`.
 
 | Table | Field | Value |
 |---|---|---|
@@ -2158,6 +2188,7 @@ Rules. [SDK]
 - `Record()` "does not populate fields with their platform default values". It sets only the fields in `data`. This sentence describes the build output only. The built XML has no element for a field that `data` leaves out. But every built element has the attribute `apply_defaults="true"`, and the instance fills the dictionary defaults at install (test UIBT-226). [TEST] Examples with no element in the file: `sys_ux_page_registry.active` = `true`, where an update set commit gives `false`. `sys_security_acl.active` and `admin_overrides` = `true`. `sys_ux_app_route.order` = `0` and `sys_ux_page_property.order` = `1000`. `sys_ux_client_script_include.access` = `package_private`. `{}` in `sys_ux_macroponent.keyboard_shortcuts`, `form_factors` and `style_config`. A field that only a business rule fills stays empty. [TEST]
 - For a reference field, pass the record constant. For a platform record, pass the sys_id as a string.
 - Do not use `Now.ID[...]` inside `data`.
+- Do not pass a `Role` object in a text field of `data`. In test OPS-1, `roles` on a `sys_app_module` row took the exported `Role` constant. The build gave no error, and the instance stored the text `[object Object]`. A list of role names works: `roles: ['x_906694_opsfloor.lead']`. [TEST] `Acl()`, `ApplicationMenu()` and `containsRoles` of `Role()` do take the `Role` object. [TEST]
 
 ### 13.10.2 Does it accept `sys_ux_*` tables?
 
@@ -2254,7 +2285,7 @@ The test wrote four rows: two in `sys_ux_data_broker_transform` and two in `sys_
 | A template string in the `.now.ts` file | Plain element text. `<`, `>` and `&` are entities. `\\s` becomes `\s`, `\${` becomes `${`, and an escaped backtick becomes a backtick. | The text as meant |
 | `Now.include('./t133/transform.server.js')` or `Now.include('./t133/scriptlet.js')` | A CDATA block with the file text | The file text |
 
-No field of the four rows differs from the built XML. The instance filled only `batch_exclude` = false and `sys_name`. All four scripts run on a page with no console error. [TEST] A file name `*.server.js` and a plain `*.js` both work with `Now.include`. In the page `data` field, the type of a scriptlet is `"type":"SCRIPTLET"`. [TEST] Test UIBT-80 covers `sys_ux_client_script`. `sys_ux_client_script_include` is not tested. [UNSURE]
+No field of the four rows differs from the built XML. The instance filled only `batch_exclude` = false and `sys_name`. All four scripts run on a page with no console error. [TEST] A file name `*.server.js` and a plain `*.js` both work with `Now.include`. In the page `data` field, the type of a scriptlet is `"type":"SCRIPTLET"`. [TEST] Test UIBT-80 covers `sys_ux_client_script`. `sys_ux_client_script_include` works too: test OPS-1 installed seven includes as `Record()` rows and test PV110-T13 one, each with its `api_name` written in the source. The client scripts of the pages import them and run. [TEST]
 
 ### 13.10.4 Limits of `Record()` for UI Builder work
 
@@ -2262,8 +2293,86 @@ No field of the four rows differs from the built XML. The instance filled only `
 - **No builder logic.** Nothing that UI Builder does on save runs. The author must write every generated id. [SDK] Dictionary defaults are different: the install applies them (test UIBT-226). [TEST] A default that only the builder writes still needs the author.
 - **No business rules on install.** Section 13.16 shows two fields that stay empty for this reason. [TEST] The author can write both fields in `data`, and the install keeps them (tests UIBT-80 to UIBT-82). [TEST] Test UIBT-226 saw no rule run in five installs. The install made no helper row of a declarative action and computed no `specificity`. [TEST]
 - **No conversion back to `Workspace()`.** A `sys_ux_page_registry` row from `Record()` does not convert to a `Workspace()` call. [SDK]
+- **No attachment rows.** The build drops `Record()` rows of `sys_attachment` and `sys_attachment_doc` with no error (test OPS-1). [TEST] `Now.attach` serves image fields only. [SDK] Section 13.10.5 has the way around.
 
 The SDK document gives its own advice for builder work. Do the work on the platform. Then pull it into the project with `now-sdk transform`. [SDK]
+
+### 13.10.5 Tables, choices, attachments and rights beside the page rows
+
+A page with its own data needs more than `sys_ux_*` rows. Two tests of 2026-12-24 on dev435256 wrote both kinds in one Fluent project: the game app of test OPS-1 and the small game of test PV110-T13 (chapter 18, section 18.13.16).
+
+**Tables.** `Table()` calls work in the same project as the `Record()` rows of a page. [TEST] Test PV110-T13 put one `Table()` and two `Acl()` calls (operations `read` and `report_view`) in a file of their own, beside the page source that the converter `to_fluent.py` wrote. The app built, installed with no error and saved one row for each game. A user with only `itil` saw the bar chart on this table (chapter 7, section 7.4.12). Test OPS-1 has four tables. A column with `unique: true` refused a second row with the same value there. [TEST]
+
+**Rows of your own data table arrive only once.** [TEST AD2027] The game ships seven rows of an own table with `Record()`. The first install wrote them. A later install with a new number in the source ended well, but all seven rows kept the old number. The CLI said nothing. `sys_upgrade_history_log` has the message: `disposition` 9 ("Skipped Error"), "Skipping because coalesced record already exists with a different scope". The table does not extend `sys_metadata`, so its rows have no `sys_scope`. To change such rows later, write them with a script after the install. After each install, look for `disposition` = 9.
+
+**Choice columns need `dropdown`.** `ChoiceColumn({ choices })` with no `dropdown` builds `choice="0"`. After the install `sys_dictionary.choice` is empty. The labels are in `sys_choice`, but the platform does not use them. Every list, form, chart and card of test OPS-1 showed the value `live_queue` in place of the label "Live Queue". [TEST] This form shows the labels:
+
+```ts
+mode: ChoiceColumn({
+    label: 'Mode',
+    dropdown: 'dropdown_with_none',
+    choices: {
+        runbook: { label: 'Runbook', sequence: 0 },
+        live_queue: { label: 'Live Queue', sequence: 1 },
+    },
+}),
+```
+
+| `dropdown` | `sys_dictionary.choice` after the install | Evidence |
+|---|---|---|
+| left out | empty | [TEST] |
+| `'dropdown_with_none'` | 1 | [TEST] |
+| `'dropdown_without_none'`, with a `default` | 3 | [TEST] |
+
+After the change the labels showed in the browser. [TEST]
+
+**Rows that must travel as XML.** Some rows cannot be `Record()` calls: attachments, and several form actions with no UI action (13.9.2). The metadata folder takes them. Put one file for each parent row in `<metadataDir>/update/<table>_<sys_id>.xml` and name the folder in `now.config.json`: [TEST]
+
+```json
+{
+    "scope": "x_906694_opsfloor",
+    "scopeId": "7fc419f54fb84823b81a84288b24a315",
+    "name": "Ops Floor",
+    "metadataDir": "src/native/assets/metadata"
+}
+```
+
+A file holds the parent row and its child rows in one `<record_update>`:
+
+```xml
+<record_update table="sys_ux_theme_asset">
+  <sys_ux_theme_asset action="INSERT_OR_UPDATE"> ... name, category = image ... </sys_ux_theme_asset>
+  <sys_attachment action="INSERT_OR_UPDATE"> ... table_name, table_sys_id = the asset ... </sys_attachment>
+  <sys_attachment_doc action="INSERT_OR_UPDATE"> ... position, length, data (base64) ... </sys_attachment_doc>
+</record_update>
+```
+
+Test OPS-1 shipped nine such files: four theme assets with their attachments (two SVG images and two WOFF2 fonts), four form actions and one ribbon setting with its `sys_variable_value` rows. The four assets with their attachments and the form actions are on the instance after the install. [TEST] When the picture of such an asset changes, give the asset a new sys_id, or the page goes on with the old picture (chapter 11, section 11.13.7). [TEST AD2027]
+
+The build says nothing when the files stand in another folder and the key `metadataDir` is missing. They are then not in the package. [TEST] So check after each build that every file is in `dist/app/update/`.
+
+**Cross scope rights.** Both apps have `runtime_access_tracking` = `permissive`. The first server call to each global API made a `sys_scope_privilege` row. The install made none. Test OPS-1 got eight rows on the first calls and a ninth, `GlideRecord.update`, when a later part of the app ran. Test PV110-T13 had two rows after the first saved game: `GlideRecord.setValue` and `GlideRecord.insert`. [TEST] These rows are not in the source, so the package does not carry them. `CrossScopePrivilege()` puts them there:
+
+```ts
+CrossScopePrivilege({
+    $id: Now.ID['2970375e83dd1b50d6401665eeaad393'],
+    operation: 'execute',
+    status: 'allowed',
+    targetName: 'GlideRecord.insert',
+    targetScope: 'global',
+    targetType: 'scriptable',
+})
+```
+
+- `$id` can be the sys_id of the row that the platform made. The install then keeps one row, not two. [TEST]
+- **With another `$id`, the row of the platform blocks the row of the package.** [TEST AD2027] The platform had made two rows by itself while the app ran. The package had the same rights with other sys_ids, and the unique index of the table refused them. Every install logged a failed INSERT and still said that it was completed. After the two rows of the platform were deleted, the next install wrote the rows of the package. This was seen on one instance, before and after the change. So use the sys_id of the platform's row, or delete that row before the install.
+- With the rows in the package, the platform added no other row in two tests: three rows for a broker that inserts into `incident` (test PV110-T4, as `admin`), and two rows for ten saved games (the second run of test PV110-T13). [TEST]
+- `operation` `execute` goes with the target types `scriptable` and `sys_script_include`. The operations `read`, `write`, `create` and `delete` go with `sys_db_object`. [SDK]
+- A read of another table is one more kind of row. In test PONDLIGHT the first save made four rows: `GlideRecord.insert`, `GlideRecord.setValue` and `GlideDigest.getSHA256Hex` as `scriptable`, and `read` on `sys_user` as `sys_db_object`. [TEST PONDLIGHT] The last one most likely comes from `getDisplayValue` on a reference field. [UNSURE]
+- Leave out the rows that your own test scripts made. Test OPS-1 had 19 rows on the instance and 15 calls in the source. A script that runs in the scope of the app makes such rows when it reads a table of the platform, here six of `sys_ux_*` and the like, or follows a reference with a dot: `run.player.user_name` gave `ScopedGlideElement`. So run test scripts in the global scope. [TEST AD2027]
+- What happens on another instance with no such rows and a stricter setting is not tested. [UNSURE]
+
+Chapter 14, section 14.12.2, has the table and its fields.
 
 ## 13.11 Classic layout records that a workspace reads
 
@@ -3214,7 +3323,7 @@ Only these `sys_ux_*` table names occur in the build code. [SDK]
 | 10 | No function for a data broker | `sys_ux_data_broker` is only the target of an ACL. |
 | 11 | No function for a UX client script or a UX client script include | The two table names occur only in the script table set of the generic record plugin. |
 | 12 | No function for a theme or a style | `sys_ux_theme` and `sys_ux_style` do not occur in the build code. The build writes `sys_ux_theme_asset` only for fonts and CSS files. |
-| 13 | No function for declarative actions | The author writes `sys_ux_form_action` and `sys_ux_form_action_layout_item` by hand. No function covers list actions, related list actions or action assignments. |
+| 13 | No function for declarative actions | The author writes `sys_ux_form_action` and `sys_ux_form_action_layout_item` by hand. No function covers list actions, related list actions or action assignments. Two or more form actions with an empty `ui_action` need the XML form (13.9.2). |
 | 14 | No function for extension points or page collections | `sys_ux_extension_point` occurs only as a folder name for `transform`. |
 | 15 | Dashboard widget properties have no types | A wrong sys_id installs with no error and shows an empty widget. |
 | 16 | No builder behaviour | Nothing that UI Builder does on save runs. `Record()` writes only the listed fields. |
@@ -3246,6 +3355,8 @@ Fluent touches the playbook user interface in two places. [SDK]
 The guide lists what Fluent does not support for playbooks. The list holds Questionnaire activities, activity definitions outside `ActivityDefinitions.Core`, some triggers, custom process types, the legacy schema version and image attachments. [SDK]
 
 The SDK documents that we read do not say how to put the Playbook component on a UI Builder page. [UNSURE] That step is page content. So it falls under limit 1.
+
+Test OPS-1 installed a playbook from Fluent. After the install its row had `sys_pd_process_definition.active` = true and `status` = `draft`. [PDI] Nobody ran it on a page. [UNSURE] The README of the app says to activate it by hand in Workflow Studio after each install that changes it.
 
 ### 13.17.2 The `AiuxPlugin` and the `sys_aix_*` tables
 
@@ -3834,7 +3945,7 @@ One point is still open, and one is answered.
 | 3 | Does a role name work in `Applicability.roles`? | Not tested. |
 | 4 | Do the component names `filter` and `list-simple` work in `Dashboard()`? | PARTLY ANSWERED [TEST] (test UIBT-153, 13.7.3). `list-simple` does not work. The sys_id `2b1c080881e05dc63b917044290b233f` works. `filter` is not tested. [UNSURE] |
 | 5 | Is the 33-character sys_id for `indicator-scorecard` a defect? | ANSWERED [TEST]: yes (test UIBT-153, 13.7.3). The instance cuts it to 32 characters and the widget fails. The right sys_id is `9d31ba4d773ce32ef350d4555b673f6e`. |
-| 6 | Which `name` must a `ux_route` ACL have in an `x_` scope? | UI Builder writes `x.<vendor>.<path>.*`. An `Acl()` call with that `name` builds and installs (test UIBT-80). [TEST] Its effect for a user who is not an administrator is not tested. |
+| 6 | Which `name` must a `ux_route` ACL have in an `x_` scope? | UI Builder writes `x.<vendor>.<path>.*`. An `Acl()` call with that `name` builds and installs (test UIBT-80). [TEST] ANSWERED [TEST]: it works for users who are not administrators (tests UIBT-106, UIBT-112 and OPS-1, 13.8.3). |
 | 7 | Does the build ignore `table` and `field` on a `ux_route` ACL? | ANSWERED [TEST]: no (test UIBT-133, 13.8.3). With no `name`, the ACL name is `<table>.<field>`. |
 | 8 | Must a `defaultRecordOverrides` entry hold every field? | Read from the code only. `transform` wrote 10 fields of the row into an entry (test UIBT-83). [TEST] ANSWERED [TEST]: yes (test UIBT-132, 13.4.11). A shorter entry builds with no warning, and every field that it leaves out becomes empty. |
 | 9 | How does `transform` write records that UI Builder added to a Fluent workspace? | Answered (test UIBT-83). A new row becomes a `Record()` file in `src/fluent/generated/other/<table>/`. A changed `Record()` row is edited in place. A changed `Workspace()` row becomes a `defaultRecordOverrides` entry. [TEST] The first run made the change through the Table API. The real Save of 2026-11-28 gave the same forms (13.18.10). [TEST] |
@@ -3842,7 +3953,7 @@ One point is still open, and one is answered.
 | 11 | Does an empty `sys_ux_page_property.unique_name` break anything beyond the shell? | The shell opened. Nothing else is tested. |
 | 12 | Which records are `d305c0a873601010a0a79329faf6a7cb` and `08c73d60537101100834ddeeff7b1287`? | Settled. The first is the `sys_ux_list_menu_config` row "Default". The second is the `sys_ux_page_registry` row "Platform Analytics". [PDI] |
 | 13 | Does a Fluent workspace need a dashboard? | The shell opened without one, also in test UIBT-82. [TEST] The home page says "You don't have any dashboards yet". The guide calls it mandatory. ANSWERED [TEST]: no. Nothing breaks without one (test UIBT-50). With the six kinds of `par_dashboard*` row the home page shows the dashboard (test UIBT-55, by Table API). |
-| 14 | Does a Fluent workspace with no route ACL open for a user who is not an administrator? | Answered for a Global experience with no route ACL (test UIBT-09). The two `ux_route` ACLs named `*` decide, so the user needs `canvas_user` or one of three App Engine Studio roles. [TEST] A Fluent workspace itself was not opened by such a user. [UNSURE] |
+| 14 | Does a Fluent workspace with no route ACL open for a user who is not an administrator? | Answered for a Global experience with no route ACL (test UIBT-09). The two `ux_route` ACLs named `*` decide, so the user needs `canvas_user` or one of three App Engine Studio roles. [TEST] ANSWERED [TEST] for a Fluent workspace too: test UIBT-106 opened `/x/906694/uibm-t82` with `canvas_user`, and a user with no role got "Access Denied" (13.8.3). |
 | 15 | Is `now-sdk deploy` a real command? | ANSWERED [TEST]: yes. It is an alias of `install` (test UIBT-132, 13.3). |
 | 16 | What do `download`, `clean`, `pack` and `cicd` accept as flags? | `--help` was not run. |
 | 17 | How does the platform record a later change by hand to an installed row? | Answered in part (test UIBT-83). A Table API change in the application scope made `sys_update_xml` rows in the update set "Default" of the application. [TEST] A real Save in UI Builder made three `sys_update_xml` rows in the same update set (test UIBT-83, 13.18.10). [TEST] A later install overwrites the changed field and keeps the `sys_update_xml` row (test UIBT-132, 13.3). [TEST] A change in a form is not tested. The test session could not use the link "To edit this record click here". [UNSURE] |
@@ -3880,7 +3991,7 @@ One point is still open, and one is answered.
 
 ## 13.20 Fluent SDK defects and traps seen in tests
 
-This section lists the defects and traps of SDK 4.14.3 that our tests met. All rows are from the tests UIBT-80 to UIBT-83, UIBT-132, UIBT-133, UIBT-153, UIBT-154 and UIBT-226 on dev435256. [TEST] Rows 17 to 26 come from test UIBT-226. That test read rows back after five installs; no browser ran. A defect is a fault of the tool. A trap is a behaviour that works as built but leads an author into an error.
+This section lists the defects and traps of SDK 4.14.3 that our tests met. Rows 1 to 26 are from the tests UIBT-80 to UIBT-83, UIBT-132, UIBT-133, UIBT-153, UIBT-154 and UIBT-226 on dev435256. [TEST] Rows 27 to 30 come from the prompt tests, rows 31 to 38 from the tests OPS-1 and PV110-T13, and rows 39 and 40 from the tests AD2027 and PONDLIGHT. Rows 17 to 26 come from test UIBT-226. That test read rows back after five installs; no browser ran. A defect is a fault of the tool. A trap is a behaviour that works as built but leads an author into an error.
 
 | # | What | How it shows | How to avoid it | Section |
 |---|---|---|---|---|
@@ -3923,5 +4034,20 @@ The construct tests of prompt v1.0 (2026-11-29, dev435256, SDK 4.14.3) add four 
 Row 30 breaks the two-build method for a value that needs a sys_id from `keys.ts`. If the first build has any error, it writes no `keys.ts`. So leave the dependent `Record()` out of the first build, and its import too, or the unused import stops the build with TS6133. Then fill the literal and build again (test T8/C).
 
 [TEST] For the registry sys_id, one build is enough. In prompt v1.9 test T8/C (2026-11-30, SDK 4.14.3), the `Workspace()` `$id` was a 32-hex `Now.ID['<32 hex>']`. The build and the install used it as the sys_id of the `sys_ux_page_registry` row (`2e36786dfc55baadf73129d4a0f00847`). A `Record()` page property `actionConfigId` named that id as `page` in the same build, and the action showed only in that workspace at run time. So the two builds and the `keys.ts` literal of the two-build method are not needed for this value (`tests/prompt-v1.9/results-T7-T8.md`). The two-build method is still the tested way for a generated child row such as `sys_ux_app_config` (section 13.18.6).
+
+The game app of test OPS-1 and the small game of test PV110-T13 (2026-12-24, dev435256, SDK 4.14.3) add eight rows. [TEST]
+
+| # | What | How it shows | How to avoid it | Section |
+|---|---|---|---|---|
+| 31 | `ChoiceColumn()` with no `dropdown` leaves `sys_dictionary.choice` empty. | No error. Lists, forms, charts and cards show the value (`live_queue`), not the label. | Write `dropdown: 'dropdown_with_none'`, or `'dropdown_without_none'` with a `default`. Read back `sys_dictionary.choice`: 1 or 3. | 13.10.5 |
+| 32 | The build drops `Record()` rows of `sys_attachment` and `sys_attachment_doc`. | No error. The rows are not in `dist/app/update/`. | Ship the parent row and its attachments as one XML file in the metadata folder. | 13.10.5 |
+| 33 | Two or more `sys_ux_form_action` rows with an empty `ui_action` stop the build. | A duplicate error that names one row several times. | Write these rows as XML files in the metadata folder. | 13.9.2 |
+| 34 | XML files outside the metadata folder are left out. | No message. The files are not in the package. | Put them in `<metadataDir>/update/`, write the key `metadataDir`, and check `dist/app/update/`. | 13.10.5 |
+| 35 | A `Role` object in a text field of `Record()` becomes `[object Object]`. | No error at build or install. Seen on `sys_app_module.roles`. | Write a list of role names. | 13.10.1 |
+| 36 | The package does not carry the cross scope rights that the platform made at run time. | `sys_scope_privilege` rows of the app that no source names. | Add one `CrossScopePrivilege()` call for each row after the first full run, with the sys_id of that row as `$id`. With another `$id` the row of the platform blocks it (test AD2027). | 13.10.5 |
+| 37 | `now-sdk query` with no `-q` is refused. | The CLI says that the option is required (test PV110-T13). | Always write `-q`. | 13.3 |
+| 38 | The first load of a page just after an install can stay white for more than 10 seconds. | Seen on a record page (test OPS-1) and on a plain page, there also in the editor (test PV110-T1). Later loads were normal. The cause is not known. | Wait and load again before you look for a fault. | Chapter 16, 16.14.2 |
+| 39 | A later install does not change the rows of an own data table that `Record()` wrote. | No error from the CLI. `sys_upgrade_history_log` has `disposition` 9 for the row. | Write later changes with a script after the install (test AD2027). | 13.10.5 |
+| 40 | A `'use strict'` line in a client script include with `{ imports }` or a default value in its brackets passes the build. | The page opens, but the script that needs the include does not run. No console error names it. | Leave the line out (test PONDLIGHT). | Chapter 6, 6.7.3 |
 
 The traps 3, 4, 5 and 13 share one cause: the output of `transform` is not always a source that builds or that equals the input. So treat every `transform` as a change to review. [TEST]

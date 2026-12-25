@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """verify_readback.py: after a commit (path A) or an install (path C), compare the rows read back from the instance
 with the JSON record list that was applied (ledger CHK-001!, CHK-002!, CHK-003!; anti-pattern 52: compare parsed JSON).
-Tool version of prompt v1.9. Finding ids: V01 to V12 (prompt/tools/README.md).
+Tool version of prompt v1.10. Finding ids: V01 to V13 (prompt/tools/README.md).
 
 Usage:
   python3 -I prompt/tools/verify_readback.py <records.json> <readback_dir> [--alias <alias>] [--global] [--commands-only]
@@ -25,12 +25,14 @@ The alias (question A8, CHK-017): --alias <the user's alias> adds `-a <alias>` t
 commands have no `-a`, so now-sdk uses the default alias: note V10, exit 0. A placeholder --alias (`<alias>`,
 `<your alias>`, `YOUR_ALIAS`, `[-a <alias>]`) is refused: error V11, exit 2, no commands. --check-commands reads saved
 command files and reports each placeholder alias as V11, and each line that holds a placeholder host such as
-`<instance>` as V12. --urls takes no alias.
+`<instance>` as V12; a `now-sdk query` with no `-q`, which the SDK refuses, is V13 (v1.10). --urls takes no alias.
 
 Step 1 (no instance access by this tool): it prints the read commands or URLs. Each writes one file
 <readback_dir>/<table>.json (or <table>.<n>.json when the id list is split), with the absolute path of <readback_dir>,
 so they work from any folder. A sys_security_acl_role row whose ACL is in the record list is read only by its ACL
 (`sys_security_aclIN...`): on path C Acl() makes that row under a new sys_id, so the record-list id never exists (ACC-037).
+A table, its columns and its labels (sys_db_object, sys_dictionary, sys_documentation of a Table() call, in a record list made
+from dist/app/update) are read and compared by name: the platform gives these rows sys_ids of its own (v1.10, PV110-T13).
 Step 2: run the tool again with the same two arguments; it reports
   * MISSING  rows that are not on the instance (dropped silently, for example a duplicate api_name) (V01);
   * CHANGED  fields whose value differs (JSON fields are compared parsed, key order ignored) (V07);
@@ -46,11 +48,15 @@ Exit code: 0 all equal, 1 only FILLED/notes (or V09 warnings), 2 MISSING or CHAN
 or host (V12).
 """
 import argparse, glob, json, os, re, sys
+sys.dont_write_bytecode = True  # leave no __pycache__ in the prompt folder
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uiblib as U
 
 IGNORE = U.META | {"sys_tags", "sys_domain", "sys_domain_path", "sys_overrides"}
 CHUNK = 40
+# v1.10 (PV110-T13): the platform makes the rows of a Table() under its own sys_ids, so they are found by these fields
+BY_NAME = {"sys_db_object": ("name",), "sys_dictionary": ("name", "element"), "sys_documentation": ("name", "element", "language")}
+QUERY_CMD = re.compile(r"(?:^|\$\()\s*(?:npx\s+)?now-sdk\s+query\b")   # a command, not a word in running text
 # v1.6: a placeholder in place of an alias (CHK-017): `<alias>`, `<your alias>`, `YOUR_ALIAS`, `your-alias`, `[-a <alias>]`
 PLACEHOLDER = re.compile(r"<[A-Za-z][^<>]*>|\byour[ _-]?(?:now-?sdk[ _-]?)?alias\b|\bmy[ _-]?alias\b|\[-a\b|^alias$", re.I)
 ALIAS_ARG = re.compile(r"(?:^|\s)(?:-a|--auth|--alias)(?:\s+|=)(\S+(?:\s+alias>)?)")
@@ -107,6 +113,9 @@ def check_command_files(paths):
             if "now-sdk" not in line and "verify_readback" not in line and not re.search(r"https?://\S+\.do\?", line):
                 continue
             n_cmd += 1
+            if QUERY_CMD.search(line) and not re.search(r"\s(?:-q|--query)[\s=]", line) and not line.rstrip().endswith("\\"):
+                R.add("V13", "error", "CHK-019", f"line {n}: `now-sdk query` with no `-q`: the SDK refuses it. Add a query, "
+                      "for example -q \"sys_idISNOTEMPTY\" for all rows", p)
             bad = [m.group(1) for m in ALIAS_ARG.finditer(line) if placeholder_alias(m.group(1))]
             if not bad and re.search(r"<alias>|\bYOUR[_-]?ALIAS\b|\[-a\s", line, re.I):
                 bad = [re.search(r"<alias>|\bYOUR[_-]?ALIAS\b|\[-a\s", line, re.I).group(0)]
@@ -173,6 +182,16 @@ def by_acl_roles(records):
             and U.ref_value(r["fields"].get("sys_security_acl", "")) in acls}
 
 
+def name_key(table, row):
+    """-> the key of a row of BY_NAME, or None."""
+    ks = BY_NAME.get(table)
+    return (table,) + tuple(norm(row.get(k, "")) for k in ks) if ks else None
+
+
+def name_query(table, records):
+    return "nameIN" + ",".join(sorted({norm(r["fields"].get("name", "")) for r in records if r["table"] == table}))
+
+
 def urls(records, d, base):
     by = {}
     skip = by_acl_roles(records)
@@ -183,6 +202,9 @@ def urls(records, d, base):
         by.setdefault(r["table"], []).append(r["sys_id"])
     out = []
     for t, ids in by.items():
+        if t in BY_NAME:
+            out.append(f"{base.rstrip('/')}/{t}.do?JSONv2&sysparm_query={name_query(t, records)}   -> {os.path.join(d, t + '.json')}")
+            continue
         for n in range(0, len(ids), CHUNK):
             name = t if len(ids) <= CHUNK else f"{t}.{n // CHUNK + 1}"
             out.append(f"{base.rstrip('/')}/{t}.do?JSONv2&sysparm_query=sys_idIN{','.join(ids[n:n + CHUNK])}   -> {os.path.join(d, name + '.json')}")
@@ -206,6 +228,11 @@ def commands(records, d, alias, all_fields, sdk="npx now-sdk"):
     for t, rs in by.items():
         fields = sorted({"sys_id", "sys_scope", "sys_policy"} | {k for r in rs for k in r["fields"]})
         ids = [r["sys_id"] for r in rs]
+        if t in BY_NAME:
+            f = "" if all_fields else f' -f "{",".join(fields)}"'
+            out.append(f'{sdk} query {t}{a_part} -q "{name_query(t, records)}"{f} --limit 1000 2>/dev/null '
+                       f"| grep -v '^\\[now-sdk\\]' > {os.path.join(d, t + '.json')}")
+            continue
         for n in range(0, len(ids), CHUNK):
             part = ids[n:n + CHUNK]
             name = t if len(ids) <= CHUNK else f"{t}.{n // CHUNK + 1}"
@@ -294,13 +321,14 @@ def main():
                   "command again (a full disk, a wrong alias or a failed login also leave an empty file)", tb)
     tables_read = {os.path.basename(p).split(".")[0] for p in glob.glob(os.path.join(a.readback_dir, "*.json"))}
     acl_roles = {}
+    by_name = {name_key(x["table"], x["row"]): x for x in rb.values() if x["table"] in BY_NAME}
     for sid, x in rb.items():
         if x["table"] == "sys_security_acl_role":
             acl_roles.setdefault(norm(x["row"].get("sys_security_acl", "")), []).append(x["row"])
     for r in records:
         t, i, f = r["table"], r["sys_id"], r["fields"]
         where = f"{t} {i}"
-        got = rb.get(i)
+        got = rb.get(i) or by_name.get(name_key(t, f))
         if got is None:
             if t == "sys_security_acl_role":
                 acl = U.ref_value(f.get("sys_security_acl", ""))
@@ -356,7 +384,7 @@ def main():
                       f"sent {sent}, the instance has `{have_v[:40]}`. Check that this is the role `{rn}` you want", where)
                 continue
             if want == "":
-                R.add("V06", "warning", "USP-006!", f"FILLED `{k}`: left empty, the instance has `{have_v[:120]}`", where)
+                R.add("V06", "info" if t in BY_NAME else "warning", "USP-006!", f"FILLED `{k}`: left empty, the instance has `{have_v[:120]}`", where)
             else:
                 R.add("V07", "error", "CHK-003!", f"CHANGED `{k}`: sent `{want[:120]}`, instance has `{have_v[:120]}`", where)
         for k, v in row.items():

@@ -225,7 +225,7 @@ The fill counts for pages come from 65 `category=page` rows in `sn_sow*` scopes.
 | `form_factors` | Form Factors | json, default `{}` | A JSON object of named screen-width queries. See 4.12.4. | `{"custom_ff_1":{"max-width":640,"reference":"macroponent"}}` on a page made with **Build responsive**. `{}` on a page made with **Build without responsive** (test B1-11) [TEST] |
 | `style_config` | Style | json, default `{}` | A JSON object of named style classes. See 4.12.5. | `{}` on a new page [TEST] |
 | `disable_auto_reflow` | Disable Auto Reflow | boolean, default `false` | A flag for the responsive layout. The name says that it turns the auto reflow rules off for this macroponent. See 4.12.4. | `false` on a new page [TEST]. `true` on 56 rows [PDI] |
-| `keyboard_shortcuts` | Keyboard Shortcuts | json, default `{}` | A JSON object. The keys are keyboard shortcut `sys_id` values. The values are arrays of event objects. See 4.4.13. | `{}` on a new page [TEST]. No row on the instance has more [PDI] |
+| `keyboard_shortcuts` | Keyboard Shortcuts | json, default `{}` | A JSON object. The keys are keyboard shortcut `sys_id` values. The values are arrays of targets. See 4.4.13. | `{}` on a new page [TEST]. Two pages of our own test OPS-1 fill it. No stock row does [TEST] [PDI] |
 | `ext_controller_dep` | External Controller Dependencies | json | A JSON array of controllers that this macroponent needs from its host. See 4.12.6. | 0 of 65 pages [PDI]. Filled on controllers and bundles [PDI] |
 | `output_prop_mapping` | Output Prop Mapping | json | A JSON object. It maps inner values to named outputs. See 4.12.7. | 0 of 65 pages [PDI]. Filled on controllers [PDI] [GH] |
 | `state_persistence_config` | State Persistence Config | json | A JSON array. It tells where to keep state values. See 4.12.8. | `[]` on some pages [PDI]. Filled on "List Controller" [PDI] |
@@ -582,6 +582,12 @@ So `LEN` counts the items of an array. It does not give the length of a string. 
 
 Test UIBT-22 showed a `STATE_BINDING` inside `CONCAT`. [TEST]
 
+An operand of `CONCAT` must be a text or a number, not an object. In test OPS-1 (2026-12-24, a native game of many pages on dev435256) an operand was a whole field of a look-up, which is an object with `value` and `displayValue`. The whole text was empty, and no error showed. [TEST] Bind the last value:
+
+```json
+{"type":"DATA_OUTPUT_BINDING","binding":{"address":["shift_record","results",0,"number","displayValue"]}}
+```
+
 Formulas can nest. This real value reads the number of menu items and subtracts 1. [SHARE]
 
 ```json
@@ -676,7 +682,8 @@ The value has a `default` typed value and a list of `queries`. Each query names 
 
 The example shortens the two style texts with `...`. [PDI]
 `now_medium` is a built-in query id. Pages use it while `form_factors` is `{}`. Chapter 7 (7.6) lists the built-in ids. [PDI] Test B1-11: the builder writes `now_medium` for a change at the Medium breakpoint (1280px and below) and `now_small` at the Small breakpoint (500px and below). [TEST] The builder writes `isHidden` at a breakpoint with the same token: the default is `null` and the query value is `true`.
-No source says which screen width `now_medium` means. [UNSURE]
+
+**A value with no `value` key makes the whole page white.** In test OPS-1 one property had `default` and `queries` directly beside `type`, with no key `value`. The page stayed white and the browser console was empty. Only the server log (`syslog`) had a line: a `NullPointerException` in `UxValueTransformers`. [TEST] The right form, with `default` and `queries` inside `value`, then worked at 390 px, for `isHidden` and for a text. [TEST] A white page with an empty console is a reason to look in `syslog`.
 
 The token is not rare on the instance. A read-only query found 52 macroponents with `CLIENT_RESPONSIVE_QUERY` in `composition`. [PDI]
 
@@ -948,6 +955,8 @@ Shipped records break that rule: `modalContainerViewport` and `wsLayout` use mix
 
 The id must be unique in the page. Duplicate component ids are a known fault. [VID 06CGO3sGKBI 13:03]
 
+**Never use the id `root`.** [TEST AD2027] The platform calls the top node of every page `root`. With a part of the same name the browser code calls itself without an end. Three pages showed the header, the theme and "Loading...", and nothing else. The console was empty, all requests gave 200, and the page file was right. All three worked after one change, `root` to `page_root`. The hidden message is `Fragment generator failed for <page>: RangeError: Maximum call stack size exceeded`. Chapter 16, section 16.14.2, shows how to see such a message.
+
 Other records and other keys refer to the `elementId`. [GH] [PDI]
 
 - `layout.default.items[].element_id` and the same key in `overrides.layout` [GH]
@@ -1073,6 +1082,8 @@ At runtime each host element got an inline style with the values. So the speaker
 ```json
 "styles":{"default":{"padding":"12px","background-color":"rgb(200, 230, 255)"}}
 ```
+
+**The node `styles` of a Container does not place its children.** A Container draws two elements, one inside the other. `styles` goes to the outer element. The children stand in the inner element, and that one reads only `overrides.layout.default.styles`. In test OPS-1, `gap`, `flex-wrap`, `align-items` and `justify-content` in `styles.default` did nothing. The build and the page gave no error. [TEST] So write size, padding, border and background in `styles.default`, and write `flex-direction`, `gap`, `align-items`, `justify-content`, `flex-wrap` and the grid columns in `overrides.layout.default.styles`.
 
 The key `styleClass` is a typed value that returns a class name. [PDI]
 The class names come from `sys_ux_macroponent.style_config` of the same record. [PDI]
@@ -1200,6 +1211,16 @@ The preset is tied to the controller data entry `record`. The preset record is n
 On that page, 29 of 46 nodes have a preset of this shape. [GH]
 Note `"layout":null` inside `overrides`. That form is valid too. [GH] Test UIBT-33 wrote a repeater with `overrides.layout` = `null`, and it worked. [TEST]
 
+A repeater can stand as a grid. Test OPS-1 (4 by 3 squares) and the prompt v1.10 tests T13 and T14 (PV110-T13 and PV110-T14, 3 by 3 squares, `tests/prompt-v1.10/results-T13-T14.md`) gave the `REPEATER` node an `overrides.layout` of type `grid`. The copies stood in the grid. [TEST] The value of T13, which has no `templateId`:
+
+```json
+{"default":{"children":null,"items":[{"element_id":"square","styles":{}}],"root":null,"rules":null,
+  "styles":{"grid-template-columns":"repeat(3, minmax(0, 1fr))","gap":"8px"},"type":"grid"},
+ "version":"3.1.0"}
+```
+
+A script finds the pressed copy in the event. In T13 and T14 one client script served nine cards. `event.elementId` was the id of the child node (`square`), and `event.context.item.value` was the item of that copy. [TEST]
+
 ### 4.4.10 CONDITIONAL nodes
 
 A `CONDITIONAL` node has no component of its own. It has a list `conditionals`. Each entry has a `condition` and an `item`. [PDI]
@@ -1269,9 +1290,12 @@ This real node is on the page "KM Properties Page" (`0131097d47083210e4fe4ec4416
 The `CONDITIONAL` node itself has 10 keys there. It has no `overrides` key. Its child nodes are the `item` values. [PDI]
 A reader must walk `conditionals[].item` as well as `overrides.composition`.
 
-We did not make a `CONDITIONAL` node in a test, and no exported app has one. [UNSURE]
-Until a test exists, a generator for pages should use `isHidden`. It is the form that every exported page uses. [GH] [SHARE]
-The feature is a test case for the feature catalogue: add the conditional feature in UI Builder and read the saved node. [UNSURE]
+No exported app has a `CONDITIONAL` node. [GH] [SHARE] In tests, two cases are known.
+
+- As part of a modeless dialog it works. UI Builder writes it there (test B1-08, 4.4.11). Test OPS-1 wrote the same structure by hand: a `REPEATER`, in it a `CONDITIONAL` with the condition `REPEATER_ITEM_BINDING` `["compositionId"]` `EQUAL` a literal, and in that the dialog node. The dialog opened. [TEST]
+- As a plain part of a page it is not tested. A probe page of OPS-1 had one, but that page was white for another reason (4.3.5). So the probe says nothing about the node. [UNSURE]
+
+For a plain part, a generator should use `isHidden`. It is the form that every exported page uses. [GH] [SHARE]
 
 ### 4.4.11 Overlays: modals, modeless dialogs and popovers
 
@@ -1388,8 +1412,8 @@ Four tables hold keyboard shortcuts. All four are in the package "UX Keyboard Sh
 
 | Table | Rows | What one row is |
 |---|---|---|
-| `sys_ux_keyboard_shortcut_definition` | 62 | An action that a component can run from a shortcut. A node `triggers[].id` names this row. [PDI] |
-| `sys_ux_keyboard_shortcut` | 61 | The keys that start one definition. [PDI] |
+| `sys_ux_keyboard_shortcut_definition` | 62, before test OPS-1 | An action that a component can run from a shortcut. A node `triggers[].id` names this row. [PDI] |
+| `sys_ux_keyboard_shortcut` | 61, before test OPS-1 | The keys that start one definition. [PDI] |
 | `sys_ux_keyboard_shortcut_applicability` | 1 | A link from one shortcut to one definition. [PDI] |
 | `sys_ux_keyboard_shortcut_deny_list` | 24 | A key combination that is on the deny list, for example `CTRL/CMD + TAB`. Fields: `name`, `shortcut`, `description`, `active`. [PDI] |
 
@@ -1424,9 +1448,43 @@ So two links join a page to a shortcut. [PDI]
 - A node names a definition in `triggers`. The definition names the component in `component`. In our example, both are the Tabs viewport.
 - The field `sys_ux_macroponent.keyboard_shortcuts` is the second link. Its help text says the keys are shortcut `sys_id` values and the values are arrays of event objects.
 
-No macroponent on the instance fills `keyboard_shortcuts`. A read-only query for a value other than `{}` found 0 rows. [PDI]
-So the shape of an event object in that field is not known. [UNSURE]
-A generator should write `{}` in `keyboard_shortcuts`. It should write `triggers` only when it copies a platform node that has it. [PDI] [GH]
+**A shortcut of one page.** No stock macroponent fills `keyboard_shortcuts`. [PDI] Test OPS-1 filled it on two pages of the game, and the keys worked in Chrome on a Mac: Alt+P stops the clock, Alt+1 closes a change, Alt+2 adds a step. [TEST] It needs three things:
+
+1. A `sys_ux_keyboard_shortcut_definition` row. `component` and `action_key` are mandatory, but this kind of shortcut does not use them. The game names the stock Button.
+2. A `sys_ux_keyboard_shortcut` row with `type` = `page_level`, `category` = `page_actions` and `order` = `0`.
+3. The `sys_id` of the shortcut row as a key in `keyboard_shortcuts` of the page. Its value is a list of targets. They have the shape of 4.5.2, with no mapping wrapper, as in `internal_event_mappings`.
+
+The `shortcut` of Alt+P: [TEST]
+
+```json
+{"mac":{"shiftKey":false,"altKey":true,"metaKey":false,"key":"P"},
+ "windows":{"shiftKey":false,"altKey":true,"ctrlKey":false,"key":"P"}}
+```
+
+`keyboard_shortcuts` of one page of the game, as the row on the instance has it. The first shortcut runs a client script. The second sends an event of the page. Both kinds worked. [TEST]
+
+```json
+{"7102d3428919ba51fe7833a826c90e27":[
+   {"type":"CLIENT_SCRIPT","targetId":"page_shortcut_1_1",
+    "clientScript":{"sysId":"cc7c509338f137891a2c19b9b8f2f155","payload":{"type":"JSON_LITERAL","value":{}}},
+    "event":null,"operation":null,"broker":null,"declarativeAction":null,"conditional":null}],
+ "63d0df6c472094eb3419cb91f8f7b616":[
+   {"type":"EVENT","targetId":"page_shortcut_2_1",
+    "event":{"apiName":"x_906694_opsfloor.OPSFLOOR_SHIFT#CHOICE","sysId":"77bf549c75f7604ff02d3a1878ebba27",
+             "payload":{"type":"JSON_LITERAL","value":{"choice":"close"}}},
+    "clientScript":null,"operation":null,"broker":null,"declarativeAction":null,"conditional":null}]}
+```
+
+What the test showed: [TEST]
+
+- **A client script that only this field names does not run.** It is not in the page code that the browser gets. The page takes the key and gets an event `PAGE_LEVEL_SHORTCUT_<sys_id of the shortcut>`. Then nothing happens, and no error shows. Use a script that a component event or a page event of the same page also names, or send an event that the page handles.
+- The keys work only on a page that names the shortcut. On another page of the game Alt+P did nothing, and a field still got the letter.
+- The entry shows in the shortcut help of every page, also where it does nothing.
+- The keys need Alt, Ctrl or Cmd. The rule on the table and the browser code both ask for one.
+
+To remove a shortcut, first empty the field of the page, then delete the shortcut row, then the definition row. Windows, a held key and a user who is not an admin were not tested. [UNSURE]
+
+A generator should write `{}` in `keyboard_shortcuts` when the page has no shortcut of its own. It should write `triggers` only when it copies a platform node that has it. [PDI] [GH]
 Chapter 11 covers how a user sees and changes shortcuts.
 
 ### 4.4.14 scratchPad
@@ -2403,6 +2461,13 @@ A required URL parameter, as the create page dialog of UI Builder 30.1.12 wrote 
 
 The entry for the optional parameter `optParam` has the same shape. Only `name` and `label` differ. The label is the parameter name.
 
+The property `screen`. The app shell fills it. Test OPS-1 and the tests T13 and T14 declared it to learn when the user leaves the page and comes back (4.10.1): [TEST]
+
+```json
+{"name":"screen","label":"screen","description":null,"readOnly":false,"fieldType":"json",
+ "mandatory":false,"defaultValue":null,"valueType":"string","typeMetadata":null,"selectable":false}
+```
+
 A choice property of a custom component: [SHARE]
 
 ```json
@@ -2512,6 +2577,15 @@ A page reads state with `STATE_BINDING` or, in a script, with `api.state.<name>`
 A page writes state in a script with `api.setState(name, value)`. [GH]
 A page writes state without a script with the event `sn_uxf.MACROPONENT_STATE_UPDATE_REQUESTED`. The payload is `{"propName": ..., "value": ...}`. [GH] [SHARE]
 
+**`api.state` is a copy.** A script gets the state of the moment when it started. In test OPS-1, a timer callback read `api.state` after another write, and it saw the old value in 720 of 720 cases. [TEST] To change a value that depends on the value of now, give `setState` a function:
+
+```js
+api.setState('count', ({ currentValue }) => currentValue + 1);
+```
+
+The function gets the value of now and ran one time for each call. When it returns the same value, nothing changes. [TEST] It runs at once, before the next line of the script. [TEST PONDLIGHT] Only compute in this function. Start other work after it, for example with `helpers.timing.setTimeout`.
+Writes are fast. In OPS-1, 600 of 600 writes were on the screen within 50 ms. The median was 11 ms or less and the longest 22 ms. [TEST] Chapter 6, section 6.5.2, has the script side.
+
 ## 4.10 internal_event_mappings
 
 The field `sys_ux_macroponent.internal_event_mappings` holds a JSON object. [PDI]
@@ -2524,7 +2598,7 @@ In UI Builder, these are the "Page event mappings" on Body. [VID x08tAVE3SbQ 3:5
 | Key | Meaning | Counts |
 |---|---|---|
 | `MACROPONENT_READY` | The page is ready. UI Builder shows "Page ready". A hand-made entry with this key ran a client script on load (test UIBT-37). [TEST] | [GH] 7 pages, [SHARE] 8 pages |
-| `MACROPONENT_PROPERTY_CHANGED` | A page property changed. UI Builder shows "Page property changed". | [GH] 5, [SHARE] 6 |
+| `MACROPONENT_PROPERTY_CHANGED` | A page property changed. UI Builder shows "Page property changed". The payload is `{"name": ..., "value": ..., "previousValue": ...}` (test OPS-1). [TEST] | [GH] 5, [SHARE] 6 |
 | `MACROPONENT_VIEWPORT_ROUTE_INITIALIZATION_COMPLETED` | It fires once at page load, after `MACROPONENT_READY`. Its payload is `{"__uxfCompositionElId":"<sys_ux_screen sys_id>"}`. It does not fire when a sub-page loads later (test UIBT-134). The label in the editor was not read. | [SHARE] 1. At least 20 macroponents on the instance [PDI] [TEST] |
 | `MACROPONENT_VIEWPORT_LOAD_COMPLETED` | It fires after each load into a viewport. Its payload has `viewportElementId` and `route`. Three loads gave three events (test UIBT-134). The label in the editor was not read. | At least 20 macroponents on the instance [PDI] [TEST] |
 | `sn_uxf_page.NOW_UXF_PAGE#RECORD_LINK_CLICKED` | An event that the root element of the page sends. See 4.13. | [GH] 8, [SHARE] 1, [PDI] 2 |
@@ -2532,6 +2606,10 @@ In UI Builder, these are the "Page event mappings" on Body. [VID x08tAVE3SbQ 3:5
 
 Speakers name the first two as "Macroponent ready" and "Macroponent property changed". [VID QjHOqdHRybk 47:56]
 The labels "Page ready" and "Page property changed" are in the figure in 4.5. [PDI]
+
+**A page in the app shell stays alive after the user leaves it.** The shell keeps the state of the page, and its timers go on (test OPS-1). [TEST] The page learns of it through the property `screen` (4.8.2). `MACROPONENT_PROPERTY_CHANGED` fires with `name` = `screen`. `value.isActive` is `false` when the user leaves and `true` when the user comes back. [TEST]
+The shell sends `screen` often, also after a press inside the open page, with the same `isActive`. So act only when `isActive` is not equal to the last value. Keep that value in a state parameter. In T13 and T14 a user left a running game for 5 to 15 seconds. After the return the game went on from the same second with the same points (`tests/prompt-v1.10/results-T13-T14.md`). [TEST]
+`MACROPONENT_READY` does not run again for a page that is still open. A new value of an optional URL parameter comes as a property change too. We read this in the code. We did not see it in a browser. [UNSURE]
 
 Handled event keys seen in shipped records: `sn_uib_base_aw.LIST#NAV_ITEM_SELECTED`, `sn_uib_base_aw.LIST#OPEN_MODAL`, `sn_sow_record.SOW_RECORD#NAV_ITEM_SELECTED`, `sn_sow_record.SOW_RECORD#OPEN_FORM_MODAL_V2`, `sn_sow.SHOW_ANNOUNCEMENT`. [PDI]
 Handled event keys seen in apps: `x_759224_menu_bu_0.MY_TASKS_APPROVE`, `x_104095_dashboa_0.MY_TASKS_APPROVE`. [GH] [SHARE]
@@ -2653,6 +2731,8 @@ The stored form has four parts. [GH] [SHARE] [PDI]
 Relay name stems seen: `NAV_ITEM_SELECTED_RELAY_`, `MODAL_SELECTED_RELAY_`, `CONTENT_UPDATED_RELAY_`. [GH] [SHARE] [PDI]
 
 Test UIBT-34 wrote the four parts by hand, and the link opened the other page. [TEST] Two shorter forms also work. In both, a target names `sn_canvas_core.NAV_ITEM_SELECTED` directly and `sys_ux_screen.event_mappings` is empty. [TEST] Chapter 6, sections 6.12.1 to 6.12.6, has the shapes.
+
+A script can send a relay too, with `api.emit` and the plain event name with no scope. In tests T13 and T14 an include opened a result window from a timer with `api.emit('MODAL_SELECTED_RELAY_<page sys_id>', payload)`. [TEST] Chapter 7, section 7.14.5, has the payload.
 
 In a nested page, the screen maps the relay of the child to an event of the parent page. The parent page then relays again. [SHARE]
 The screen mapping passes each payload key on with an `EVENT_PAYLOAD_BINDING` of the same name. [SHARE]
@@ -2926,7 +3006,8 @@ The Tabs rules are in 4.3.5.
 
 The field `sys_ux_macroponent.disable_auto_reflow` is `true` on 56 macroponents of the instance. [PDI]
 A node layout can carry its own flag `"disableAutoReflow": true` (see 4.7.1). [SHARE] [GH]
-Test UIBT-118 tested the case of a `false` flag and no `queries`. [TEST] Auto reflow applies: flex rows become columns at 640 px and below. With the flags `true` the rows stay rows. The test set three flags together: the page field, the screen field and the node layout key. It did not split them. [UNSURE]
+Test UIBT-118 tested the case of a `false` flag and no `queries`. [TEST] Auto reflow applies: flex rows become columns at 640 px and below. With the flags `true` the rows stay rows. The test set three flags together: the page field, the screen field and the node layout key. It did not split them.
+Test AD2027 split two of them. [TEST AD2027] With `true` on the screen and `false` on the macroponent, at 390 px, the rows of the page stayed rows, but the rows and a grid inside a Custom modal became columns. With `true` on both, the modal kept its rows too. The node layout key alone is not tested. [UNSURE]
 
 ### 4.12.5 style_config
 
@@ -3228,6 +3309,7 @@ The route decides. The screen of a nested page can name either parent. Test UIBT
 - In test UIBT-12 the route named the parent page in `parent_macroponent`. The `sys_ux_screen` row of the child named the Workspace App Shell there. The nested page worked. The nested screens of Service Operations Workspace have the same form. [TEST] [PDI]
 - UI Builder writes the parent page in both rows (test B1-15). [TEST]
 - Both forms load into the viewport with the same handler. `sys_ux_screen.parent_macroponent` made no difference at runtime. The builder-made sub-pages load too. [TEST]
+- **One sub-page under two parents did not work.** Test OPS-1 used one inner macroponent for the viewports of two pages. It had two `sys_ux_screen` rows, with two different values in `parent_macroponent`. The sub-page loaded under the first page. The viewport of the second page said "No content available." [TEST] A macroponent, a screen and a route of its own for each parent worked. The cause is not proven. [UNSURE]
 
 So the rule "route and screen name the same parent" is strict for a top-level page only.
 
@@ -3988,7 +4070,7 @@ Each rule names its evidence. A rule with [UNSURE] is a safe default, not a prov
 
 ### Ids
 
-11. Give every composition node an `elementId` that is unique in the whole page, at any depth. [VID 06CGO3sGKBI 13:03] [GH]
+11. Give every composition node an `elementId` that is unique in the whole page, at any depth. [VID 06CGO3sGKBI 13:03] [GH] Never use the name `root`: the top node of the page has it, and the page stays at "Loading..." (4.4.3). [TEST AD2027]
 12. Give every data entry an `elementId` that is unique in `data`. Scripts and bindings use it as a key. [GH] [VID tEdB-0AZzyU 25:38]
 13. Use the UI Builder pattern for ids: lower case, words joined by underscores, a number at the end, for example `heading_1` and `look_up_records_1`. [VID o_B8bIiOTOU 31:41] [SHARE]
 14. Give every event mapping an `eventMappingId` and every target a `targetId`. Both are free strings. Make each one unique in the page. Unique ids are the safe choice, but the platform does not enforce them. 52 file records repeat an `eventMappingId` and 61 repeat a `targetId`, and they work. In 60 of 61 checked cases the same id sits on two nodes, after someone duplicated a component. One example is the page "Home" of the Share app Dev Base: `home_button` and `collapse_button` share one `eventMappingId`. A checker must not reject repeated ids on input. [GH] [SHARE]
@@ -4045,7 +4127,7 @@ Each rule names its evidence. A rule with [UNSURE] is a safe default, not a prov
 56. Use `templateId` `5832fd4d53c31010e6bcddeeff7b12db` and `version` `3.0.0` or `3.1.0`. [TEST] [SHARE] The key `version` is a need: see rule 77. [TEST]
 57. Give each data entry a `readEvaluationMode`. Use `EXPLICIT` for a resource that only runs from an operation. [SHARE] [GH] `EAGER` on a resource whose inputs have a `STATE_BINDING` gives an editor warning on UI Builder 30.1.12: "This data broker is not eligible for early evaluation with its current configuration." The resource still works. For a resource whose inputs come from client state, test another mode before you write `EAGER` (Share Kanban page of 2023). [TEST]
 58. Declare each route field and each optional route parameter as a `props` entry with the same name. [SHARE] [PDI]
-59. Do not write `CONDITIONAL` nodes, `hoistedContent` targets or `styleClass` in a page until a test proves them. Test B1-09 saw the builder write `hoistedContent` sources on a page (rule 98). [TEST] Only shipped shells and shipped pages use them. No exported app has them. Shipped pages use `CONDITIONAL` (40 nodes in 28 pages) and `styleClass` (103 nodes in 22 pages), so both are test cases. [PDI]
+59. Do not write `hoistedContent` targets, `styleClass` or a `CONDITIONAL` node in a page until a test proves them. One use of `CONDITIONAL` is proven: the structure of a modeless dialog (test OPS-1, 4.4.10). [TEST] Test B1-09 saw the builder write `hoistedContent` sources on a page (rule 98). [TEST] Only shipped shells and shipped pages use them. No exported app has them. Shipped pages use `CONDITIONAL` (40 nodes in 28 pages) and `styleClass` (103 nodes in 22 pages), so both are test cases. [PDI]
 
 ### Process
 
@@ -4093,10 +4175,10 @@ The numbers go on from 62, so the older numbers stay the same.
 
 63. For a page with no responsive values, write `form_factors` `{}` and a `layout` with no `queries`. Real pages have this form. [GH] [PDI]
 64. For a responsive page, write the form that UI Builder wrote. Set `form_factors` to `{"custom_ff_1":{"max-width":640,"reference":"macroponent"}}`. Add one `layout.queries` entry with `queryId` `custom_ff_1`. [TEST]
-65. Write a `CLIENT_RESPONSIVE_QUERY` only for a property that changes with the width. Give it a `default` and one `queries` entry for each key of `form_factors`. [GH]
+65. Write a `CLIENT_RESPONSIVE_QUERY` only for a property that changes with the width. Give it a `default` and one `queries` entry for each key of `form_factors`. [GH] Put both inside the key `value`. Without that key the page is white and the console is empty (test OPS-1, 4.3.5). [TEST]
 66. Put each translatable message in `required_translations` one time only. Sort the list by message. The sort is a convention, not a need: 55 file records are not sorted. [GH] [SHARE]
 67. When a property stops being a `TRANSLATION_LITERAL`, remove its message from `required_translations`, unless another value still uses it. [GH] [UNSURE whether an extra entry does harm]
-68. Write `keyboard_shortcuts` as `{}`. This rests on [TEST] only: no GitHub or Share export has the column. Write a node `triggers` list only on a copied platform node that had one. [TEST] [PDI] [GH]
+68. Write `keyboard_shortcuts` as `{}` when the page has no shortcut of its own. For a page shortcut, use the shape of 4.4.13 (test OPS-1). Name only a client script that another event of the page also names. No GitHub or Share export has the column. Write a node `triggers` list only on a copied platform node that had one. [TEST] [PDI] [GH]
 69. Write child nodes through `overrides.composition` at every depth. Do not give a node a `composition` key. A reader must also walk `node.composition` and `conditionals[].item`. Old `REPEATER` nodes keep their children in `node.composition` (4.4.4). [GH] [PDI]
 70. Write the 9 node keys that the builder of UI Builder 30.1.12 writes (test B1-06, rule 110). [TEST] The example in 4.19 uses this form, and test UIBT-100 proved that example. [TEST] The 13 node keys of the older exports in 4.4.1 are a second accepted form. [SHARE] [GH] In that form, add `overrides` on a node with children. Test B1-03 in Chapter 18 ran on dev435256. No form is needed: a leaf node with only `elementId`, `definition` and one property rendered and opened in the editor. [TEST] Rule 74 lists the optional keys.
 71. Never run a component deploy with `--force` in a scope that holds pages. It deletes `sys_ux_macroponent` rows that the build does not own. [NPM] [TEST]
@@ -4148,7 +4230,7 @@ The interactive sweeps of 2026-11-28 add these rules. All are [TEST]. They say w
 106. Write a repeater tab or a related list tab as an `items[]` entry of the type `template` plus a child `REPEATER` node with `slot` = the tab id. Write a static tab as the type `local` (test B1-15).
 107. Write a URL parameter as a name in `sys_ux_app_route.fields` (required) or `sys_ux_app_route.optional_parameters` (optional), plus one `props` entry with `readOnly` = `true` and `mandatory` = `false` (test UIBS-03). This makes the `props` rule for route parameters exact.
 108. On a responsive page, name a new component in `layout.default.items` only. Leave `layout.queries[].layout.items` as `[]` (test UIBS-03).
-109. Write `sys_ux_screen.disable_auto_reflow` = `true` for a responsive page and `false` for a page without responsive. Keep `sys_ux_macroponent.disable_auto_reflow` = `false` (test UIBS-03).
+109. Write `sys_ux_screen.disable_auto_reflow` = `true` for a responsive page and `false` for a page without responsive. UI Builder writes `sys_ux_macroponent.disable_auto_reflow` = `false` (test UIBS-03). When a modal of the page must keep its rows on a phone, write `true` there and on the screen (4.12.4). [TEST AD2027]
 
 The toolbox sweep (test B1-06) and the backlog tests UIBT-100 to UIBT-102 of 2026-11-28 add these rules. All are [TEST]. The rules from B1-06 say what the builder writes on Save. The rules from the UIBT tests come from runtime and editor checks.
 
@@ -4200,6 +4282,10 @@ The backlog batches K and L of 2026-11-28 add these rules. All are [TEST].
 139. Write all default properties and `"preset": null` on a node if you want a stable diff. The builder adds them to each node that a user selects, and only to that node (test UIBS-09). [TEST]
 140. The three performance keys are optional: `renderStrategy` = `"priority"` on a node, `cachePolicy` and `headers` on a `data[]` entry. The loading mode is not in the macroponent. It is in `sys_ux_screen_attrs.advanced_performance_settings` (test UIBS-19, chapter 3, section 3.12). [TEST] When you write that row, write `required_translations` as `[]`; the builder writes a broken text there.
 141. A hand-made `EVENT` target on a component's own dispatched event needs `event.apiName` = `global.<EVENT_NAME>` and `event.sysId` (test UIBW-08). [TEST]
+142. Write `gap`, `flex-direction`, `align-items`, `justify-content`, `flex-wrap` and grid columns of a Container in `overrides.layout.default.styles`. In the node `styles` they do nothing, and no error shows (test OPS-1, 4.4.7). [TEST]
+143. Give each parent page its own macroponent, screen and route for a sub-page. Do not use one inner macroponent under two parents (test OPS-1, 4.14.1). [TEST]
+144. Bind an operand of `CONCAT` to a last value such as `displayValue`, not to a field object (test OPS-1, 4.3.3). [TEST]
+145. In a page with a clock or a timer, declare the property `screen` and act on a change of `value.isActive` (tests OPS-1, PV110-T13 and PV110-T14, 4.10.1). [TEST]
 
 Section 4.19 applies these rules to one page. Section 4.20 gives the grammar that the rules refer to.
 
@@ -4224,10 +4310,11 @@ Section 4.19 applies these rules to one page. Section 4.20 gives the grammar tha
 - What `LEN` does with a value that is not an array. Test UIBT-29 got 0 for a string. [TEST]
 - How the platform joins `root_component_config` of the page, `sys_ux_screen.macroponent_config` and the Page Template defaults. PARTLY ANSWERED [TEST]: the page value wins over the screen value, key by key (test UIBT-122, 4.13.2). The Page Template default was not isolated. [UNSURE]
 - What the fields `interfaces` and `interactions` hold. They are empty on all 3732 rows. [PDI] [UNSURE]
-- What the non-empty form of `keyboard_shortcuts` looks like. No row has one. Section 4.4.13 has the tables on the other side of that link. [PDI] [UNSURE]
+- ANSWERED [TEST] (test OPS-1): the non-empty form of `keyboard_shortcuts` is an object. Each key is the `sys_id` of a `sys_ux_keyboard_shortcut` row, and each value is a list of targets (4.4.13).
 - Whether a sub page needs `sys_ux_macroponent.extension_point`, `sys_ux_app_route.extension_point`, or both. ANSWERED [TEST]: the builder sets both for a page of a page collection and neither for a sub-page of a viewport (test B1-15). The runtime needs `sys_ux_app_route.extension_point` only (test UIBT-117, 4.14.4).
 - ANSWERED [TEST]: the runtime does not need `scratchPad` for a column section (test UIBT-102). The key is editor memory.
 - Which form of a translatable alert `content` survives a UI Builder Save. A plain string does not (test UIBT-101). [UNSURE]
+- Whether a hand-written `CONDITIONAL` node works as a plain part of a page. It works inside a modeless dialog (4.4.10). [UNSURE]
 
 ## 4.19 A worked example, built step by step
 
@@ -5107,7 +5194,7 @@ form_factors             = { <queryId>: { "max-width"!: number, "reference"!: "m
 style_config             = {} | { "classes"!: [ { "name"!: string, "default"!: { "base"!: { <css property>: string, ... } } }, ... ],
                                   "rules"!: [ { "rule"!: string, "styles"!: { ... } }, ... ] }
 bundles                  = [ { "definitionId"!: sys_id, "instanceId"!: string, "name"?: string, "useByReference"!: false }, ... ]
-keyboard_shortcuts       = {}
+keyboard_shortcuts       = {} | { <sys_id of a sys_ux_keyboard_shortcut row>: [ TARGET, ... ], ... }
 ext_controller_dep       = [ { "controllerSysId"!: sys_id, "name"!: string, "label"!: string, "eventMappings"!: [ MAPPING, ... ] }, ... ]
 output_prop_mapping      = { <output name>: TV, ... }
 state_persistence_config = [ { "name"!: string, "delegateToComponent"!: boolean, "persistTo"!: TV, "stateMapping"!: string }, ... ]

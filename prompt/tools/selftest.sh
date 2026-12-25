@@ -10,7 +10,11 @@ U="$ROOT/tests/uibt"
 FX="$TOOLS/fixtures"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/uibtools.XXXXXX")"
 PY="python3 -I"
-pass=0; fail=0
+pass=0; fail=0; skip=0
+export PYTHONDONTWRITEBYTECODE=1
+# The published copy has no raw test files (tests/uibt/*/out and the like). There a check that stops on a missing
+# file is skipped, not failed. With the raw files present nothing is skipped this way.
+RAW=1; [ -e "$U/UIBT-23-XML/out/uibm-t23x.xml" ] || RAW=0
 
 # expect <exit code> <pattern or -> <label> -- <command...>
 expect() {
@@ -19,6 +23,8 @@ expect() {
     out="$("$@" 2>&1)"; code=$?
     if [ "$code" = "$want" ] && { [ "$pat" = "-" ] || grep -qE -- "$pat" <<<"$out"; }; then
         pass=$((pass + 1)); echo "PASS  $label (exit $code)"
+    elif [ "$RAW" = 0 ] && grep -qE "No such file|FileNotFoundError|cannot read|no such file|not found|is not a file" <<<"$out"; then
+        skip=$((skip + 1)); echo "SKIP  $label (needs a raw test file that is not published)"
     else
         fail=$((fail + 1)); echo "FAIL  $label (exit $code, wanted $want${pat:+, pattern $pat})"
         sed 's/^/      | /' <<<"$out" | grep -E "ERROR|WARN|RESULT|DIFF|Traceback|Error" | head -8
@@ -307,8 +313,8 @@ expect 0 "^order ok$" "fluent_template/README.md: npm install, then the pre-flig
     "awk '/^npm install/{i=NR} /^npx now-sdk query sys_app/{q=NR} /^npm run new-scope-id/{s=NR} END{if(i&&q&&s&&i<q&&q<s)print \"order ok\"; else print \"bad\", i, q, s}' '$TOOLS/fluent_template/README.md'"
 expect 0 "_2" "fluent_template/README.md: a taken scope gets _2 on the app part, at most 18 characters (v1.7 fix 1)" -- bash -c \
     "grep -q '18 characters' '$TOOLS/fluent_template/README.md' && grep -o 'x_<vendor>_<app>_2' '$TOOLS/fluent_template/README.md' | head -1 | sed 's/.*_2/_2/'"
-expect 0 "V01 to V12" "verify_readback.py docstring names V01 to V12 (v1.7 fix 5, v1.8 fix 1)" -- $PY "$TOOLS/verify_readback.py" --help
-expect 0 "version 1\.9" "tools README names prompt version 1.9 (v1.7 fix 5, v1.8, v1.9)" -- head -3 "$TOOLS/README.md"
+expect 0 "V01 to V13" "verify_readback.py docstring names V01 to V13 (v1.7 fix 5, v1.8 fix 1, v1.10)" -- $PY "$TOOLS/verify_readback.py" --help
+expect 0 "version 1\.10" "tools README names prompt version 1.10 (v1.7 fix 5, v1.8 to v1.10)" -- head -3 "$TOOLS/README.md"
 
 # v1.8: checks from the full rerun with v1.7 (tests/prompt-v1.7): the instance host, __status, the template
 echo "== v1.8"
@@ -399,7 +405,8 @@ else
     echo "SKIP  tests/prompt-v1.8 not here: the T4 CP44 checks skipped"
 fi
 if [ -f "$P7B/T4/A/records.json" ]; then
-    expect 0 "RESULT: clean" "rerun T4/A of v1.7 (value bound to the state and cleared after the create, passed N): clean (v1.9 fix 1)" -- $CP9 "$P7B/T4/A/records.json"
+    expect 1 "WARN  CP58 .STATE-006!" "rerun T4/A of v1.7 (value bound to the state and cleared after the create, but required with no manageInvalid): CP58 (v1.10)" -- $CP9 "$P7B/T4/A/records.json"
+    expect 0 "^1$" "  and nothing else: no CP44 (v1.9 fix 1)" -- bash -c "$CP9 --quiet '$P7B/T4/A/records.json' | grep -cE '^(ERROR|WARN )'"
 else
     echo "SKIP  tests/prompt-v1.7 not here: the T4/A clean check skipped"
 fi
@@ -420,6 +427,84 @@ sed 's/"admin_overrides":"true"/"admin_overrides":"false"/' "$WORK/v19/acl_ok.js
 expect 1 "WARN .*admin_overrides.*does not reach Acl\(\)" "to_fluent.py: admin_overrides false in the record list: a WARN (v1.9 fix 6)" -- \
     $PY "$TOOLS/to_fluent.py" "$WORK/v19/acl_bad.json" -o "$WORK/v19/acl_bad.now.ts" --no-check
 
+# v1.10: checks from the native game (test OPS-1). One app with the right forms, and one broken copy per fault
+echo "== v1.10"
+CP10="$PY $TOOLS/check_page.py"
+VR10="$PY $TOOLS/verify_readback.py"
+mkdir -p "$WORK/v110/rb"
+printf '%s\n' 'npx now-sdk query x_123456_app_score -a pdi -f "score"' 'npx now-sdk query syslog -a pdi -q "level=2" -f "message"' > "$WORK/v110/no_q.txt"
+expect 2 "ERROR V13 \(CHK-019\).*line 1" "--check-commands: a query with no -q is V13 (v1.10, PV110-T13)" -- $VR10 --check-commands "$WORK/v110/no_q.txt"
+expect 2 "   1 error\(s\)" "  and the query with -q is not reported" -- $VR10 --check-commands "$WORK/v110/no_q.txt"
+printf '%s\n' '[{"table":"sys_db_object","sys_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","fields":{"name":"x_123456_app_score","ws_access":"true"}},{"table":"sys_dictionary","sys_id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","fields":{"name":"x_123456_app_score","element":"score","mandatory":"true","max_length":""}}]' > "$WORK/v110/table.json"
+expect 0 "query sys_dictionary -a pdi -q .nameINx_123456_app_score." "verify_readback.py reads the rows of a Table() by name (v1.10, PV110-T13)" -- $VR10 "$WORK/v110/table.json" "$WORK/v110/rb" --alias pdi --commands-only
+printf '%s\n' '[{"sys_id":"11111111111111111111111111111111","name":"x_123456_app_score","ws_access":"true"}]' > "$WORK/v110/rb/sys_db_object.json"
+printf '%s\n' '[{"sys_id":"22222222222222222222222222222222","name":"x_123456_app_score","element":"score","mandatory":"true","max_length":"40"}]' > "$WORK/v110/rb/sys_dictionary.json"
+expect 0 "RESULT: clean" "  and finds them under the sys_ids that the platform gave them" -- $VR10 "$WORK/v110/table.json" "$WORK/v110/rb"
+sed 's/"score"/"points"/' "$WORK/v110/rb/sys_dictionary.json" > "$WORK/v110/rb/x" && mv "$WORK/v110/rb/x" "$WORK/v110/rb/sys_dictionary.json"
+expect 2 "V01 .*sys_dictionary.*MISSING" "  and a column that is not there is MISSING" -- $VR10 "$WORK/v110/table.json" "$WORK/v110/rb"
+expect 0 "RESULT: clean" "good app: the right form for each check CP45 to CP58 (v1.10)" -- $CP10 "$FX/good/v110_records.json"
+expect 0 "NOTE  CP04 \(PJ-001!\).*controller" "a controller row in the record list is not judged as a page (v1.10)" -- $CP10 "$FX/good/v110_records.json"
+expect 0 "NOTE  CP17 \(CMP-005\).*dock_1" "a dock (hoistedContent) outside the layout is right (v1.10)" -- $CP10 "$FX/good/v110_records.json"
+expect 2 "ERROR CP17 \(LAY-002!\).*dock_1" "the same root without hoistedContent is still an error" -- $CP10 "$FX/bad/v110_dock_no_hoist.json"
+# <expected exit code> <pattern> <fixture> <what is wrong>
+while IFS='|' read -r code pat file text; do
+    expect "$code" "$pat" "$text" -- $CP10 "$FX/bad/v110_$file.json"
+    expect 0 "^1$" "  and nothing else is reported in v110_$file.json" -- bash -c "$CP10 --quiet '$FX/bad/v110_$file.json' | grep -cE '^(ERROR|WARN )'"
+done <<'CASES'
+2|ERROR CP45 .LAY-013!.|responsive_no_value|CLIENT_RESPONSIVE_QUERY without value: CP45
+2|ERROR CP46 .OVL-018.|two_parents|one page under two parents in one collection: CP46
+1|WARN  CP47 .SCR-003!.*setTimeout.*document|bare_timer|bare setTimeout and document in a client script: CP47
+1|WARN  CP48 .SCR-026!.|old_state|api.state read in a function that a timer starts again (an include): CP48
+1|WARN  CP48 .SCR-026!.|old_state_inline|api.state read in the timer callback itself: CP48
+1|WARN  CP49 .LAY-017.*gap.*flex-wrap|container_gap|gap and flex-wrap in styles.default of a Container: CP49
+1|WARN  CP50 .EVT-031.|shortcut_only|a script named only in keyboard_shortcuts: CP50
+1|WARN  CP51 .EVT-028!.*no .MACROPONENT_PROPERTY_CHANGED|timer_no_handler|a timer and no MACROPONENT_PROPERTY_CHANGED handler: CP51
+1|WARN  CP51 .EVT-028!.*no .screen|timer_no_screen_prop|a timer and no screen property: CP51
+2|ERROR CP52 .CMP-015.|preset_of_other|a preset of the record list that belongs to another component: CP52
+2|ERROR CP52 .CMP-015.*9c14401e25035251d5ea66326d73bdfb|preset_list_menu|the preset List menu on the other List menu component: CP52
+1|WARN  CP53 .PJ-038.*results|concat_field|a whole look-up field in a CONCAT: CP53
+1|WARN  CP53 .PJ-038.*place|concat_state|an object of the client state in a CONCAT: CP53
+2|ERROR CP54 .ID-043!.*composition|root_child|a child node with the elementId root: CP54
+2|ERROR CP54 .ID-043!.*data|root_data|a data entry with the elementId root: CP54
+2|ERROR CP54 .ID-043!.*conditionals|root_conditional|a node with the elementId root in a conditional: CP54
+2|ERROR CP55 .SCR-032.|strict_include|'use strict' in an include with { imports } in its brackets: CP55
+2|ERROR CP55 .SCR-032.|strict_handler|"use strict" in a handler, after a comment and with no semicolon: CP55
+1|WARN  CP56 .CMP-027.*2 addresses|audio_two_sources|two addresses in the sources of an Audio player: CP56
+1|WARN  CP56 .CMP-027.*ENDED|audio_two_players|ENDED mapped on a page with two Audio players: CP56
+1|WARN  CP57 .CMP-023.*:host|css_host|css of a Stylized text that begins with :host: CP57
+1|WARN  CP57 .CMP-023.*@keyframes|css_keyframes|css that begins with a comment and @keyframes: CP57
+1|WARN  CP57 .CMP-023.*@media|css_media|css that begins with @media: CP57
+1|WARN  CP58 .STATE-006!.*subject|required_input|a required Input with no manageInvalid that fills a state: CP58
+1|WARN  CP58 .STATE-006!.*details|required_textarea|a required Textarea with manageInvalid false: CP58
+CASES
+K30="$ROOT/tests/prompt-v1.10/PROBE-K30/project/records.json"
+if [ -f "$K30" ]; then
+    expect 0 "^field_a field_b field_ta $" "the probe page: CP58 for the forms without a cure (a, b, ta), none for the forms that worked (c to h, td to tf)" -- bash -c \
+        "$CP10 '$K30' | grep CP58 | sed -E 's/.* .(field_[a-z]+). is .required.*/\\1/' | sort -u | tr '\n' ' '"
+else
+    echo "SKIP  tests/prompt-v1.10/PROBE-K30 not here: the CP58 check on the probe page skipped"
+fi
+# a property computed by a client script of type transform (P19, SCR-008): the right form, then two faults
+python3 -I -c "
+import copy, json, sys
+good, out = sys.argv[1:]
+recs = json.load(open(good)); sid = 'c' * 32
+home = next(r for r in recs if r['fields'].get('name') == 'home')
+row = copy.deepcopy(next(r for r in recs if r['table'] == 'sys_ux_client_script'))
+row['sys_id'] = sid
+row['fields'].update(name='dock_title/now_default/label', type='transform', macroponent=home['sys_id'], includes='',
+                     script='function evaluateProperty({ api, helpers }) { return api.state.count === 0 ? \\'None\\' : \\'\\'; }')
+title = home['fields']['composition'][2]['overrides']['composition'][0]
+title['propertyValues']['label'] = {'type': 'CLIENT_TRANSFORM_SCRIPT', 'script': {'apiVersion': '2.0.0', 'inlineScript': None, 'scriptSysId': sid}}
+recs.append(row); json.dump(recs, open(out + '_good.json', 'w'))
+row['fields']['type'] = 'default'; row['fields']['script'] = 'function handler({api, event, helpers, imports}) {}'
+json.dump(recs, open(out + '_default.json', 'w'))
+row['fields']['type'] = 'transform'; json.dump(recs, open(out + '_handler.json', 'w'))
+" "$FX/good/v110_records.json" "$WORK/transform"
+expect 0 "RESULT: clean" "a transform script with evaluateProperty is right: no CP37" -- $CP10 "$WORK/transform_good.json"
+expect 1 "WARN  CP37 .SCR-008.*not .transform" "a property names a script of type default: CP37" -- $CP10 "$WORK/transform_default.json"
+expect 1 "WARN  CP37 .SCR-008.*evaluateProperty" "a transform script that defines handler: CP37" -- $CP10 "$WORK/transform_handler.json"
+
 echo
-echo "SELFTEST: $pass passed, $fail failed   (work files: $WORK)"
+echo "SELFTEST: $pass passed, $fail failed, $skip skipped (raw test files not published)   (work files: $WORK)"
 [ "$fail" = 0 ]

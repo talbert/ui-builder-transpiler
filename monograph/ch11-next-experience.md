@@ -843,6 +843,8 @@ The common way to open an experience from the All menu is a module with `link_ty
 | Asset Workspace | `/now/assetworkspace/home` | not recorded | `Asset Workspace` | not recorded |
 | Performance Analyzer | `/now/performance-analyzer` | `admin,maint` | not recorded | not recorded |
 
+A Fluent source must write the roles of a module as names. Test OPS-1 is a native game in a scoped Fluent app (dev435256, UI Builder 30.1.12, SDK path, 2026-12-24). It first gave `roles` of a `Record()` on `sys_app_module` a Role object. The build showed no error. The field then held the text `[object Object]`, and the link did not show in the menu. The role name as text works. `ApplicationMenu()` does take a Role object. [TEST]
+
 A scoped app can add a module to the All menu that links to an experience page. [VID aq5Ww9NPXEc 15:53]
 
 A newer tool edits the All menu in place. Its store app is "Next Experience All Menu Editing" in scope `sn_ne_menu_editor`, version 30.0.1 on the instance. [PDI] It adds a plus button "Create menu" to the All menu. It creates application menus with "Next Experience modules" of the kinds List, New record, Dashboard, Single record, Page and Folder. [VID eDGekDV2WEY 1:34]
@@ -883,7 +885,7 @@ Steps to add an experience to the menu: [DOC]
 
 The field names behind these labels are `experience_category`, `sys_scope`, `page_registry` and `order`. Section 11.8.5 lists them. [PDI]
 
-The change always shows in a new session. In a running session, a reload was enough in one test and not in another. The cause is not known. [UNSURE] In test UIBT-11 time alone did not help within 6 hours, on UI Builder 30.1.12 on dev435256. [TEST] In test UIBT-143 a new row showed after one page reload, about 15 seconds after the insert. [TEST] One video says that the change takes one to three minutes, and that the user must sometimes log in again. [VID OhoLGbbXCEM 0:39]
+The change always shows in a new session. In a running session, a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known. [UNSURE] In test UIBT-11 time alone did not help within 6 hours, on UI Builder 30.1.12 on dev435256. [TEST] In test UIBT-143 a new row showed after one page reload, about 15 seconds after the insert. [TEST] One video says that the change takes one to three minutes, and that the user must sometimes log in again. [VID OhoLGbbXCEM 0:39]
 
 Test UIBT-11 wrote the `sys_ux_registry_m2m_category` row by Table API for a hand-made experience. [TEST] The row was stored as sent, with `order` = `500`. The Workspaces menu did not list the experience. We reloaded the page 20 and 45 minutes after the insert. The menu still listed the two Fluent test workspaces, which have the same kind of row. The first run did not try a new login.
 
@@ -1190,7 +1192,11 @@ Test UIBT-151 showed that `my_home_navigation_page` wins over `glide.login.home`
 
 Date format, time format and time zone are not on the Display page of this release. They are under Language & Region. Not mapped: Accessibility, Notifications, Debugging, Language & Region and the list "Load related lists in classic forms". [UNSURE] Batch H covers the Theme tab.
 
+**A server write does not reach a session that is signed in.** [TEST] Test OPS-1 wrote `sys_user_preference` by `GlideRecord` and by `gs.getUser().savePreference` in a background script. The open session did not read the new value, because it serves its own copy. Only a save from that session changed what the page read. This agrees with the Table API result of test UIBT-61. So change a preference from the page of the user, or let the user log in again before you check it.
+
 **Workspace tabs are kept in the browser.** [TEST] A drag of a workspace tab to another place writes no server record. The tabs and their order are in the browser `localStorage`, one key for each experience: `__nxui__unified_cache__CANVAS_SESSION_TABS_LOCAL_STORAGE__ux-runtime__canvasSessionTabsData_<sys_ux_page_registry sys_id>`. The value has the keys `nextTabId`, `userId`, `experienceId`, `tabConfig`, `language`, `root` and `tab_<n>`. So another browser does not get the tabs. Chapter 9, sections 9.5.9 and 9.6.3, has the list preferences and the Personalize form preference.
+
+**The local storage of the browser can be full.** [TEST] The shell keeps old copies of its menus in the same storage, under the key `headerMenuItems`. In the test browser of OPS-1 this one key held 35 copies and 4.1 MB. The browser allows 5 MB for one site. Charts then stay empty, because they also write to this storage. The Workspaces menu can stay old too (chapter 9, section 9.11). Chapter 16, section 16.11.6, has the signs and the fix.
 
 ## 11.12 Turning Next Experience on or off
 
@@ -1410,6 +1416,8 @@ The validator reads a key without leading hyphens as `--now-<key>`. [GH] Shipped
 Some hooks cannot be themed. They exist as SCSS variables only. The repository lists 34 of them, all named `now-global-*`. [GH]
 
 The instance catalogues hooks in `sys_ux_theme_property`. Section 11.13.9 covers that table.
+
+A hook can also stand in the `styles` of a Container or a component on one page. It then acts only inside that part, and no theme row is needed (chapter 7, section 7.7.4). [TEST PONDLIGHT] [TEST AD2027]
 
 ### 11.13.3 `sys_ux_theme` (UX Theme)
 
@@ -1874,6 +1882,27 @@ The last rule changed over time in the videos. One slide says that a later relea
 
 The documents use two words. A "variant" is a user choice, mainly for accessibility. An "alternate color palette" is a cosmetic variant made in Theme Builder. Both are `sys_ux_style` rows of type Variant. [DOC] [VID LoPLYSLVquM 23:34] "The Dark theme is the only variant shipped with Next Experience." [DOC] The instance shows more: Coral has five variants. [PDI] The sentence in the documents may be older than Coral.
 
+**Three places that stay light under a dark theme of your own.** [TEST AD2027] The game has a dark theme made from the neutral colours. Three things stayed light until the theme set their hooks by name:
+
+| What stayed light | Hook that changes it |
+|---|---|
+| A Highlighted value with the variant `tertiary`: light words on pale yellow | `--now-highlighted-value--tertiary_<color>--background-color`, for each of critical, high, warning, moderate, positive, info and low |
+| The veil behind a modal: white | `--now-modal_overlay--background-color` |
+| The line under the open tab: green | `--now-color_selection--primary-2` |
+
+The stock theme gives the first two hooks a value of their own. So a change of the hooks behind them, `--now-indicator--...` and `--now-window_overlay--background-color`, does nothing. The scroll bar in the body of a modal stayed white, and no hook for it was found. So keep the content of such a modal low enough that it does not scroll: about 500 px for size `lg` on a page 833 px high.
+
+**The colours of a Toggle and of a tertiary Button.** [TEST AD2027] Under the same dark theme the round part of the Toggle was as dark as its track, so on and off looked the same. These hooks change it:
+
+| Hook | What it colours |
+|---|---|
+| `--now-toggle_handle--background-color` | The round part, off |
+| `--now-toggle_handle--background-color--checked` | The round part, on |
+| `--now-toggle_track--background-color--checked`, and the same name with `_hover` at the end | The track, on |
+| `--now-button--tertiary--color`, `--now-button--tertiary--border-color` | The text and the frame of a Button with `variant` `tertiary` |
+
+The two button hooks do not reach a Button bare. That one has `--now-button--bare_tertiary--color`. So a gray tertiary Button can stand for "not now", and the user can still press it. A disabled Button cannot be pressed.
+
 ### 11.13.7 Theme assets: `sys_ux_theme_asset`
 
 One row is one font or one image. The package is "UX Framework". The instance has 126 rows: 85 images and 41 fonts. [PDI]
@@ -1900,6 +1929,10 @@ The platform serves an asset at this URL: [PDI] [TEST]
 ```
 
 Test UIBT-63 confirms the URL for a logo. The page held `<img src="/uxta/2a92e43516af47cf98a79380e9d55e07.assetx?uxpcb=...">`. The sys_id is that of the asset row. [TEST]
+
+**A new file under an old asset is not shown.** [TEST AD2027] An install brought a new logo for the same `sys_ux_theme_asset`. The attachment had the new hash, and `sys_attachment.do` gave the new picture. The page went on with the old one. The value of `uxpcb` was the `sys_updated_on` of the asset, and the install did not change that date, also when it changed the `name`. The address with no browser cache and with another `uxpcb` gave the old picture too. So the server seems to keep the picture by the id of the asset.
+
+Give the asset a new sys_id when its file changes, for example one made from the hash of the file, and point the `sys_ux_theme_m2m_asset` row at it. The new picture was there after the next load. An asset that came as an XML file in `metadataDir` stays on the instance after such an install, so the old one is left over. This was seen on one instance, before and after.
 
 The Polaris Imagery style uses that URL form. The sys_id `3508c221776131107bd04a833f5a991a` is the asset `polaris-add-attachment-sm.svg`. [PDI]
 
@@ -2298,6 +2331,8 @@ So three rules hold on UI Builder 30.1.12. [TEST]
 1. A theme from `m2m_app_config_theme` shows only when the page is served with an empty parent app. A logo follows the same rule.
 2. The app "UXR Base Unified App" has no theme. A page with that parent app has no styles.
 3. A Workspace App Shell experience with an empty `parent_app` is still served inside the Unified Navigation frame, with the shell theme. The stock experience "PA New Model Experience" shows the same. [PDI]
+
+**A theme of one experience leaves the shell alone.** [TEST] Test PV110-T9 linked a theme with one `m2m_app_config_theme` row to a Portal App Shell experience with an empty `parent_app`, on both paths. The two rows of `m2m_app_theme` and the shell colours (`0,128,163` and `3,45,66`) were the same before and after. Another Portal App Shell experience without a theme of its own was not looked at. [UNSURE]
 
 Two stock experiences use their own theme this way: "Document Permalink" (`/now/documents`, Portal App Shell) and "NOW Form Builder Preview" (`/now/preview/form`). [PDI] Chapter 3, section 3.4, describes the business rule that fills `parent_app` on insert.
 
@@ -2889,9 +2924,9 @@ Four tables hold keyboard shortcuts. The package is "UX Keyboard Shortcut". All 
 | `sys_ux_keyboard_shortcut_applicability` | Keyboard Shortcut Applicability | A link from a shortcut to a definition | 1 |
 | `sys_ux_keyboard_shortcut_deny_list` | UX Keyboard Shortcut Deny List | A key combination that nobody may assign, because the browser owns it | 24 |
 
-The model has two halves. The definition names the component that handles the action. The shortcut names the keys and points at one definition. [PDI]
+The row counts are from before test OPS-1, which added three definitions and three shortcuts. The model has two halves. The definition names the component that handles the action. The shortcut names the keys and points at one definition. [PDI]
 
-A page can also name a definition. Chapter 4, section 4.4.13, shows the node key `triggers` and the field `sys_ux_macroponent.keyboard_shortcuts`. Chapter 6 shows how a shortcut differs from an event. This section gives the fields of the four tables and the shell rows.
+A page can also name a shortcut. The field `sys_ux_macroponent.keyboard_shortcuts` holds the sys_id of a `sys_ux_keyboard_shortcut` row and what the page does on these keys (test OPS-1, section 11.16.7). [TEST] Chapter 4, section 4.4.13, also shows the node key `triggers`. Chapter 6 shows how a shortcut differs from an event. This section gives the fields of the four tables, the shell rows and a tested shortcut of a page.
 
 The rows come from many scopes. The definitions sit in 17 scopes: `polaris_app_shell` 19, `sn_canvas_chrome` 5, `global` 5, `sn_rec_list` 5, `sn_now_list_common` 4, `sn_now_record_form` 4, `sn_activity_stream` 3, `sn_interaction_bui` 3, and nine more. [PDI] So a component package ships its own shortcut rows in its own scope.
 
@@ -2906,7 +2941,7 @@ The rows come from many scopes. The definitions sit in 17 scopes: `polaris_app_s
 
 The examples in the table come from different rows. The row "Toggle the List Split View" has an empty `action_payload`. [PDI]
 
-The `action_key` is a name inside the code of the component. So a record alone probably cannot add a new action to a component. It can start an action that the component already has. [PDI] [UNSURE]
+The `action_key` is a name inside the code of the component. So a record alone probably cannot add a new action to a component. It can start an action that the component already has. [PDI] [UNSURE] A page is different. With the type `page_level` the page itself says what the keys do, and the `action_key` is not used (test OPS-1, section 11.16.7). [TEST]
 
 Fourteen of the 62 definitions have a value in `action_payload`. [PDI]
 
@@ -2942,7 +2977,7 @@ The row "Toggle Agent Inbox" shows a second pattern. The payload `{"id": "inbox"
 | `sys_ux_keyboard_shortcut.order` | Order | integer, mandatory, default `0` | Decides which shortcut wins when two collide. Field help: "Highest value wins." | `0` [PDI] |
 | `sys_ux_keyboard_shortcut.active` | Active | boolean, default `true` | Turns the shortcut on | `true` [PDI] |
 
-Values on the 61 rows of the instance: [PDI]
+Values on the 61 stock rows of the instance: [PDI]
 
 | Field | Values |
 |---|---|
@@ -2951,7 +2986,7 @@ Values on the 61 rows of the instance: [PDI]
 | `order` | `0` on all 61 rows |
 | `active` | `true` on all 61 rows |
 
-All 19 shell shortcuts have an empty `type` and `active` = `true`. No record states how the platform reads an empty `type`. [PDI] [UNSURE]
+All 19 shell shortcuts have an empty `type` and `active` = `true`. No record states how the platform reads an empty `type`. [PDI] [UNSURE] The three rows of test OPS-1 are the first `page_level` rows on the instance. [TEST]
 
 The `sys_ux_keyboard_shortcut.shortcut` field is JSON with one object per platform. A real value: [PDI]
 
@@ -2973,6 +3008,8 @@ The `windows` object uses `ctrlKey`. The `mac` object uses `metaKey` in its plac
 1. Send one platform only. An insert that sends both `windows` and `mac` is refused: "Conflicting modifications detected: Simultaneous modification of both platform shortcuts is not allowed. Please allow auto-conversion to take place."
 2. The rule adds the other platform by itself. From `windows` it makes `mac`, and `ctrlKey` becomes `metaKey`. It stores the letter in upper case: sent "g", stored "G".
 3. A second row for the same definition with the same `order` is refused with HTTP 403: "... To override a shortcut, the order must be incremented."
+
+These rules hold for the Table API. A Fluent install runs no business rule. So a Fluent source must write both platforms itself. Test OPS-1 did so, and the keys work. [TEST]
 
 **What `order` does (test UIBT-151).** [TEST]
 
@@ -3101,6 +3138,53 @@ The project template of the component command-line tool has a place for shortcut
 Two older user preferences hold classic navigator shortcuts: `glide.ui.keyboard.shortcuts.navigator_filter.key_combo` = `ctrl+alt+f` and `glide.ui.keyboard.shortcuts.navigator_toggle.key_combo` = `ctrl+alt+c`. [PDI]
 
 One release added Unified Navigation keyboard shortcuts and a shortcut framework for custom components. [VID W93-ZsbNcPk 6:12] A user turns shortcuts on or off in Preferences > Accessibility. [VID 5IPB9g8aDjk 28:12]
+
+### 11.16.7 A keyboard shortcut of your own page (test OPS-1)
+
+Test OPS-1 gave its Shift page three shortcuts: Alt+P for pause, Alt+1 and Alt+2 for two choices. [TEST] All three work. The test ran in Chrome on a Mac as `admin`. Each shortcut has three parts.
+
+| Part | Fields |
+|---|---|
+| `sys_ux_keyboard_shortcut_definition` | `name`; `component` = the stock Button `d37ce8abca89d02905fed903c8e34d8e`; `action_key` = a free name. Both fields are mandatory, and this type does not use them. |
+| `sys_ux_keyboard_shortcut` | `name`, `label`, `definition`, `type` = `page_level`, `category` = `page_actions`, `order` = 0, `active` = `true`, `shortcut` = the JSON below |
+| `sys_ux_macroponent.keyboard_shortcuts` | One key for each shortcut: the sys_id of the `sys_ux_keyboard_shortcut` row, not of the definition. The value is a list of targets. |
+
+The stored `shortcut` of Alt+P:
+
+```json
+{"mac": {"shiftKey": false, "altKey": true, "metaKey": false, "key": "P"},
+ "windows": {"shiftKey": false, "altKey": true, "ctrlKey": false, "key": "P"}}
+```
+
+The page field. A target has the same eight keys as in `internal_event_mappings` (chapter 6, section 6.10.8). The first key runs a client script. The second one sends an event of the page:
+
+```json
+{
+  "<sys_id of shortcut 1>": [
+    {"broker": null, "clientScript": {"payload": {"type": "JSON_LITERAL", "value": {}}, "sysId": "<client script sys_id>"},
+     "conditional": null, "declarativeAction": null, "event": null, "operation": null,
+     "targetId": "key_pause", "type": "CLIENT_SCRIPT"}
+  ],
+  "<sys_id of shortcut 2>": [
+    {"broker": null, "clientScript": null, "conditional": null, "declarativeAction": null,
+     "event": {"apiName": "x_906694_opsfloor.OPSFLOOR_SHIFT#CHOICE", "sysId": "<sys_ux_event sys_id>",
+               "payload": {"type": "JSON_LITERAL", "value": {"choice": "close"}}},
+     "operation": null, "targetId": "key_close", "type": "EVENT"}
+  ]
+}
+```
+
+What the test showed: [TEST]
+
+- **A script that only this field names does not run.** The runtime does not send it to the browser. The page takes the key, nothing happens, and no error shows. The first try with Alt+1 and Alt+2 failed for this reason. Name the script also on a part or an event of the page, or send a page event that has a handler. Alt+P runs the script of the Pause button. Alt+1 and Alt+2 send a page event.
+- The keys work only on a page that names the shortcut. On another page the key press goes on untouched, and a text field still gets the letter.
+- The shortcut help of the shell lists the three entries on every page. The list grew from 19 to 22 entries.
+- The stock shortcuts went on to work. Cmd+Option+G still opened the global search.
+- The keys need Alt, Ctrl or Cmd. A plain letter is not possible as a shortcut, and an arrow key is not possible even with Alt, because the key must be one character. [PDI] A page can hear plain letters in another way: a hidden Input URL that has the focus (chapter 6, section 6.19.11). [TEST PONDLIGHT]
+
+To take a shortcut away, work in this order: empty `keyboard_shortcuts` on the page, delete the shortcut row, delete the definition last. This order is a precaution from a read of the runtime code: a shortcut with no definition could stop the shortcuts of all users. [PDI] [UNSURE] For a quick stop, set `active` = `false` on the shortcut row.
+
+Not tested: Windows, a key that is held down, and a user without `admin`. [UNSURE]
 
 ## 11.17 Banner announcements in the shell
 
@@ -3234,7 +3318,7 @@ Each row is one test case. The records come from the sections above.
 | S3 | Link to a classic page inside the shell | A URL `/now/nav/ui/classic/params/target/<encoded URL>` | The classic page opens under the header | [PDI] [DOC] |
 | S4 | Add a header menu | `sys_polaris_menu_config` plus at least one `sys_polaris_configurable_menu_item` | The menu shows for the visible roles | [PDI] [VID svsT5rco43Q 29:13] |
 | S5 | Add an item to the Admin menu | `sys_polaris_configurable_menu_item` with `menu_id` = `e708a3f75372011010baddeeff7b120a`, `type` = `module` | The item shows in the Admin menu | [PDI] |
-| S6 | List an experience in the Workspaces menu | `sys_ux_registry_m2m_category` row with category Workspace | The experience shows in the Workspaces menu in a new session. In a running session a reload was enough in one test (UIBT-143) and not in another (UIBT-11). The cause is not known. The menu lists only experiences that the user can open (test UIBT-11). | [DOC] [PDI] [TEST] UIBT-11, UIBT-143 |
+| S6 | List an experience in the Workspaces menu | `sys_ux_registry_m2m_category` row with category Workspace | The experience shows in the Workspaces menu in a new session. In a running session a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known. The menu lists only experiences that the user can open (test UIBT-11). | [DOC] [PDI] [TEST] UIBT-11, UIBT-143 |
 | S7 | Open an experience from the All menu | `sys_app_module` with `link_type` = `DIRECT` and `query` = `/now/<path>` | The module opens the experience | [PDI] |
 | T1 | Add a colour variant to stock Polaris | `sys_ux_style` (`type` = `variant`, shape (c)) plus `m2m_theme_style` to `31bf91ae07203010e03948f78ad30095` | The variant shows in Preferences > Theme. Test UIBT-60 proved the two rows on a published custom theme, not on stock Polaris. | [SHARE] [TEST] UIBT-60 |
 | T2 | Add a dark variant | As T1 with `"isDark":"true"`; `glide.ui.polaris.dark_themes_enabled` = `true` | The variant shows as a dark choice | [SHARE] [PDI] |
@@ -3250,6 +3334,7 @@ Each row is one test case. The records come from the sections above.
 | B1 | Show a banner in the shell | `sys_ux_banner_announcement` plus `sys_ux_m2m_banner_announcement` to config `36aefd8153223010f296ddeeff7b12e9` | The banner shows above the header | [PDI] [TEST] |
 | N1 | Give a notification an in-product body | `sys_notification_next_experience_content` on a `sys_notification` | The bell shows the heading and the message | [SHARE] |
 | K1 | Add a keyboard shortcut for an action that a component already has | `sys_ux_keyboard_shortcut_definition` (`component`, `action_key`, optional `action_payload`) plus `sys_ux_keyboard_shortcut` (`name`, `label`, `definition`, `shortcut` JSON with `windows` and `mac`, `category`) | The shortcut shows in the shortcut help (ctrl+/) and starts the action | [PDI] |
+| K4 | Add a keyboard shortcut to a page of your own | The two rows of K1 with `type` = `page_level`, plus one key in `sys_ux_macroponent.keyboard_shortcuts` (section 11.16.7) | The keys run the script or the event on that page only | [TEST] OPS-1 |
 | K2 | Give a form action a shortcut | A definition with `component` = Action bar, `action_key` = `TRIGGER_ACTION`, `action_payload` = `{"actionName": "<action name>"}`, plus a shortcut row | The keys run the action on a record page | [PDI] |
 | K3 | Refuse a browser shortcut | No record. Compare the new keys with `sys_ux_keyboard_shortcut_deny_list` first. | The writer reports ctrl+T as not allowed | [PDI] |
 | T10 | Override one hook of a theme | A second `sys_ux_style` with the hook, joined by `m2m_theme_style` with a higher `order` than the style that it overrides | The browser shows the value of the style with the higher `order` | [DOC] [PDI] [TEST] B1-19 |
@@ -3273,8 +3358,10 @@ Rules for the writer of these records:
 14. Do not write `sys_user_preference` rows to switch the theme of a logged-in user. The running session does not read them (test UIBT-61). [TEST]
 15. Do not give two rows the same `order`. The winner of a tie is not a rule that we can rely on. [TEST]
 16. A Save of the Experience settings page in UI Builder does not remove a theme from `m2m_app_config_theme`. The Save deletes the row and inserts a new one only when the row has an empty `theme` (test B1-16). It leaves a row with a theme alone (test UIBT-F1, section 11.13.12). So write the row with a theme, and you need no repair step after a Save. [TEST]
+17. A script that a page shortcut starts must also be named on a part or an event of the page (test OPS-1, section 11.16.7). [TEST]
+18. Write role names, not Role objects, in `roles` of a `Record()` on `sys_app_module` (test OPS-1, section 11.9.4). [TEST]
 
-Our own write tests cover seven of these cases. Test UIBT-63 proved T7, and T6 for an experience with an empty parent app. Test UIBT-62 showed that T6 has no effect inside the shell. Test UIBT-61 proved T3. Test UIBT-60 proved T1 on a custom theme, and T11. Test B1-19 proved T10. Tests UIBT-61 and B1-19 together cover T4 in part: both themes link the stock styles at order 0 and an own style above them, but they set no `sys_ux_theme.parent`. [TEST] The other cases are not proven by our own write tests yet.
+Our own write tests cover eight of these cases. Test UIBT-63 proved T7, and T6 for an experience with an empty parent app. Test UIBT-62 showed that T6 has no effect inside the shell. Test UIBT-61 proved T3. Test UIBT-60 proved T1 on a custom theme, and T11. Test B1-19 proved T10. Tests UIBT-61 and B1-19 together cover T4 in part: both themes link the stock styles at order 0 and an own style above them, but they set no `sys_ux_theme.parent`. [TEST] Test OPS-1 proved K4. The other cases are not proven by our own write tests yet.
 
 ## 11.21 Open questions
 

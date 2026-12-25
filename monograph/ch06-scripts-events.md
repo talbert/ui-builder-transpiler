@@ -183,13 +183,15 @@ There are two ways to write a client state parameter.
 
 ### 6.2.7 Behaviour that affects tests
 
-- `api.setState` runs asynchronously. A script that reads `api.state.<name>` right after it gets the old value. [DOC] [VID Pp3uUdTHtQ0 30:31] [VID cXkMWtMmHL8 35:17]
+- `api.setState` runs asynchronously. A script that reads `api.state.<name>` right after it gets the old value. [DOC] [VID Pp3uUdTHtQ0 30:31] [VID cXkMWtMmHL8 35:17] The function form is a way out: the function runs at once and gets the newest value (section 6.5.2). [TEST PONDLIGHT]
+- A late callback also gets the old value. [TEST] Test OPS-1 is a native game of 16 pages in a workspace (dev435256, UI Builder 30.1.12, desktop Chrome, 2026-12-24). Its probe read `api.state` in timer callbacks after a write. The value was old in 720 of 720 callbacks. The function form of `api.setState` got the current value each time. So a timer or a clock must use the function form (section 6.5.2).
 - A script must not change a nested value of a state object in place. The docs say that the platform does not support this. [DOC]
 - Two reports show what happens then. A script changed an object from `api.state` in place and set the same object again. The bound components did not render again. A copy of the object did work. [COMM] ([blog of a practitioner](https://reecepoulsen.hashnode.dev/managing-objects-in-state), 2024) The same held for a whole data visualization configuration in state, with its `datasource`, `metric` and `groupBy` arrays. [COMM] ([Stack Overflow question 73289456](https://stackoverflow.com/questions/73289456)) So copy the object first, change the copy, and set the copy.
 - Test UIBW-19 confirmed the reports on UI Builder 30.1.12, at run time. [TEST] The page had a state `obj` with the initial value `{"n":0}` and a Heading bound to `@state.obj.n`. Three facts came out.
     1. `api.state.obj` is the live object, not a copy. It is not frozen (`Object.isFrozen` is false). A change in place changes the stored state.
     2. `api.setState('obj', sameObject)` gives no new render. The value is not lost. The next render for any other reason shows it.
     3. A new object renders at once: `api.setState('obj', {...api.state.obj, n: api.state.obj.n + 1})`.
+- Point 1 of UIBW-19 and test OPS-1 fit together: a running script keeps the state object from its start. A change in place is a change of that object. A later write puts a new object in the state, and the old script does not see it. That is our reading of the two tests.
 - A test of this must change one state only. In a first run the script also set a second state. That other change made the render, and the fault did not show. [TEST]
 - **Rule for a generator:** a generated script sets a new object or a new array (`{...old}`, `[...old]`). It never sets the changed old one.
 - One speaker says the docs describe a synchronous way to set state. The speaker could not make it work. The notes do not name the API. [VID Pp3uUdTHtQ0 31:20] [UNSURE]
@@ -201,6 +203,7 @@ There are two ways to write a client state parameter.
 - A rename of a parameter did not update existing bindings. [VID BGqsCO4YC9M 20:06]
 - The builder removed an underscore that a speaker typed in a name. [VID EkVXnbJxhko 24:52] Other videos and platform pages do use names with an underscore, such as `short_description`. [VID qG32iNGKDg8 0:49] The sources disagree. [UNSURE]
 - Client state stays in place between two openings of a modal. Reset the values when the modal closes. [VID foQ2zFjDTQI 33:20]
+- Client state also stays while the user is on another page of the workspace, and timers go on (test OPS-1, section 6.9.2). [TEST]
 - Tabs in one page share the page state. A parameter can carry an old value from one tab to the next. [VID 2EV9klT590g 19:26]
 - The item of a repeater does not reach a modal. Copy the item values into client state on the click event. Then bind the modal to that state. [VID cXkMWtMmHL8 23:49]
 - One stream could not set a Boolean parameter to false with the no-code handler. The speaker suspected a string value against a Boolean type. [VID 0e8Xkr5okbM 48:35] [UNSURE]
@@ -216,6 +219,15 @@ An exported copy of the platform List page shows the stored form of this pattern
 api.setState('listRefresh', { timestamp: Date.now(), background: true });
 ```
 [GH] (client script "Refresh List", copied from the platform List page)
+
+**A chart reads its data again when its query changes.** [TEST] In test PV110-T13 (a small game from prompt v1.10, 2026-12-24, section 6.4) the `filterQuery` of a chart is bound to a client state `chart_query`. The state starts as `playerISNOTEMPTY^sys_id!=0`. To refresh, the script changes a part of the query that is always true:
+
+```js
+api.setState('chart_query', ({ currentValue }) =>
+  'playerISNOTEMPTY^sys_id!=' + (Number(currentValue.split('!=')[1]) + 1));
+```
+
+After a new game the bar grew from 1 to 2 with no page reload.
 
 ### 6.2.8 State persistence
 
@@ -493,7 +505,8 @@ Share files store `"code":null` in the same place. [SHARE]
 
 - Client scripts accept modern JavaScript: `const`, `let`, arrow functions, template literals and destructuring. [VID bv0gbgIizDc 26:40] [VID o_B8bIiOTOU 51:11]
 - The code runs in a sandbox. It cannot change the page DOM. DOM means Document Object Model, the browser's tree of page elements. [VID m8g-rq7ycQs 12:54] [VID bv0gbgIizDc 51:45]
-- Timers must go through `helpers.timing`. [DOC]
+- Timers must go through `helpers.timing`. [DOC] A bare `setTimeout` does not exist in a script (next point).
+- A script can use `Date`, `Math`, `JSON`, `Promise` and `console`. It has no `window`, `document`, `globalThis`, `fetch`, `crypto`, `performance` or bare `setTimeout`. This comes from a read of the runtime code and a run of that code outside the browser (test OPS-1). [PDI]
 - A script that reads a missing path can fail with no log. [VID O4mu-BL92Yo 44:38]
 - Speakers advise small scripts. A script should set client state and shape data. Validation belongs on the server. [VID lM-swfp8pN8 37:33]
 - One speaker advises against an external JavaScript library in a client script. The speaker names three options: a client script include, a scriptlet data resource or a custom component. [VID jFENqplU9bE 26:49]
@@ -550,7 +563,7 @@ The `event` argument describes the event that started the script.
 | `event.payload` | The data of the event | [DOC] |
 | `event.elementId` | The id of the component that fired the event, for example `dropdown_1` | [PDI] [VID Y8gfGxmj-zM 121:20] |
 | `event.name` | The event name, for example `RECORD#OPEN_MODAL` | [PDI] |
-| `event.context` | Extra context. In a repeater it holds the item at `event.context.item` | [VID Y8gfGxmj-zM 254:52] |
+| `event.context` | Extra context. In a repeater it holds the item at `event.context.item`, and the values of the item at `event.context.item.value` | [VID Y8gfGxmj-zM 254:52] [TEST] OPS-1 |
 
 The docs name `console.log(event.payload)` as the way to find the payload of an event. [DOC]
 
@@ -590,7 +603,18 @@ function handler({ api, event, imports, helpers }) {
 ```
 [PDI]
 
-In a handler script inside a repeater, the item is at `event.context.item`, not at `api.item`. One video reads `event.context.item.value.sys_id.value`. [VID Y8gfGxmj-zM 254:52]
+In a handler script inside a repeater, the item is at `event.context.item`, not at `api.item`. Its values are at `event.context.item.value`. One video reads `event.context.item.value.sys_id.value`. [VID Y8gfGxmj-zM 254:52] Test OPS-1 read the item this way on each press of a run with 171 presses. [TEST]
+
+`event.elementId` is the node that has the handler. It is that node also when the user presses a child of a card (test OPS-1). [TEST] So one script can serve many buttons and all items of a repeater. Test PV110-T13 is a small game that a model built with prompt v1.10 as a scoped Fluent app (2026-12-24, `tests/prompt-v1.10/results-T13-T14.md`). One script serves its Start button, its "Play again" button and nine squares: [TEST]
+
+```js
+function handler({ api, event, helpers, imports }) {
+  const game = imports['x_906694_uibm_k20.lights_game'](api, helpers);
+  if (event.elementId === 'start_button') game.start();
+  else if (event.elementId === 'play_again') game.playAgain();
+  else if (event.elementId === 'square') game.press(event.context.item.value.id); // the square of the Repeater
+}
+```
 
 ## 6.5 The `api` object
 
@@ -598,7 +622,7 @@ The official reference documents `api.context`, `api.state`, `api.setState`, `ap
 
 Two limits of a client script come from our tests on dev435256. [TEST]
 
-- **A client script has no `window`.** A script that reads `window` fails (tests UIBT-129 and UIBT-134). Use `api` and `helpers` only.
+- **A client script has no `window`.** A script that reads `window` fails (tests UIBT-129 and UIBT-134). Use `api` and `helpers`. Section 6.3.9 lists the JavaScript names that do exist.
 - **`api.data.<id>` cannot be listed.** `Object.keys(api.data.<id>)` and `JSON.stringify(api.data.<id>)` return nothing. The values come by name only, for example `api.data.<id>.output`. The values below the first level are plain objects (test UIBT-129).
 
 Usage counts over the 12,258 client scripts on the instance: [PDI]
@@ -696,6 +720,31 @@ api.setState('loginParameters', ({currentValue}) => {
 ```
 [DOC]
 
+**Timers and side effects (tests OPS-1, PV110-T13 and PV110-T14).** [TEST] PV110-T14 is a second small game from prompt v1.10, an update set in Global (same result file as PV110-T13).
+
+- In a timer, use the callback form each time. A read of `api.state` there gives the old value (section 6.2.7).
+- One call ran the callback one time. A callback that returns the same value changed nothing (OPS-1).
+- **The callback runs at once, before the next line of the script.** [TEST PONDLIGHT] So a script, also a late timer, can read the newest state without a change:
+
+```js
+let hand;
+api.setState('pond', ({ currentValue }) => { hand = currentValue.hand; return currentValue; });
+if (hand !== 'touch') helpers.focus('key_pad');
+```
+
+- The callback should only work out the new value. An event, a focus change or a data call belongs in `helpers.timing.setTimeout(fn, 0)`, or after the call. Both small games do this. The end of a game in PV110-T13, shortened:
+
+```js
+api.setState('board', ({ currentValue: board }) => {
+  if (Date.now() < board.endsAt) return board;
+  helpers.timing.setTimeout(() => {
+    resultWindow(true);                                    // api.emit, section 6.11.4
+    api.data.save_score.execute({ score: String(board.points) });
+  }, 0);
+  return { ...board, running: false };
+});
+```
+
 A real platform script uses the callback form with an include:
 
 ```js
@@ -780,6 +829,7 @@ A script can also fire a handled event of the page with `api.emit`. [VID qZfch57
 - A custom relay event needs three things: a `sys_ux_event` row, its sys_id in `sys_ux_macroponent.dispatched_events`, and a mapping in `sys_ux_screen.event_mappings`. Without one of them, nothing happens.
 - `api.emit` takes the `event_name`. The API name with the scope, such as `global.UIBM_T110_GO`, does nothing.
 - `api.emit` never throws. An unknown name fails with no message. So a `try` and `catch` around it finds nothing.
+- `api.emit` also works late and from an include. In tests PV110-T13 and PV110-T14 a timer inside an include sent the modal relay of the page, and the window opened (section 6.11.4).
 
 Section 6.12 has the nine cases of the test.
 
@@ -797,6 +847,8 @@ Generic members: [DOC]
 | `api.data.<id>.execute(Object inputValues)` | Run a data resource that changes data. Same types. Only when `mutates_server_data` is true |
 
 Test UIBT-111 confirms the two "only when" rules. [TEST] `refresh()` on a look-up or a read transform runs it again and fires `DATA_FETCH_INITIATED` and `DATA_FETCH_SUCCEEDED`. `execute()` on a mutating transform runs it and fires `DATA_OP_SUCCEEDED`. `EXECUTE` on a read transform does nothing, and `REFRESH` on a mutating transform in `EXPLICIT` mode does nothing. Neither shows an error. After `execute()`, the result is in `event.payload.data.output` of the `DATA_OP_SUCCEEDED` event. It is not in `api.data.<id>.output` (chapter 5, section 5.8.3).
+
+`execute()` also works from a timer and from an include. In test PV110-T13 the timer that ends the game called `api.data.save_score.execute({ score })`. The server saved one row for each game. [TEST]
 
 Output shapes seen in scripts:
 
@@ -867,7 +919,7 @@ return api.item.value && api.item.value.colSize != '6';
 
 The matching binding is `REPEATER_ITEM_BINDING`. Its `category` is `value` for the item or `index` for the position. [SHARE]
 
-`api.item` is not in the official reference that the notes cover. The runtime code shows that it is a real member (read-only case UIBT-145). [PDI] The runtime sets it for inline (transform) scripts only, and only when the node is inside a repeater. The `api` of a client script has no `item`. There the repeater item is in `event.context.item`. [PDI] The script editor offers `api.item` when the node is in a repeater. [PDI]
+`api.item` is not in the official reference that the notes cover. The runtime code shows that it is a real member (read-only case UIBT-145). [PDI] The runtime sets it for inline (transform) scripts only, and only when the node is inside a repeater. The `api` of a client script has no `item`. There the repeater item is in `event.context.item`, with its values in `event.context.item.value`. [PDI] [TEST] OPS-1 The script editor offers `api.item` when the node is in a repeater. [PDI]
 
 ### 6.5.6 `api.elements`
 
@@ -934,7 +986,7 @@ const h=_u(...),m={translateSync(e){...return(0,Nt.t)(e,...o)}};return Eu(e,u,{a
 | `api.data` | The data resources of the page (section 6.5.4) |
 | `api.state` | A read-only Proxy around the state (see below) |
 
-There is no `api.item` in a client script. The repeater item of a handler is in `event.context.item`. [PDI]
+There is no `api.item` in a client script. The repeater item of a handler is in `event.context.item`, with its values in `event.context.item.value` (section 6.4). [PDI] [TEST] OPS-1
 
 **Table 2: `api` of an inline (transform) script** (`sys_ux_client_script.type` = `transform`, function `evaluateProperty`). [PDI]
 
@@ -1134,7 +1186,7 @@ Options from the docs: [DOC]
 | `headerLabel` | Header text |
 | `size` | `sm` (default), `md`, `lg` or `fullscreen` |
 
-A platform script also passes `bare: true`. [PDI] The docs say that a page can show only one modal at a time. [DOC]
+A platform script also passes `bare: true`. [PDI] The docs say that a page can show only one modal at a time. [DOC] The event `sn_canvas_core.MODAL_SELECTED` does not guard this. In test OPS-1 a second such event for a window that was open already put a second window over the first. We did not run the same case with `helpers.modal.open`. [UNSURE] The user had to close both, one by one. [TEST] So a script must know that a window is open before it opens it again. Keep that in client state.
 
 ### 6.6.3 `helpers.screen`
 
@@ -1164,6 +1216,10 @@ async function handler({api, event, helpers, imports}) {
 [PDI]
 
 The same keys are the payload of the event `sn_canvas_core.SCREEN_STATUS_CHANGED` (section 6.11.9).
+
+**The name of the tab (test OPS-1).** [TEST] `helpers.screen.updateStatus({ title: 'Runbook', icon: 'change-outline' })` on "Page ready" gives the tab its name. The game sends it at once and again after 100 ms. The source of PV110-T13 has the call too, but its result file does not name the tab. PV110-T14 has no such call. The second call comes from a platform script, because the shell can write its own name a moment later. We did not test the case with one call only. [UNSURE]
+
+**The unsaved mark** has a rule of its own. Section 6.11.9 gives it.
 
 ### 6.6.4 `helpers.snHttp`
 
@@ -1229,6 +1285,37 @@ var interval = helpers.timing.setInterval(function() {
 
 A page timer can keep the interval id in a client state parameter. A "Page ready" script starts the interval and writes the time to state each second. [VID T4s4rCz5iVw 48:15]
 
+**Measured timers.** [TEST]
+
+- Ten timers of test OPS-1 fired 1 to 3 ms late. Twenty timers were cleared, and none of them fired. The timer id is a number.
+- Timers go on while the user is on another page of the workspace (OPS-1). So a page must stop its own clock when the user leaves (section 6.9.2).
+- A clock of single timers stays right. In test PV110-T14 each timer aimed at the planned time of the next step, not at "one second from now". The steps were 996 to 1003 ms apart. A second press on Start did not start a second clock.
+
+```js
+const left = board.endsAt - Date.now();
+const secondsLeft = Math.ceil(left / 1000);
+const wait = left - (secondsLeft - 1) * 1000;   // the rest of this second
+helpers.timing.setTimeout(() => tick(seq), wait);
+```
+[TEST] (PV110-T13, shortened)
+
+**A page that moves all the time (test PONDLIGHT).** The game draws seven bodies, their trails, a light and a moon with stock components only: 26 Stylized text layers and one `setState` every 50 ms. It ran at 120 frames a second in desktop Chrome. In one game of 9,681 frames, 99 percent took 17 ms or less, and one took more than 50 ms. [TEST PONDLIGHT] The way it works:
+
+- The script writes 20 times a second. A css `transition` on `transform` that is a little longer than one step (80 ms for 50 ms) fills the time between.
+- One timer sets the next one, and each step is one `setState` in its function form:
+
+```js
+const tick = () => {
+  api.setState('scene', ({ currentValue }) => step(currentValue)); // step() gives the same object when nothing changed
+  next = Math.max(next + 50, Date.now() + 4);
+  helpers.timing.setTimeout(tick, next - Date.now());
+};
+```
+
+- Each write builds the node tree of the whole page again and then changes only what is different. So keep the page small. [PDI]
+- Keep each list at one length, and each thing at its own place in it. A repeater matches its children by their place. [PDI]
+- Never send an empty `css` to a Stylized text. The part is built again when `css` goes from empty to not empty. [PDI]
+
 ### 6.6.6 `helpers.translate` and `helpers.translateSync`
 
 `helpers.translate(String message, String tokens)` returns a Promise with the translated text. Tokens fill the places `{0}`, `{1}` and so on. [DOC]
@@ -1257,7 +1344,7 @@ A script that calls `translateSync` lists the message in `sys_ux_client_script.r
 
 ### 6.6.7 Helpers seen only on the instance
 
-These members occur in platform scripts. The official reference that the notes cover does not list them. Read-only case UIBT-145 read their code and their typings. [PDI] No call was run.
+These members occur in platform scripts. The official reference that the notes cover does not list them. Read-only case UIBT-145 read their code and their typings. [PDI] That case ran no call. Test OPS-1 later ran `helpers.focus`, and it works (section 6.11.8). [TEST]
 
 | Member | Use seen | Contract, as the code states it |
 |---|---|---|
@@ -1393,6 +1480,10 @@ Test UIBT-39 wrote an include and its caller by hand in Global. [TEST] The `sys_
 - The platform fills `imports` for the whole page. A script with an empty `includes` field gets an include that another script of the page lists.
 - On a page where no script lists an include, `imports` has no entry. The scripts of that page did not reach `api.setState`. No message showed, and the console had no line. So list each include in `sys_ux_client_script.includes` of the script that uses it.
 - `sys_ux_client_script_include.api_name` is unique in the database. A second row with the same value is refused or dropped (chapter 14, section 14.7). The index sees only stored values. Two includes with an empty stored column can show one `api_name`. A Fluent install drops a second include only when both rows have a stored `api_name`; the key in the `syslog` error is `api_name_2` (test UIBT-226). [TEST]
+- An include keeps nothing between two calls. Each `imports[...]()` runs the function again. So the values of a game or a form belong in client state (test OPS-1). [PDI]
+- All 235 includes on the instance start with `function include` or `async function include`. [PDI]
+- **Write no `'use strict'` in an include that has `{ imports }` or a default value in its brackets.** The page compiles the include with `Function`, and JavaScript refuses the line: "Illegal 'use strict' directive in function with non-simple parameter list". The page still opened, but the script that needs the include did not run, and no console error named it. [TEST PONDLIGHT] In test AD2027 Node refused such an include too. The TypeScript parser says nothing about the line. The same rule of JavaScript holds for `function handler({api, event, helpers, imports})`; that case was not tried in a page.
+- **A long include works.** The dictionary gives `sys_ux_client_script_include.script` 8,000 characters. A Fluent install wrote one of 151,663 characters. A query gave back all of them, and the page runs with it. [TEST AD2027]
 
 ### 6.7.4 Passing `api` and `helpers` into an include
 
@@ -1407,6 +1498,8 @@ const aceUtils = imports["sn_ace.ACEClientScriptUtils"](api, helpers);
 ```
 [PDI]
 
+The runtime itself gives an include only `{ imports }`. [PDI] Tests OPS-1, PV110-T13 and PV110-T14 pass `api` and `helpers` in the same way. Inside the include, `api.setState`, `api.emit`, `api.data.<id>.execute()` and `helpers.timing` all worked, also in a scoped app. [TEST] So the logic of a page can sit in one include, and each client script only calls one member of it.
+
 An include that needs nothing takes no arguments:
 
 ```js
@@ -1419,6 +1512,8 @@ const { SERVICE_GRAPH_WS } = imports["sn_cmdb_ws.cmdbWSCommonUtil"]();
 [PDI]
 
 An include receives its own `imports` in the first argument. It uses them when its `includes` field lists other includes. [PDI]
+
+**An include that calls another include.** [TEST PONDLIGHT] Inside `pond_control` the call `imports['x_906694_pondlight.pond_engine']()` works. The client script of the page must name every include of the chain in its own `includes`, not only the first one. The game fills the field `includes` of the include row too.
 
 ### 6.7.5 Patterns
 
@@ -1581,7 +1676,7 @@ A page has events of its own. In UI Builder they sit on the **Body** element. Ev
 
 The instance screenshot shows the labels "Page ready" and "Page property changed" on the Body. [PDI] The keys in `internal_event_mappings` have no scope prefix for these events. [GH] [SHARE]
 
-The payload of `MACROPONENT_READY` has `options` and `elementId`. [VID nJF6zyjL0M0 32:20] Both `sys_ux_event` rows have an empty `props` array. [PDI]
+The payload of `MACROPONENT_READY` has `options` and `elementId`. [VID nJF6zyjL0M0 32:20] Both `sys_ux_event` rows have an empty `props` array. [PDI] In a workspace the shell can keep a page alive. When the user comes back to such a page, `MACROPONENT_READY` does not fire again (code read, test OPS-1). [PDI] The part "Leaving and returning" below shows what to use.
 
 "Page ready" is the place for scripts that set up the page. [VID O4mu-BL92Yo 48:48] A handler on "Page ready" that opens a modal opens it on every page load. [VID ak2cGXClaJ0 41:49]
 
@@ -1602,6 +1697,33 @@ function handler({ api, event: { payload, payload: { name, value, previousValue 
 }
 ```
 [GH] (client script "Refresh List" of the List page, shortened; line breaks of the signature removed)
+
+**Leaving and returning: the page property `screen`.** [TEST] A workspace keeps some pages alive when the user opens another one (chapter 9, section 9.4.6). The page then stays in the browser with its state, and its timers go on. The shell tells the page about this through a page property with the name `screen`. The value has the key `isActive`: `true` on the screen, `false` when it is hidden. Tests OPS-1, PV110-T13 and PV110-T14 used it to stop a clock and to go on later. In the two small games the user left for 5 to 15 seconds and came back. The clock went on at the same second, with the same points and the same square.
+
+The page must have the property in `sys_ux_macroponent.props`. That need comes from a read of the runtime code. [PDI] The entry of both small games:
+
+```json
+{"name": "screen", "label": "screen", "description": null, "readOnly": false, "fieldType": "json",
+ "mandatory": false, "defaultValue": null, "valueType": "string", "typeMetadata": null, "selectable": false}
+```
+
+**Only a change of `isActive` is a leave or a return.** The shell sends `screen` often, also for a press inside the open page, with the same `isActive`. In test OPS-1 a script opened a "Paused" window on each such event. A second window came over the first one. So keep the last value in client state and act only on a change. The handler of PV110-T14 on `MACROPONENT_PROPERTY_CHANGED`: [TEST]
+
+```js
+function handler({ api, event, helpers, imports }) {
+  const { name, value } = event.payload || {};
+  if (name !== 'screen' || !value || typeof value.isActive !== 'boolean') return;
+  const game = imports['global.uibm_k21_lights_game'](api, helpers);
+  api.setState('was_here', ({ currentValue: before }) => {
+    if (before !== value.isActive) helpers.timing.setTimeout(value.isActive ? game.comeBack : game.leave, 0);
+    return value.isActive;
+  });
+}
+```
+
+The script "Refresh List" above does the same with other means: it compares `value.isActive` with `previousValue.isActive`. [GH]
+
+**A new optional parameter reaches the same open page.** The shell looks for a kept page by its route and its required fields. A new value of an optional parameter does not make a new page. It comes as "Page property changed" with the name of the parameter (code read, and a run of that code outside the browser, test OPS-1). [PDI] So a page that is opened again with another optional parameter must read it in this handler, not in "Page ready".
 
 Other platform events of the page: [PDI]
 
@@ -1746,7 +1868,7 @@ Target type counts:
 ```
 [PDI]
 
-`clientScript.sysId` points to a `sys_ux_client_script` row of the same page. The builder label is "Execute client script". [VID P_y1r0GncR4 31:13]
+`clientScript.sysId` points to a `sys_ux_client_script` row of the same page. The builder label is "Execute client script". [VID P_y1r0GncR4 31:13] A value in `clientScript.payload` does not reach the script. The script gets the payload of the event that started it (code read, test OPS-1). [PDI] To tell two buttons apart, read `event.elementId`.
 
 ### 6.10.5 Target type `EVENT`
 
@@ -2195,7 +2317,7 @@ Event: `sn_canvas_core.MODAL_SELECTED`. Description: "To show/hide modal". [PDI]
 | `modalId` | Modal | string | "Select an available modal dialog" |
 | `headerLabel` | Header Label | string | Title of the modal, read by screen readers |
 | `showModal` | Open modal dialog | boolean | Default `true` in the schema |
-| `preserveState` | Preserve modal state | boolean | Default `false`. When true, the modal content keeps its state |
+| `preserveState` | Preserve modal state | boolean | Default `false`. When true, the modal content keeps its state. Without it, a Custom modal puts the old properties of its content back when it closes (chapter 7, section 7.14.5) |
 | `displayOptions` | Display options (advanced) | json | For example `{ "size": "lg" }`. For a bare modal: `{ "disableDismiss": true }`, `{ "enableFullscreenInMobile": true }` |
 | `bare` | Use bare modal | boolean | "Hide padding" |
 | `viewportElementId` | Viewport ID | string | Shown disabled |
@@ -2223,6 +2345,23 @@ This handler also goes through a relay event (section 6.12).
 When an author deletes a modal, the "open modal" handler on a button stays behind. Delete it and add a new one. [VID 9pZ3WQDjwVs 5:08]
 
 Test UIBT-35 wrote this handler by hand. [TEST] The page had a relay row `MODAL_SELECTED_RELAY_<page sys_id>` in `dispatched_events`. A button had an `EVENT` target to the relay. The payload had `modalId` = `[component-id$='custom_modal_1']`, `showModal` = `true` and a `headerLabel`. `sys_ux_screen.event_mappings` mapped the relay to `sn_canvas_core.MODAL_SELECTED` (sys_id `882eed4091382d3a41f1bb3f382ae089`) with ten pass-through keys. The modal opened. The same relay with `showModal` = `false` closed it. Chapter 7, section 7.14, has the modal node.
+
+**Open a modal from a script, a timer or an include.** [TEST] Tests PV110-T13 and PV110-T14 used the same relay with `api.emit`. A window opened when the time of the game was over, with nobody pressing a button. It needs the three things of section 6.5.3: the `sys_ux_event` row, its sys_id in `dispatched_events` and the screen mapping to `sn_canvas_core.MODAL_SELECTED`. The function in the include of PV110-T13:
+
+```js
+function resultWindow(showModal) {
+  api.emit('MODAL_SELECTED_RELAY_f87ec2d361ef4ef9b51aefdf91071bd0', { bare: null, displayOptions: null,
+    headerLabel: showModal ? 'Time is up' : null, modalId: "[component-id$='result_modal']",
+    preserveState: null, showModal, viewportElementId: null, viewportFields: null,
+    viewportParams: null, viewportRoute: null });
+}
+```
+
+`resultWindow(false)` closes the window. This form has a fault. When a script closes the window and changes a state that the window shows in the same run, the text in the window can keep the old value (second run of PV110-T13). [TEST] Send `preserveState` `true` with the request that opens the window, and the fault is gone (test PV110-PROBE; chapter 7, section 7.14.5). [TEST] Opening a window that is open already puts a second one over it (section 6.6.2).
+
+**The four viewport keys work only through a relay.** In test OPS-1 a button sent `sn_canvas_core.MODAL_SELECTED` itself, with `viewportElementId` and `viewportRoute` filled. The window opened and said "No content available." [TEST] The runtime code reads the four viewport keys only when the event name contains `MODAL_SELECTED_RELAY`. Stock pages use another way: they first send the viewport load request (section 6.11.7), then open the modal. [PDI] We did not record a run of either form in a window. [UNSURE]
+
+**One button that runs a script and sometimes opens a window (test AD2027).** One press event has two targets: a client script, and the open event of a Custom modal with a `conditional` on a state value. While the value was `true`, the window opened. [TEST AD2027] While it is `false`, only the script should run. That half ran only outside the instance, in a stand-in page. [UNSURE]
 
 ### 6.11.5 Add, remove and clear alert notifications
 
@@ -2266,7 +2405,7 @@ The sources disagree on the item shape. The docs sample for the handler is `{"ty
 
 So the `type`/`message` item got a close button by itself. The builder shape with no `action` key got none. Three alerts at once are stacked under a bar "Show alerts" / "Dismiss All". [TEST] The page property `alert_auto_dismiss_config` decides whether an alert of a status goes away by itself (test UIBT-137, chapter 17c, F-WSP-038). [TEST]
 
-Test T4 of prompt v1.0 (2026-11-29) used `status` = `success`, which is not in the schema list above. [TEST] The alert showed the text with a check icon, in a neutral outlined look, not green. The detail is in `tests/prompt-v1/T4/A/result.md`. For a green alert use `positive`, as the builder shape in the table does. The rerun of test T4 with prompt v1.1 showed `status` = `warning` with an empty `icon` as a yellow alert with no icon. [TEST] The detail is in `tests/prompt-v1.1/T4/A/result.md`. The rerun of test T4 with prompt v1.2 showed `status` = `critical` as a red message. [TEST] The detail is in `tests/prompt-v1.2/T4/A/result.md`.
+Test T4 of prompt v1.0 (2026-11-29) used `status` = `success`, which is not in the schema list above. [TEST] The alert showed the text with a check icon, in a neutral outlined look, not green. The detail is in `tests/prompt-v1/T4/A/result.md`. Test PV110-T4 saw the same white box on both paths. [TEST] For a green alert use `positive`, as the builder shape in the table does. Round 2 of PV110-T4 sent `status` = `positive` with `icon` = `circle-check-outline`, and the alert was green on both paths. [TEST] The rerun of test T4 with prompt v1.1 showed `status` = `warning` with an empty `icon` as a yellow alert with no icon. [TEST] The detail is in `tests/prompt-v1.1/T4/A/result.md`. The rerun of test T4 with prompt v1.2 showed `status` = `critical` as a red message. [TEST] The detail is in `tests/prompt-v1.2/T4/A/result.md`.
 
 Test T12 of prompt v1.2 (2026-11-29) sent this event with `api.emit('NOW_UXF_PAGE#ADD_NOTIFICATIONS', {items: [...]})` from a page client script. [TEST] It worked in four scopes: Global, a named global app, an `x_` app from an update set, and a Fluent `x_` app. So the event is not only for Global pages. The item had `status` = `info` and `icon` = `circle-info-outline`. It showed a light blue banner at the top centre of the page, with an info icon and a dismiss X. A second click sent the same notification `id` while the first banner still showed. The page still had one banner, not two (tested on the Global page). The detail is in `tests/prompt-v1.2/results-T12.md`.
 
@@ -2341,11 +2480,21 @@ Test UIBT-12 wrote this event by hand as a target under `MACROPONENT_READY` in `
 
 With this target the nested page showed at the URL of the parent page. `fields` and `params` may be `null`. The shape comes from store pages. Chapter 7, section 7.12.1, has the full result.
 
+**One sub-page under two parents.** [TEST] In test OPS-1 one sub-page had two `sys_ux_screen` rows, each with another `parent_macroponent`. Under the first parent it loaded. Under the second parent the viewport said "No content available." with no error. The fix was one `sys_ux_macroponent`, one `sys_ux_screen` and one route for each parent. The two `sys_ux_screen` rows are the likely cause. We did not test them alone. [UNSURE]
+
 ### 6.11.8 Open popover and focus handlers
 
-`sn_uxf.MACROPONENT_POPOVER_OPEN_REQUESTED` has the label "Open popover". Payload keys: `popoverElementId` ("Popover"), `popoverTargetElementId` ("Popover Target") and `popoverTriggerElement` ("Popover Trigger Element"). [PDI] A stored target uses the selector form `"[component-id$='reference_info_popover']"`. [GH] Test B1-07: the builder writes the same selector form in `popoverElementId`. [TEST]
+`sn_uxf.MACROPONENT_POPOVER_OPEN_REQUESTED` has the label "Open popover". Payload keys: `popoverElementId` ("Popover"), `popoverTargetElementId` ("Popover Target") and `popoverTriggerElement` ("Popover Trigger Element"). [PDI] A stored target uses the selector form `"[component-id$='reference_info_popover']"`. [GH] Test B1-07: the builder writes the same selector form in `popoverElementId`. [TEST] In test AD2027 this event opened a popover at the pressed button, with `null` for the two other keys. [TEST AD2027] Chapter 7, section 7.14.6, has the details.
 
 `sn_uxf.MACROPONENT_FOCUS_ELEMENT_REQUESTED` has the label "Set focus on". Its payload key is `elementId`. `sn_uxf.MACROPONENT_FOCUS_PARENT_REQUESTED` has the label "Focus parent page" and no payload. [PDI] [DOC]
+
+**Focus in a real page (test OPS-1).** [TEST]
+
+- When a press hides its own button, the focus is lost. This came from a run of the page scripts outside the browser. [PDI]
+- `helpers.timing.setTimeout(() => helpers.focus('<elementId>'), 100)` puts it on the next button. The wait gives that button time to show. The focus went to the right button each time in a full run.
+- A mouse click on a clickable card does not give the card the focus. After Tab, Enter works on it.
+- A Heading cannot take the focus. This comes from a read of the component code. [PDI]
+- `helpers.focus` also reaches an input field in a Container of 1 by 1 pixel with `opacity` 0. It worked 300 ms after `MACROPONENT_READY`, with no click first (section 6.19.11). [TEST PONDLIGHT]
 
 ### 6.11.9 Screen status changed
 
@@ -2356,6 +2505,14 @@ Payload keys: `screenKey`, `status`, `title`, `icon`, `message`, `isDirty` ("Scr
 The description of `closeIfCleanNotifications` names one more status value: `attempt_close_if_clean`. [PDI] The docs name the status values `inserted`, `deleted`, `saved` and `closed`. [DOC]
 
 The docs describe a handler "Screen status changed to dirty" with a check box "Screen is dirty". [DOC] On UI Builder 30.1.12 the entry is "Screen Status Changed". Test B1-07: its form writes these 15 keys through a relay. [TEST] Test UIBS-41 ticked **Advanced > Screen is dirty**. The builder writes `"isDirty": true` in the payload of `SCREEN_STATUS_CHANGED_RELAY_<mp>`. The other 14 keys stay `null`. [TEST]
+
+**Set and clear the unsaved mark in one place (test OPS-1).** [TEST] `helpers.screen.updateStatus({ isDirty: true })` puts a dot on the tab, and the browser asks before the page closes. A later `isDirty: false` from another component did not clear the dot. The runtime code keeps the mark under the component that began the chain of events. [PDI] So the same event must set the mark and clear it. The game does both in one script that runs on an event of the page, `MACROPONENT_VIEWPORT_LOAD_COMPLETED`:
+
+```js
+helpers.screen.updateStatus({ isDirty: isOn() || isUnsaved() });
+```
+
+After this change the dot went away when the score was saved.
 
 ### 6.11.10 Add event tracking and Measure interaction time
 
@@ -2704,7 +2861,7 @@ The nine cases of the test, on one page with nine buttons: [TEST]
 - A page script can raise a handled event of its own page by its full `event_name`.
 - So the docs rule of section 6.5.3 holds for a custom event (case 3). It does not hold for the shell name `NAV_ITEM_SELECTED` (case 8).
 
-Not tested: other plain shell names such as `CONTENT_UPDATED`, `SCREEN_STATUS_CHANGED` and `MODAL_SELECTED`, and the Portal App Shell. [UNSURE]
+Not tested: other plain shell names such as `CONTENT_UPDATED`, `SCREEN_STATUS_CHANGED` and `MODAL_SELECTED`, and the Portal App Shell. [UNSURE] For a modal there is a tested way from a script: the relay of the page (tests PV110-T13 and PV110-T14, section 6.11.4). [TEST]
 
 For a transpiler, the four parts of section 6.12.2 stay the rule for a new page. That is the form UI Builder writes. The direct target is a second form that platform pages use.
 
@@ -2790,14 +2947,14 @@ Fill rates on 65 Service Operations Workspace pages: `handled_events` 43, `dispa
 | Field | Help text | State in samples |
 |---|---|---|
 | `sys_ux_macroponent.interactions` | "JSON Array, describing interactive and automated behavior for this Macroponent" | empty |
-| `sys_ux_macroponent.keyboard_shortcuts` | JSON object. Keys are keyboard shortcut sys_ids. Values are arrays of event objects | empty |
+| `sys_ux_macroponent.keyboard_shortcuts` | JSON object. Keys are sys_ids of `sys_ux_keyboard_shortcut` rows. Values are arrays of targets | empty; filled and working in test OPS-1 |
 | `sys_ux_macroponent.da_relay_models` | The macroponent relays declarative action client actions from the listed models as its own dispatched events | empty |
 | `sys_ux_macroponent.output_prop_mapping` | "Maps internal binding values to external API" | empty on pages; filled on a custom controller |
 | `sys_ux_macroponent.ext_controller_dep` | "JSON Array, describing all the External Controller Dependencies" | empty |
 
 [PDI] [GH]
 
-A keyboard shortcut does not use a `sys_ux_event` row. The table `sys_ux_keyboard_shortcut_definition` names an `action_key` and an optional `action_payload`. The component code registers the action key. One row has `action_key=TRIGGER_ACTION` and `action_payload={ "actionName": "create-new-uxf" }`. The help text says that `action_payload` does not support data binding. [PDI] Chapter 11 (section 11.16) covers the shortcut tables. A viewport node can also hold `triggers` entries with `"type": "SHORTCUT"`. [GH] Chapter 4 (section 4.4.13) covers that key.
+A keyboard shortcut does not use a `sys_ux_event` row. The table `sys_ux_keyboard_shortcut_definition` names an `action_key` and an optional `action_payload`. The component code registers the action key. One row has `action_key=TRIGGER_ACTION` and `action_payload={ "actionName": "create-new-uxf" }`. The help text says that `action_payload` does not support data binding. [PDI] Chapter 11 (section 11.16) covers the shortcut tables. A page can also have shortcuts of its own. [TEST] Test OPS-1 filled `sys_ux_macroponent.keyboard_shortcuts`, and Alt+P, Alt+1 and Alt+2 worked in Chrome on a Mac. Each key of the object is the sys_id of a shortcut with the type `page_level`. Its value is a list of targets with the same eight keys as in `internal_event_mappings`. The types `CLIENT_SCRIPT` and `EVENT` both work. Chapter 11, section 11.16.7, has the rows, the JSON and one trap. A viewport node can also hold `triggers` entries with `"type": "SHORTCUT"`. [GH] Chapter 4 (section 4.4.13) covers that key.
 
 ## 6.14 Events of a custom component
 
@@ -2959,10 +3116,11 @@ This table lists events and payload keys that the sources show. Labels come from
 | Button iconic | clicked | `sn_button.NOW_BUTTON_ICONIC#CLICKED` | none (`props: []`) | [PDI] |
 | Button bare | Button bare clicked | `sn_button.NOW_BUTTON_BARE#CLICKED` | | [SHARE] |
 | Button stateful | selected set | `sn_button.NOW_BUTTON_STATEFUL#SELECTED_SET` | `value` (boolean) | [PDI] |
-| Input | Input value set | `sn_input.NOW_INPUT#VALUE_SET` | `name`, `value`. Fires when the value is committed and valid | [GH] [VID Pp3uUdTHtQ0 9:48] |
+| Input | Input value set | `sn_input.NOW_INPUT#VALUE_SET` | `name`, `value`. Fires when the value is committed and valid. A required field that the user empties sends none (test PV110-T4), unless `manageInvalid` is `true` and `invalid` is `false` (test PV110-PROBE; chapter 7, section 7.4.4) | [GH] [VID Pp3uUdTHtQ0 9:48] [TEST] |
+| Input | Enter pressed | `sn_input.NOW_INPUT#ENTER_KEYDOWN` | Brings the text itself (see the note below the table) | [PDI] |
 | Input | Invalid value set | | `name`, `value` (true when invalid), `fieldValue`. Fires on every blur | [VID Pp3uUdTHtQ0 14:43] |
-| Input | input (each key) | `sn_input.NOW_INPUT#INPUT` | | [SHARE] |
-| Textarea | Textarea value set | `sn_textarea.NOW_TEXTAREA#VALUE_SET` | `value` | [GH] [VID Y8gfGxmj-zM 208:37] |
+| Input | input | `sn_input.NOW_INPUT#INPUT` | Comes a moment after the last letter, not for each key (see the note below the table) | [SHARE] [TEST] OPS-1 |
+| Textarea | Textarea value set | `sn_textarea.NOW_TEXTAREA#VALUE_SET` | `value`. Fires each time the user leaves the field, also with no change. A required empty field is the exception, as for Input (test PV110-PROBE) | [GH] [VID Y8gfGxmj-zM 208:37] [TEST] |
 | Dropdown | Item selected / selected items set | `sn_dropdown.NOW_DROPDOWN#ITEM_CLICKED` (item clicked) | `value` (array of item ids); `item.id` for item clicked | [GH] [VID mEhtN5SslZ8 27:51] [VID OJ2_ee-Tk-w 6:33] |
 | Select | Item selected | `sn_select.NOW_SELECT#SELECTED_ITEM_SET` | `item.id`, `item.label`, `value` | [SHARE] [VID q08xLu2z-Qc 3:33] |
 | Toggle | checked set | `sn_toggle.NOW_TOGGLE#CHECKED_SET` | | [SHARE] |
@@ -2972,7 +3130,7 @@ This table lists events and payload keys that the sources show. Labels come from
 | Resizable panes | pane sizes changed | `now_resizable_pane.NOW_RESIZABLE_PANES#PANE_SIZES#CHANGED` | | [GH] [SHARE] |
 | Breadcrumbs | item clicked | `sn_breadcrumbs.NOW_BREADCRUMBS#ITEM_CLICKED` | | [GH] |
 | Content tree | item clicked | `sn_content_tree.NOW_CONTENT_TREE#ITEM_CLICKED` | | [SHARE] |
-| Modal | Modal closed | `sn_uxf_page.CANVAS_MODAL#CLOSED` | `modalInstanceId` | [PDI] [GH] |
+| Modal | Modal closed | `sn_uxf_page.CANVAS_MODAL#CLOSED` | `modalInstanceId`. On a Custom modal it fires also when a script closed it (test PV110-PROBE) | [PDI] [GH] [TEST] |
 | List | Row clicked | `sn_record_list_con.NOW_RECORD_LIST_CONNECTED#ROW_CLICKED` | `table`, `sys_id` | [GH] [VID jPsoEgePh_I 36:43] |
 | List | New button clicked | | `table` | [VID 1XjtMwKFx6U 1:52] |
 | Simple list | Reference link clicked | | `table`, `sys_id` | [VID eUfMmTq0StU 34:31] |
@@ -3012,6 +3170,8 @@ The Form controller handles four events by itself when "Is mapped to app Shell" 
 
 Timing notes: "Input value set" fires when the user leaves the field, not on each key. Blur comes before click. A script that disables a button on blur can block the click that follows. [VID ELScILWb-LA 1:40] [VID Pp3uUdTHtQ0 37:06] Setting state on each key adds load and little value. [VID foQ2zFjDTQI 31:41]
 
+**The Input component tells its text late (test OPS-1).** [TEST] `NOW_INPUT#INPUT` comes a moment after the last letter. The component code waits 250 ms. [PDI] A button that the user presses right after typing reads the old text from the state. [TEST] So `INPUT` alone is not enough for a Save button. `VALUE_SET` is, because the field loses the focus first (test PV110-PROBE; chapter 7, section 7.4.4). [TEST] `NOW_INPUT#ENTER_KEYDOWN` brings the text itself, so Enter is safe. For a button, the game looks at the state again after about 600 ms, inside a callback of `api.setState`. The component Input URL does not wait: `sn_input.NOW_INPUT_URL#INPUT` came 5 to 23 ms after each key press, 15 of 15 times. [TEST] So an Input URL can hear plain letter keys for a game (section 6.19.11).
+
 ## 6.18 Debugging scripts and events
 
 Chapter 16 covers debugging tools. These are the habits specific to scripts and events.
@@ -3040,6 +3200,12 @@ The docs name `console.log(event.payload)` for the same purpose. [DOC]
 **Read the console of the preview tab.** Errors name the script and the line. [VID pY4Cbk0N2Yk 4:10] An open console slows the page. [VID p6mWrFEmpC0 44:36]
 
 **Know two messages.** The console error "event mapping target action is undefined" appears when a handler points at nothing. [VID qZfch57NrbY 54:52] A script that reads a missing path can stop with no message. [VID O4mu-BL92Yo 44:38]
+
+**A key that does nothing.** A script that only a page shortcut names is not sent to the browser. The page takes the key, nothing happens, and no error shows (test OPS-1). [TEST] Chapter 11, section 11.16.7, gives the fix.
+
+**A white page with an empty console.** The fault is on the server. Read `syslog` for the minute of the page load (chapter 16, section 16.14.2). [TEST]
+
+**A page that stays at "Loading..." with an empty console.** The fault can be in the browser. The library of the page runtime hides its errors, but you can turn them on (chapter 16, section 16.14.2). [TEST AD2027]
 
 **Test a handled event.** Map a temporary button to it. [VID gIePb4VuGaY 24:05]
 
@@ -3185,6 +3351,61 @@ The body of the video's own script "Apply PAR filters" is still not a source. [U
 
 [GH] [SHARE]
 
+### 6.19.10 A clock that stops when the user leaves and opens a window at the end
+
+Tests PV110-T13 (scoped Fluent app) and PV110-T14 (update set in Global) both run this chain. [TEST]
+
+1. Start: a client script calls an include and passes `api` and `helpers`. The include writes the end time to one JSON state parameter and starts one timer (section 6.6.5).
+2. Each step: the timer callback calls `api.setState` with a function. The function works out the seconds that are left and plans the next timer.
+3. Leaving and returning: the page property `screen` and a handler on `MACROPONENT_PROPERTY_CHANGED` (section 6.9.2). On a leave the script saves the milliseconds that are left. On a return it makes a new end time from them.
+4. The end: a timer sends the modal relay of the page with `api.emit` (section 6.11.4). PV110-T13 also saves the score with `api.data.<id>.execute()`.
+
+One window opened for each game, and it showed the right points. A second run of PV110-T13 found one case that went wrong. Play again closed the window and set the points to 0 in one run, and a next game with 0 points showed the old number in the window. With `preserveState` `true` in the request that opens the window, the points were right in each game (test PV110-PROBE; chapter 7, section 7.14.5). [TEST]
+
+### 6.19.11 Letter keys for the whole page
+
+A page shortcut needs Alt, Ctrl or Cmd (chapter 11, section 11.16.7). Test PONDLIGHT hears W, A, S, D and the space bar in another way: an Input URL in a hidden Container that has the focus. [TEST PONDLIGHT]
+
+1. The node. The label says which keys work:
+
+```json
+{"definition": {"id": "b14f0ac8bb74ad073bee48ebdc206756", "type": "MACROPONENT"},
+ "elementId": "key_pad",
+ "propertyValues": {
+   "label": {"type": "TRANSLATION_LITERAL", "value": {"code": null, "comment": "",
+     "message": "Steer with W A S D. The space bar lets go of a light."}},
+   "manageInvalid": {"type": "JSON_LITERAL", "value": true}, "invalid": {"type": "JSON_LITERAL", "value": false},
+   "manageValue": {"type": "JSON_LITERAL", "value": true}, "value": {"type": "JSON_LITERAL", "value": ""}}}
+```
+
+2. The `styles` of the Container around it. Do not use `display: none`:
+
+```json
+{"default": {"position": "absolute", "top": "0", "left": "0", "width": "1px", "height": "1px",
+  "overflow": "hidden", "pointer-events": "none", "opacity": "0"}}
+```
+
+3. The node maps `sn_input.NOW_INPUT_URL#INPUT` to a client script. The letter is in `event.payload.data`. The space bar gives one space. A delete gives no letter:
+
+```js
+const key = String(event.payload?.data ?? '').toLowerCase();
+```
+
+4. The page asks for the focus after "Page ready". The game does it 300 ms after the event, and the keys then work with no click first.
+5. **Each press on another component takes the focus away.** The space bar then presses that button. So every script that serves a button gives the focus back:
+
+```js
+helpers.timing.setTimeout(() => helpers.focus('key_pad'), 100);
+```
+
+**Do not empty the field from outside.** [TEST AD2027] When `value` changes from outside, the field shows the new value and loses the focus. The same happens when `value` is set to the text that was typed. Setting `''` does nothing when `value` was `''` already, so the typed text stays. For a field that stays in view, leave the letters in it and give them the colour of the ground. Focus and `INPUT` events then go on:
+
+```json
+{"default": {"--now-input--color": "17, 17, 17"}}
+```
+
+Leave step 5 out after a tap with a finger, because the keyboard of a phone may open. No phone was tried. [UNSURE] Enter and Escape make the field lose the focus, and arrow keys send no letter. A Grouped button hears arrow keys while it has the focus. [PDI] A held key most likely sends its letter again and again. If you store the presses, drop those that change nothing. [UNSURE]
+
 ## 6.20 Points a transpiler must get right
 
 - A `CLIENT_SCRIPT` target needs a `sys_ux_client_script` row whose `macroponent` is the page. [PDI]
@@ -3195,6 +3416,12 @@ The body of the video's own script "Apply PAR filters" is still not a source. [U
 - A shell handler needs the four parts of section 6.12.2. Platform pages also use a direct target in `internal_event_mappings` (section 6.12.6). [GH] [PDI]
 - A handled event needs a `sys_ux_event` row, an entry in `handled_events` and a key in `internal_event_mappings`. [GH]
 - A generated client script must set a new object or array in `api.setState`, never the old one changed in place. The same object gives no new render (test UIBW-19, section 6.2). [TEST]
+- A generated timer callback must use the function form of `api.setState`, and that function has no side effects (tests OPS-1 and PV110-T13, section 6.5.2). [TEST]
+- A page that must know when the user leaves needs the property `screen` and a state that keeps the last `isActive` (test OPS-1, section 6.9.2). [TEST]
+- Set and clear the unsaved mark from the same event of the page (test OPS-1, section 6.11.9). [TEST]
+- Write one macroponent, one screen and one route for each parent of a sub-page (test OPS-1, section 6.11.7). [TEST]
+- Write no `'use strict'` in an include that takes `{ imports }`, and name every include of a chain in the client script (sections 6.7.3 and 6.7.4). [TEST PONDLIGHT]
+- A page that hears letter keys gives the focus back after each press on another component (section 6.19.11). [TEST PONDLIGHT]
 - Emoji are safe in script text and in state values. A 4-byte emoji, one with a variation selector and a joined family emoji survived the Table API write, the editor stage, the runtime and `api.setState` (test UIBW-09). [TEST] A Save in UI Builder with an emoji was not run.
 - The target event of a `sys_ux_addon_event_mapping` row must be in `handled_events` of the parent page. [GH]
 - `api.emit` needs the event in `dispatched_events`. [DOC] One platform script does not fit this rule (section 6.12.6). [UNSURE]
@@ -3211,16 +3438,17 @@ Open points, all [UNSURE]:
 - Which form of a translatable alert `content` in a stored payload survives a UI Builder Save.
 - Closed for UI Builder 30.1.12 [TEST]: the handler accepts both alert item shapes, `status`/`content` and `type`/`message` (test UIBT-144, section 6.11.5). Other releases are not tested.
 - Closed [PDI]: `TransformApiHelpers` has one member, `translateSync` (read-only case UIBT-145, section 6.5.8).
-- Closed by a code read [PDI]: the contracts of `helpers.writeText`, `helpers.copyUrlToClipboard`, `helpers.getCurrentExperienceUrl`, `helpers.hasRole` and `helpers.focus` (section 6.6.7). No call was run.
+- Closed by a code read [PDI]: the contracts of `helpers.writeText`, `helpers.copyUrlToClipboard`, `helpers.getCurrentExperienceUrl`, `helpers.hasRole` and `helpers.focus` (section 6.6.7). `helpers.focus` was run in tests OPS-1 and PONDLIGHT and works (section 6.11.8). [TEST] The other calls were not run.
 - Whether `helpers.translateSync` really fails in a client script, as the code says (section 6.5.8).
 - Whether `passiveNavigation` inside the third argument of `helpers.navigate.to` has an effect. The code says no (section 6.6.1).
 - The use of `target=preset` and `target=controller_preset` on client scripts beyond the 10 `preset` rows seen.
 - The content of `sys_ux_macroponent.interactions` and `state_persistence_config` when filled.
 - How a relay event reaches the shell when the variant has an empty `event_mappings` field (section 6.12.6). Test UIBT-34 answered a part: a direct target to the shell event works with an empty field. [TEST]
-- Whether `api.emit` can fire a handled event of the page by its short name (section 6.12.6).
+- Closed [TEST]: `api.emit` cannot fire a handled event of the page by its short name. It needs the full `event_name` (test UIBT-110, section 6.12.6).
 - The transform script name `<elementId>/<queryId>/<property>` at a custom breakpoint. Test B1-13 answered the default case: the builder writes `<elementId>/now_default/<property>`. [TEST]
 - Where the builder stores "Open in new tab" of "Open page or URL" (section 6.11.13).
-- What the "Screen is dirty" check box writes.
+- Closed [TEST]: the "Screen is dirty" check box writes `"isDirty": true` (test UIBS-41, section 6.11.9).
+- Whether a sub-page loads in a modal through the relay with the four viewport keys, or through a load request before the open event (section 6.11.4).
 - Closed for `admin` [TEST]: a scoped app can import a platform include that is `package_private` (test UIBT-120, section 6.3.11). For a user without the admin role the cross-scope pages open (test UIBT-200). The include buttons were not clicked. [UNSURE]
 - Where the platform stores a tracked event. `sys_uxa_event` stayed at 0 rows after test UIBT-144.
 

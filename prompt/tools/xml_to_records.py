@@ -17,6 +17,7 @@ writer hints (sys_name, target_name, table_field, translated); this is the short
 Prints the scope of the set, for the --scope options of to_update_set.py.
 """
 import argparse, json, os, sys
+sys.dont_write_bytecode = True  # leave no __pycache__ in the prompt folder
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uiblib as U
 

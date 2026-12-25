@@ -1,0 +1,1152 @@
+[
+ {
+  "table": "sys_ux_macroponent",
+  "sys_id": "f8e790aaf86da40691cf5f9b82333664",
+  "fields": {
+   "name": "home",
+   "category": "page",
+   "extends": "19be392623033300f4b4c50947bf65ba",
+   "schema_version": "1.0.0",
+   "props": [
+    {
+     "name": "screen",
+     "label": "screen",
+     "description": null,
+     "readOnly": false,
+     "fieldType": "json",
+     "mandatory": false,
+     "defaultValue": null,
+     "valueType": "string",
+     "typeMetadata": null,
+     "selectable": false
+    }
+   ],
+   "bundles": [],
+   "data": [
+    {
+     "definition": {
+      "id": "b997a84053021010cbc2ddeeff7b1228",
+      "type": "COMPOSITE"
+     },
+     "elementId": "look_up_records_1",
+     "elementLabel": "Look Up Records 1",
+     "eventMappings": [],
+     "inputValues": {
+      "encodedQuery": {
+       "type": "JSON_LITERAL",
+       "value": "active=true"
+      },
+      "limit": {
+       "type": "JSON_LITERAL",
+       "value": "10"
+      },
+      "offset": {
+       "type": "JSON_LITERAL",
+       "value": null
+      },
+      "orderBy": {
+       "type": "JSON_LITERAL",
+       "value": "sys_updated_on"
+      },
+      "queryCategory": {
+       "type": "JSON_LITERAL",
+       "value": ""
+      },
+      "returnFieldMetadata": {
+       "type": "JSON_LITERAL",
+       "value": false
+      },
+      "returnFields": {
+       "type": "JSON_LITERAL",
+       "value": "number,short_description"
+      },
+      "sortType": {
+       "type": "JSON_LITERAL",
+       "value": "desc"
+      },
+      "table": {
+       "type": "JSON_LITERAL",
+       "value": "incident"
+      }
+     },
+     "readEvaluationMode": "EAGER"
+    },
+    {
+     "definition": {
+      "id": "5865e308432021105571609dc7b8f23b",
+      "type": "CONTROLLER"
+     },
+     "elementId": "list_ctrl",
+     "elementLabel": "List controller",
+     "eventMappings": [],
+     "inputValues": {},
+     "readEvaluationMode": "EAGER"
+    }
+   ],
+   "state_properties": [
+    {
+     "description": null,
+     "fieldType": "number",
+     "initialValue": {
+      "type": "JSON_LITERAL",
+      "value": 0
+     },
+     "label": "count",
+     "name": "count",
+     "shape": "",
+     "valueType": "number"
+    },
+    {
+     "description": null,
+     "fieldType": "number",
+     "initialValue": {
+      "type": "JSON_LITERAL",
+      "value": 0
+     },
+     "label": "timer",
+     "name": "timer",
+     "shape": "",
+     "valueType": "number"
+    },
+    {
+     "description": null,
+     "fieldType": "json",
+     "initialValue": {
+      "type": "JSON_LITERAL",
+      "value": {
+       "name": "Desk"
+      }
+     },
+     "label": "place",
+     "name": "place",
+     "shape": "",
+     "valueType": "json"
+    },
+    {
+     "description": null,
+     "fieldType": "string",
+     "initialValue": {
+      "type": "JSON_LITERAL",
+      "value": ""
+     },
+     "label": "subject",
+     "name": "subject",
+     "shape": "",
+     "valueType": "string"
+    },
+    {
+     "description": null,
+     "fieldType": "string",
+     "initialValue": {
+      "type": "JSON_LITERAL",
+      "value": ""
+     },
+     "label": "details",
+     "name": "details",
+     "shape": "",
+     "valueType": "string"
+    }
+   ],
+   "internal_event_mappings": {
+    "MACROPONENT_PROPERTY_CHANGED": [
+     {
+      "broker": null,
+      "clientScript": {
+       "payload": {
+        "type": "JSON_LITERAL",
+        "value": {}
+       },
+       "sysId": "98bef2257d9bfe2b17add2577795a6e1"
+      },
+      "conditional": null,
+      "declarativeAction": null,
+      "event": null,
+      "operation": null,
+      "targetId": "page_changed_1",
+      "type": "CLIENT_SCRIPT"
+     }
+    ]
+   },
+   "keyboard_shortcuts": {
+    "fa261c97cd36a2b1ada452624791ec89": [
+     {
+      "broker": null,
+      "clientScript": {
+       "payload": {
+        "type": "JSON_LITERAL",
+        "value": {}
+       },
+       "sysId": "f2fe131566d15351fc3a02ef9d4053c3"
+      },
+      "conditional": null,
+      "declarativeAction": null,
+      "event": null,
+      "operation": null,
+      "targetId": "page_shortcut_1",
+      "type": "CLIENT_SCRIPT"
+     }
+    ]
+   },
+   "style_config": {},
+   "required_translations": [
+    {
+     "message": "Start",
+     "comment": ""
+    },
+    {
+     "message": "Notes",
+     "comment": ""
+    },
+    {
+     "message": "Subject",
+     "comment": ""
+    },
+    {
+     "message": "Details",
+     "comment": ""
+    }
+   ],
+   "form_factors": {
+    "custom_ff_1": {
+     "max-width": 640,
+     "reference": "macroponent"
+    }
+   },
+   "composition": [
+    {
+     "definition": {
+      "id": "d356d14b6e293a3020a244b63d278d8f",
+      "type": "MACROPONENT"
+     },
+     "elementId": "row",
+     "elementLabel": "Row",
+     "eventMappings": [],
+     "isHidden": {
+      "type": "JSON_LITERAL",
+      "value": null
+     },
+     "preset": null,
+     "propertyValues": {},
+     "slot": null,
+     "styles": {
+      "default": {
+       "padding": "8px"
+      }
+     },
+     "overrides": {
+      "composition": [
+       {
+        "definition": {
+         "id": "1f6e0643eca7a637e36bd7833549ec9e",
+         "type": "MACROPONENT"
+        },
+        "elementId": "title",
+        "elementLabel": "Title",
+        "eventMappings": [],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": {
+         "id": "3f0eebf9d2ce5679a4f9314ecabc80fd"
+        },
+        "propertyValues": {
+         "level": {
+          "type": "JSON_LITERAL",
+          "value": "1"
+         },
+         "size": {
+          "type": "CLIENT_RESPONSIVE_QUERY",
+          "value": {
+           "default": {
+            "type": "JSON_LITERAL",
+            "value": "md"
+           },
+           "queries": [
+            {
+             "queryId": "custom_ff_1",
+             "value": {
+              "type": "JSON_LITERAL",
+              "value": "sm"
+             }
+            }
+           ]
+          }
+         },
+         "label": {
+          "type": "CLIENT_TRANSFORM",
+          "transform": {
+           "operator": "CONCAT",
+           "operands": {
+            "type": "LIST_CONTAINER",
+            "container": [
+             {
+              "type": "JSON_LITERAL",
+              "value": "Newest: "
+             },
+             {
+              "type": "DATA_OUTPUT_BINDING",
+              "binding": {
+               "address": [
+                "look_up_records_1",
+                "results",
+                0,
+                "number",
+                "displayValue"
+               ]
+              }
+             },
+             {
+              "type": "JSON_LITERAL",
+              "value": ", place "
+             },
+             {
+              "type": "STATE_BINDING",
+              "binding": {
+               "address": [
+                "place",
+                "name"
+               ]
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        "slot": null,
+        "styles": null
+       },
+       {
+        "definition": {
+         "id": "d37ce8abca89d02905fed903c8e34d8e",
+         "type": "MACROPONENT"
+        },
+        "elementId": "start",
+        "elementLabel": "Start",
+        "eventMappings": [
+         {
+          "eventMappingId": "start_clicked",
+          "isConfiguration": false,
+          "offRowStorageId": null,
+          "sourceEventApiName": "sn_button.NOW_BUTTON#CLICKED",
+          "sourceEventCorrelationId": null,
+          "sourceEventDefinition": {
+           "apiName": "sn_button.NOW_BUTTON#CLICKED",
+           "id": null,
+           "type": "UXEVENT"
+          },
+          "sourceEventSysId": null,
+          "targets": [
+           {
+            "broker": null,
+            "clientScript": {
+             "payload": {
+              "type": "JSON_LITERAL",
+              "value": {}
+             },
+             "sysId": "f2fe131566d15351fc3a02ef9d4053c3"
+            },
+            "conditional": null,
+            "declarativeAction": null,
+            "event": null,
+            "operation": null,
+            "targetId": "start_clicked_1",
+            "type": "CLIENT_SCRIPT"
+           }
+          ]
+         }
+        ],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": null,
+        "propertyValues": {
+         "label": {
+          "type": "TRANSLATION_LITERAL",
+          "value": {
+           "code": null,
+           "comment": "",
+           "message": "Start"
+          }
+         }
+        },
+        "slot": null,
+        "styles": null
+       },
+       {
+        "definition": {
+         "id": "4335ba6dca80378f7ba7a67cd6667bec",
+         "type": "MACROPONENT"
+        },
+        "elementId": "hint",
+        "elementLabel": "Hint",
+        "eventMappings": [],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": null,
+        "propertyValues": {
+         "tag": {
+          "type": "JSON_LITERAL",
+          "value": "p"
+         },
+         "text": {
+          "type": "TRANSLATION_LITERAL",
+          "value": {
+           "code": null,
+           "comment": "",
+           "message": "Start"
+          }
+         },
+         "css": {
+          "type": "JSON_LITERAL",
+          "value": "p { margin: 0; } @keyframes a { to { opacity: 0; } } :host { flex: 1; }"
+         }
+        },
+        "slot": null,
+        "styles": null
+       },
+       {
+        "definition": {
+         "id": "48058b886ca5dc3a5cb3f5de8bc2f40c",
+         "type": "MACROPONENT"
+        },
+        "elementId": "sound",
+        "elementLabel": "Sound",
+        "eventMappings": [
+         {
+          "eventMappingId": "sound_ended",
+          "isConfiguration": false,
+          "offRowStorageId": null,
+          "sourceEventApiName": "sn_audio_player.SN_AUDIO_PLAYER#ENDED",
+          "sourceEventCorrelationId": null,
+          "sourceEventDefinition": {
+           "apiName": "sn_audio_player.SN_AUDIO_PLAYER#ENDED",
+           "id": null,
+           "type": "UXEVENT"
+          },
+          "sourceEventSysId": null,
+          "targets": [
+           {
+            "broker": null,
+            "clientScript": {
+             "payload": {
+              "type": "JSON_LITERAL",
+              "value": {}
+             },
+             "sysId": "98bef2257d9bfe2b17add2577795a6e1"
+            },
+            "conditional": null,
+            "declarativeAction": null,
+            "event": null,
+            "operation": null,
+            "targetId": "sound_ended_1",
+            "type": "CLIENT_SCRIPT"
+           }
+          ]
+         }
+        ],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": null,
+        "propertyValues": {
+         "sources": {
+          "type": "JSON_LITERAL",
+          "value": [
+           "data:audio/wav;base64,UklGRg=="
+          ]
+         },
+         "autoplay": {
+          "type": "JSON_LITERAL",
+          "value": true
+         }
+        },
+        "slot": null,
+        "styles": null
+       },
+       {
+        "definition": {
+         "id": "bb0f92e8d7eff1590624bfe69d316f23",
+         "type": "MACROPONENT"
+        },
+        "elementId": "subject",
+        "elementLabel": "Subject",
+        "eventMappings": [
+         {
+          "eventMappingId": "subject_value_set",
+          "isConfiguration": false,
+          "offRowStorageId": null,
+          "sourceEventApiName": "sn_input.NOW_INPUT#VALUE_SET",
+          "sourceEventCorrelationId": null,
+          "sourceEventDefinition": {
+           "apiName": "sn_input.NOW_INPUT#VALUE_SET",
+           "id": null,
+           "type": "UXEVENT"
+          },
+          "sourceEventSysId": null,
+          "targets": [
+           {
+            "broker": null,
+            "clientScript": null,
+            "conditional": null,
+            "declarativeAction": null,
+            "operation": null,
+            "targetId": "subject_value_set_1",
+            "type": "EVENT",
+            "event": {
+             "apiName": "sn_uxf.MACROPONENT_STATE_UPDATE_REQUESTED",
+             "sysId": "32408b42ff7a10109046e490703bf176",
+             "payload": {
+              "type": "MAP_CONTAINER",
+              "container": {
+               "propName": {
+                "type": "JSON_LITERAL",
+                "value": "subject"
+               },
+               "value": {
+                "type": "EVENT_PAYLOAD_BINDING",
+                "binding": {
+                 "address": [
+                  "value"
+                 ]
+                }
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        ],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": null,
+        "propertyValues": {
+         "label": {
+          "type": "TRANSLATION_LITERAL",
+          "value": {
+           "code": null,
+           "comment": "",
+           "message": "Subject"
+          }
+         },
+         "required": {
+          "type": "JSON_LITERAL",
+          "value": true
+         },
+         "manageInvalid": {
+          "type": "JSON_LITERAL",
+          "value": true
+         },
+         "invalid": {
+          "type": "JSON_LITERAL",
+          "value": false
+         },
+         "value": {
+          "type": "STATE_BINDING",
+          "binding": {
+           "address": [
+            "subject"
+           ]
+          }
+         }
+        },
+        "slot": null,
+        "styles": null
+       },
+       {
+        "definition": {
+         "id": "d667a5e769598b2e5c6e92ebe73394f6",
+         "type": "MACROPONENT"
+        },
+        "elementId": "details",
+        "elementLabel": "Details",
+        "eventMappings": [
+         {
+          "eventMappingId": "details_value_set",
+          "isConfiguration": false,
+          "offRowStorageId": null,
+          "sourceEventApiName": "sn_textarea.NOW_TEXTAREA#VALUE_SET",
+          "sourceEventCorrelationId": null,
+          "sourceEventDefinition": {
+           "apiName": "sn_textarea.NOW_TEXTAREA#VALUE_SET",
+           "id": null,
+           "type": "UXEVENT"
+          },
+          "sourceEventSysId": null,
+          "targets": [
+           {
+            "broker": null,
+            "clientScript": null,
+            "conditional": null,
+            "declarativeAction": null,
+            "operation": null,
+            "targetId": "details_value_set_1",
+            "type": "EVENT",
+            "event": {
+             "apiName": "sn_uxf.MACROPONENT_STATE_UPDATE_REQUESTED",
+             "sysId": "32408b42ff7a10109046e490703bf176",
+             "payload": {
+              "type": "MAP_CONTAINER",
+              "container": {
+               "propName": {
+                "type": "JSON_LITERAL",
+                "value": "details"
+               },
+               "value": {
+                "type": "EVENT_PAYLOAD_BINDING",
+                "binding": {
+                 "address": [
+                  "value"
+                 ]
+                }
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        ],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": null,
+        "propertyValues": {
+         "label": {
+          "type": "TRANSLATION_LITERAL",
+          "value": {
+           "code": null,
+           "comment": "",
+           "message": "Details"
+          }
+         },
+         "required": {
+          "type": "JSON_LITERAL",
+          "value": true
+         },
+         "manageInvalid": {
+          "type": "JSON_LITERAL",
+          "value": true
+         },
+         "invalid": {
+          "type": "JSON_LITERAL",
+          "value": false
+         },
+         "value": {
+          "type": "STATE_BINDING",
+          "binding": {
+           "address": [
+            "details"
+           ]
+          }
+         }
+        },
+        "slot": null,
+        "styles": null
+       }
+      ],
+      "layout": {
+       "default": {
+        "children": null,
+        "items": [
+         {
+          "element_id": "title",
+          "styles": {}
+         },
+         {
+          "element_id": "start",
+          "styles": {}
+         },
+         {
+          "element_id": "hint",
+          "styles": {}
+         },
+         {
+          "element_id": "sound",
+          "styles": {}
+         },
+         {
+          "element_id": "subject",
+          "styles": {}
+         },
+         {
+          "element_id": "details",
+          "styles": {}
+         }
+        ],
+        "root": null,
+        "rules": null,
+        "styles": {
+         "flex-direction": "row",
+         "gap": "16px",
+         "align-items": "center"
+        },
+        "type": "flex"
+       },
+       "version": "3.1.0"
+      }
+     }
+    },
+    {
+     "definition": {
+      "id": "9c14401e25035251d5ea66326d73bdfb",
+      "type": "MACROPONENT"
+     },
+     "elementId": "menu",
+     "elementLabel": "Menu",
+     "eventMappings": [],
+     "isHidden": {
+      "type": "JSON_LITERAL",
+      "value": null
+     },
+     "preset": {
+      "id": "259c0fea9323ce154fa0d7f25995808e",
+      "controllerElementId": "list_ctrl"
+     },
+     "propertyValues": {},
+     "slot": null,
+     "styles": null
+    },
+    {
+     "definition": {
+      "id": "d356d14b6e293a3020a244b63d278d8f",
+      "type": "MACROPONENT"
+     },
+     "elementId": "dock_1",
+     "elementLabel": "Dock 1",
+     "eventMappings": [],
+     "isHidden": {
+      "type": "JSON_LITERAL",
+      "value": null
+     },
+     "preset": null,
+     "propertyValues": {},
+     "slot": null,
+     "styles": null,
+     "hoistedContent": {
+      "id": "zoneThreeHoistTarget",
+      "position": "windowManager",
+      "type": "INJECTION_POINT_SOURCE"
+     },
+     "overrides": {
+      "composition": [
+       {
+        "definition": {
+         "id": "1f6e0643eca7a637e36bd7833549ec9e",
+         "type": "MACROPONENT"
+        },
+        "elementId": "dock_title",
+        "elementLabel": "Dock title",
+        "eventMappings": [],
+        "isHidden": {
+         "type": "JSON_LITERAL",
+         "value": null
+        },
+        "preset": null,
+        "propertyValues": {
+         "level": {
+          "type": "JSON_LITERAL",
+          "value": "2"
+         },
+         "label": {
+          "type": "TRANSLATION_LITERAL",
+          "value": {
+           "code": null,
+           "comment": "",
+           "message": "Notes"
+          }
+         }
+        },
+        "slot": null,
+        "styles": null
+       }
+      ],
+      "layout": {
+       "default": {
+        "children": null,
+        "items": [
+         {
+          "element_id": "dock_title",
+          "styles": {}
+         }
+        ],
+        "root": null,
+        "rules": null,
+        "styles": {
+         "flex-direction": "column"
+        },
+        "type": "flex"
+       },
+       "version": "3.1.0"
+      }
+     }
+    }
+   ],
+   "layout": {
+    "default": {
+     "children": null,
+     "items": [
+      {
+       "element_id": "row",
+       "styles": {}
+      },
+      {
+       "element_id": "menu",
+       "styles": {}
+      }
+     ],
+     "root": null,
+     "rules": null,
+     "styles": {
+      "flex-direction": "column"
+     },
+     "type": "flex"
+    },
+    "version": "3.1.0"
+   }
+  }
+ },
+ {
+  "table": "sys_ux_client_script",
+  "sys_id": "f2fe131566d15351fc3a02ef9d4053c3",
+  "fields": {
+   "name": "start",
+   "macroponent": "f8e790aaf86da40691cf5f9b82333664",
+   "type": "default",
+   "target": "macroponent",
+   "script_api_version": "2.0.0",
+   "required_translations": [],
+   "includes": "de1f09c242c323552a18c29c98de2ee8",
+   "script": "function handler({api, event, helpers, imports}) {\n    // no window.setTimeout and no document here: these words stand in a comment\n    imports['global.uibt_counter'](api, helpers).start();\n}\n"
+  }
+ },
+ {
+  "table": "sys_ux_client_script",
+  "sys_id": "98bef2257d9bfe2b17add2577795a6e1",
+  "fields": {
+   "name": "active",
+   "macroponent": "f8e790aaf86da40691cf5f9b82333664",
+   "type": "default",
+   "target": "macroponent",
+   "script_api_version": "2.0.0",
+   "required_translations": [],
+   "includes": "",
+   "script": "function handler({api, event, helpers, imports}) {\n    const { name, value } = event.payload || {};\n    if (name === 'screen' && value && value.isActive === false) helpers.timing.clearTimeout(api.state.timer);\n}\n"
+  }
+ },
+ {
+  "table": "sys_ux_client_script_include",
+  "sys_id": "de1f09c242c323552a18c29c98de2ee8",
+  "fields": {
+   "name": "uibt_counter",
+   "api_name": "global.uibt_counter",
+   "includes": "",
+   "script_api_version": "2.0.0",
+   "required_translations": [],
+   "script": "function include({ imports }, api, helpers) {\n    const fetch = () => { 'use strict'; return api.data.look_up_records_1.refresh(); };\n    const tick = () => {\n        api.setState('count', ({ currentValue }) => currentValue + 1);\n        if (/document.|'/.test(`${api.context.props.kind} fetch(`)) fetch();\n        api.setState('timer', () => helpers.timing.setTimeout(tick, 1000));\n    };\n    return { start: tick };\n}\n"
+  }
+ },
+ {
+  "table": "sys_ux_component_preset",
+  "sys_id": "3f0eebf9d2ce5679a4f9314ecabc80fd",
+  "fields": {
+   "name": "Title",
+   "component": "d37ce8abca89d02905fed903c8e34d8e",
+   "controller": "",
+   "allow_extended_component": "false"
+  }
+ },
+ {
+  "table": "sys_ux_macroponent",
+  "sys_id": "eb5e0cb8ad155c843bc5f3de6429258e",
+  "fields": {
+   "name": "part a",
+   "category": "page",
+   "extends": "19be392623033300f4b4c50947bf65ba",
+   "schema_version": "1.0.0",
+   "props": [],
+   "bundles": [],
+   "data": [],
+   "state_properties": [],
+   "internal_event_mappings": {},
+   "keyboard_shortcuts": {},
+   "style_config": {},
+   "required_translations": [],
+   "form_factors": {
+    "custom_ff_1": {
+     "max-width": 640,
+     "reference": "macroponent"
+    }
+   },
+   "composition": [
+    {
+     "definition": {
+      "id": "1f6e0643eca7a637e36bd7833549ec9e",
+      "type": "MACROPONENT"
+     },
+     "elementId": "part_title",
+     "elementLabel": "Part title",
+     "eventMappings": [],
+     "isHidden": {
+      "type": "JSON_LITERAL",
+      "value": null
+     },
+     "preset": null,
+     "propertyValues": {
+      "level": {
+       "type": "JSON_LITERAL",
+       "value": "2"
+      },
+      "label": {
+       "type": "JSON_LITERAL",
+       "value": "A"
+      }
+     },
+     "slot": null,
+     "styles": null
+    }
+   ],
+   "layout": {
+    "default": {
+     "children": null,
+     "items": [
+      {
+       "element_id": "part_title",
+       "styles": {}
+      }
+     ],
+     "root": null,
+     "rules": null,
+     "styles": {
+      "flex-direction": "column"
+     },
+     "type": "flex"
+    },
+    "version": "3.1.0"
+   }
+  }
+ },
+ {
+  "table": "sys_ux_macroponent",
+  "sys_id": "b57843fcc4399642641e804513e99384",
+  "fields": {
+   "name": "part b",
+   "category": "page",
+   "extends": "19be392623033300f4b4c50947bf65ba",
+   "schema_version": "1.0.0",
+   "props": [],
+   "bundles": [],
+   "data": [],
+   "state_properties": [],
+   "internal_event_mappings": {},
+   "keyboard_shortcuts": {},
+   "style_config": {},
+   "required_translations": [],
+   "form_factors": {
+    "custom_ff_1": {
+     "max-width": 640,
+     "reference": "macroponent"
+    }
+   },
+   "composition": [
+    {
+     "definition": {
+      "id": "1f6e0643eca7a637e36bd7833549ec9e",
+      "type": "MACROPONENT"
+     },
+     "elementId": "part_title",
+     "elementLabel": "Part title",
+     "eventMappings": [],
+     "isHidden": {
+      "type": "JSON_LITERAL",
+      "value": null
+     },
+     "preset": null,
+     "propertyValues": {
+      "level": {
+       "type": "JSON_LITERAL",
+       "value": "2"
+      },
+      "label": {
+       "type": "JSON_LITERAL",
+       "value": "B"
+      }
+     },
+     "slot": null,
+     "styles": null
+    }
+   ],
+   "layout": {
+    "default": {
+     "children": null,
+     "items": [
+      {
+       "element_id": "part_title",
+       "styles": {}
+      }
+     ],
+     "root": null,
+     "rules": null,
+     "styles": {
+      "flex-direction": "column"
+     },
+     "type": "flex"
+    },
+    "version": "3.1.0"
+   }
+  }
+ },
+ {
+  "table": "sys_ux_macroponent",
+  "sys_id": "1bcb3649d662036ce5a46eb1422923f7",
+  "fields": {
+   "name": "shared part",
+   "category": "page",
+   "extends": "19be392623033300f4b4c50947bf65ba",
+   "schema_version": "1.0.0",
+   "props": [],
+   "bundles": [],
+   "data": [],
+   "state_properties": [],
+   "internal_event_mappings": {},
+   "keyboard_shortcuts": {},
+   "style_config": {},
+   "required_translations": [],
+   "form_factors": {
+    "custom_ff_1": {
+     "max-width": 640,
+     "reference": "macroponent"
+    }
+   },
+   "composition": [
+    {
+     "definition": {
+      "id": "1f6e0643eca7a637e36bd7833549ec9e",
+      "type": "MACROPONENT"
+     },
+     "elementId": "part_title",
+     "elementLabel": "Part title",
+     "eventMappings": [],
+     "isHidden": {
+      "type": "JSON_LITERAL",
+      "value": null
+     },
+     "preset": null,
+     "propertyValues": {
+      "level": {
+       "type": "JSON_LITERAL",
+       "value": "2"
+      },
+      "label": {
+       "type": "JSON_LITERAL",
+       "value": "Shared"
+      }
+     },
+     "slot": null,
+     "styles": null
+    }
+   ],
+   "layout": {
+    "default": {
+     "children": null,
+     "items": [
+      {
+       "element_id": "part_title",
+       "styles": {}
+      }
+     ],
+     "root": null,
+     "rules": null,
+     "styles": {
+      "flex-direction": "column"
+     },
+     "type": "flex"
+    },
+    "version": "3.1.0"
+   }
+  }
+ },
+ {
+  "table": "sys_ux_macroponent",
+  "sys_id": "256ab53c961ae8ed1788b6bc605ccf5b",
+  "fields": {
+   "name": "Own controller",
+   "category": "controller",
+   "composition": [],
+   "layout": {},
+   "data": [],
+   "props": [],
+   "state_properties": [],
+   "internal_event_mappings": {}
+  }
+ },
+ {
+  "table": "sys_ux_screen",
+  "sys_id": "ba0877dae9c9bae50cb2810e7f4069a9",
+  "fields": {
+   "name": "home default",
+   "macroponent": "f8e790aaf86da40691cf5f9b82333664",
+   "screen_type": "f91b3668ccced4dcd8147adaeecea9e7",
+   "parent_macroponent": "c276387cc331101080d6d3658940ddd2",
+   "event_mappings": [],
+   "macroponent_config": {}
+  }
+ },
+ {
+  "table": "sys_ux_screen",
+  "sys_id": "979522db496b0010bba08e0df2223f0c",
+  "fields": {
+   "name": "part a default",
+   "macroponent": "eb5e0cb8ad155c843bc5f3de6429258e",
+   "screen_type": "b4064390ab460f647f16153d90cbf941",
+   "parent_macroponent": "f8e790aaf86da40691cf5f9b82333664",
+   "event_mappings": [],
+   "macroponent_config": {}
+  }
+ },
+ {
+  "table": "sys_ux_screen",
+  "sys_id": "65e5e043d49dc3d078895a7c60e22c2e",
+  "fields": {
+   "name": "part b default",
+   "macroponent": "b57843fcc4399642641e804513e99384",
+   "screen_type": "b4064390ab460f647f16153d90cbf941",
+   "parent_macroponent": "cf4416b3d8e4d92a90640bdec9ee1517",
+   "event_mappings": [],
+   "macroponent_config": {}
+  }
+ },
+ {
+  "table": "sys_ux_screen",
+  "sys_id": "f1034d94e4d50e4d008b8d5afc8badaa",
+  "fields": {
+   "name": "shared 1",
+   "macroponent": "1bcb3649d662036ce5a46eb1422923f7",
+   "screen_type": "ac6d130ef17089237cb2c51c55b9b520",
+   "parent_macroponent": "f8e790aaf86da40691cf5f9b82333664",
+   "event_mappings": [],
+   "macroponent_config": {}
+  }
+ },
+ {
+  "table": "sys_ux_screen",
+  "sys_id": "7d2e469879ffeeae8d820d5d9b5c319d",
+  "fields": {
+   "name": "shared 2",
+   "macroponent": "1bcb3649d662036ce5a46eb1422923f7",
+   "screen_type": "66c4f557e512daeafce16fe71287bb28",
+   "parent_macroponent": "cf4416b3d8e4d92a90640bdec9ee1517",
+   "event_mappings": [],
+   "macroponent_config": {}
+  }
+ }
+]

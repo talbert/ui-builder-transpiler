@@ -26,7 +26,7 @@ But nothing in the SDK describes what is on a page. [SDK] The content of a page 
 
 `Record()` takes these five fields as plain strings. It does not check them and it does not help to write them. [SDK] [GH] So an author must know the JSON grammar by heart, or must use UI Builder.
 
-The planned transpiler fills this gap. A transpiler is a tool that turns one form of a program into another form. The planned UI Builder transpiler is a system prompt. The prompt lets a model read a page description in plain text. The model then writes the page JSON and the rows around it.
+The UI Builder transpiler fills this gap. A transpiler is a tool that turns one form of a program into another form. This one is a system prompt. Its first version is from 2026-11-28, and the current one is v1.10 (section 18.13.16). The prompt lets a model read a page description in plain text. The model then writes the page JSON and the rows around it.
 
 Chapters 4 to 8 give the JSON grammar in full. This chapter gives the rest of what a generator needs:
 
@@ -98,10 +98,15 @@ A reader must know how strong each rule is. This section says what this project 
 | UIBT test run | On 2026-11-27 we ran 51 generated test cases on the PDI, in five batches. Two more batches on 2026-11-28 brought the count to 58. Most went in through the Table API. Two went in as update set files. Four went in as a Fluent app. The backlog batches J, O, K and L of 2026-11-28 added 26 cases. So 84 cases have run. Batch K sent 14 more update set files. Test UIBT-226 of 2026-11-28 installed a third Fluent app five times and read the rows back. | Which JSON shapes and row sets work when a tool writes them. Section 18.13 has the result table. [TEST] |
 | Prompt v1.0 construct tests | On 2026-11-29 a model wrote 25 answers (tests T1 to T12, update set path and Fluent path) from the prompt alone. A tester applied each one on the PDI as written and ran checks I, Q, R and B; later N by impersonation. | Which rules of the prompt hold when a model follows them, and 28 facts that the earlier tests had missed. Section 18.13.13 has the result. [TEST] |
 | Prompt v1.1 reruns | On 2026-11-29 a model wrote again the 13 runs that had failed (tests T3 to T9), from prompt v1.1 alone, with new names (UIBM Q). Testers applied them on the PDI as written. | 12 of 13 passed; the one failure (T4 path C) and 7 new platform facts. Section 18.13.14 has the result. [TEST] |
+| Prompt v1.2 to v1.9 reruns | From 2026-11-29 to 2026-11-30 a model wrote the 12 construct tests again with each version, 26 to 29 runs each time. | 224 of 226 runs passed with no hand fix. The two failures are one fault in v1.8. Section 18.13.15 has the table. [TEST] |
+| Native game (test OPS-1) | On 2026-12-24 a whole browser game ran on the PDI: 16 UI Builder pages in one Fluent app, written with prompt v1.9 plus extra tools and tests. | Pages with clocks, scripts, sub-pages, charts, lists and two roles work together. The faults on the way became prompt v1.10. Section 18.13.16. [TEST] |
+| Two small games from the prompt alone (tests PV110-T13 and PV110-T14) | On 2026-12-24 a fresh model wrote one small game for the Fluent path and one for the update set path. It had only the first draft of prompt v1.10 and its tools. | Both ran at the first try with no hand fix. Section 18.13.16. [TEST] |
+| Prompt v1.10 full round (tests PV110-T1 to PV110-T13) | On 2026-12-24 a model wrote the 12 construct tests again, and the small game T13 a second time, 29 runs in all. | 26 passed with no hand fix. T4 is partial on both paths, and so is the second run of T13. Section 18.13.16. [TEST] |
+| Two more native games (tests PONDLIGHT and AD2027) | On 2026-12-24 two more games ran on the PDI, each as a scoped Fluent app: a page that moves all the time, and a board of 99 cards with windows. | What the stock components can do for sound, keys, shapes and speed, and new faults without a message. Section 18.13.17. [TEST PONDLIGHT] [TEST AD2027] |
 
 One fact matters more than the others. **This project has now imported generated update sets of `sys_ux_*` rows.** A hand-made page XML loads, opens in UI Builder and runs. [TEST] Section 18.2.1 gives the results. The import tests cover the smallest page only. A later test wrote set C through the Table API, and that page works too (section 18.6.3). [TEST] Test UIBT-23-XML then imported set C as an update set file. It works too. [TEST] The test run of 2026-11-27 added 51 test cases (section 18.13). [TEST]
 
-Two limits apply to every test result in this chapter. First, the import tests and the first run of UIBT-23 ran on UI Builder 30.0.31. The instance was updated to UI Builder 30.1.12 on 2026-11-27, and all later tests ran on that version. Second, only the user `admin` opened the generated pages in the runs of 2026-11-27. On 2026-11-28 users without the admin role opened five of them: "UIBM Gen C", "UIBM T23X", "UIBM T09", "UIBM T07" and "UIBM T27" (tests UIBT-09, UIBT-07 and UIBT-27). [TEST] On 2026-11-29 impersonated users without the admin role opened the six pages of the prompt v1.0 tests T10 and T12, in all four scope cases (Chapter 15, section 15.4.13). [TEST] For all other pages, access by such a user is still untested.
+Two limits apply to every test result in this chapter. First, the import tests and the first run of UIBT-23 ran on UI Builder 30.0.31. The instance was updated to UI Builder 30.1.12 on 2026-11-27, and all later tests ran on that version. Second, only the user `admin` opened the generated pages in the runs of 2026-11-27. On 2026-11-28 users without the admin role opened five of them: "UIBM Gen C", "UIBM T23X", "UIBM T09", "UIBM T07" and "UIBM T27" (tests UIBT-09, UIBT-07 and UIBT-27). [TEST] On 2026-11-29 impersonated users without the admin role opened the six pages of the prompt v1.0 tests T10 and T12, in all four scope cases (Chapter 15, section 15.4.13). [TEST] On 2026-12-24 a user with only the player role used the game of test OPS-1 (Chapter 15, section 15.4.14). [TEST] The small game PV110-T14 was played as `admin` only. PV110-T13 was also played by an impersonated user with only `itil` (`tests/prompt-v1.10/results-N.md`). [TEST] For all other pages, access by such a user is still untested.
 
 Many rules below still come from what the builder wrote, what real exports hold and what speakers showed. Section 18.13 lists the tests that are still open.
 
@@ -584,7 +589,7 @@ A value with type `string` in place of `json` did not render for `chrome_toolbar
 
 Test UIBT-10 changed the values of `chrome_header` and `chrome_footer`. The changed values act on portal shells only. On Portal App Shell (Deprecated) the search box, the user menu items and the footer rendered. Under Workspace App Shell nothing visible changed. [TEST] The insert filled `sys_ux_page_property.required_translations` from the labels of the form `{"translatable":true,"message":...}`. [TEST]
 
-**What set A does not give.** The experience has no page. On UI Builder 30.1.12 its URL redirects to the landing path and shows "Page not found" (tests UIBT-01 and UIBT-03). [TEST] The text "No content available." is what an empty page shows. A page is empty when its route exists and its `composition` is empty or `[]` (test UIBT-04). [TEST] The experience is not in the Workspaces menu, because that needs a `sys_ux_registry_m2m_category` row. [VID Y8gfGxmj-zM 10:34] The create dialog does not make that row. [TEST] A user may also need to log in again before the menu shows a new entry. [VID rYC-uvFaa_8 32:43] Test UIBT-11 saw it. [TEST] The test wrote the one row. The Workspaces menu of the running session did not list the experience, also 6 hours later. A new session listed it, and no row was changed. So the one `sys_ux_registry_m2m_category` row is enough. Test UIBT-143 saw another result: a new row showed after one page reload in the running session, twice. [TEST] So a reload was enough in one test and not in another. The cause is not known. [UNSURE] The menu also filters by route access: a user with fewer roles saw fewer workspaces. A cache flush for a running session is not tested. [UNSURE]
+**What set A does not give.** The experience has no page. On UI Builder 30.1.12 its URL redirects to the landing path and shows "Page not found" (tests UIBT-01 and UIBT-03). [TEST] The text "No content available." is what an empty page shows. A page is empty when its route exists and its `composition` is empty or `[]` (test UIBT-04). [TEST] The experience is not in the Workspaces menu, because that needs a `sys_ux_registry_m2m_category` row. [VID Y8gfGxmj-zM 10:34] The create dialog does not make that row. [TEST] A user may also need to log in again before the menu shows a new entry. [VID rYC-uvFaa_8 32:43] Test UIBT-11 saw it. [TEST] The test wrote the one row. The Workspaces menu of the running session did not list the experience, also 6 hours later. A new session listed it, and no row was changed. So the one `sys_ux_registry_m2m_category` row is enough. Test UIBT-143 saw another result: a new row showed after one page reload in the running session, twice. [TEST] So a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known. [UNSURE] The menu also filters by route access: a user with fewer roles saw fewer workspaces. A cache flush for a running session is not tested. [UNSURE]
 
 Tests UIBT-01 and UIBT-03 wrote set A through the Table API, in Global and in the named global app. The rows equal the rows that UI Builder made, apart from names and ids. UI Builder opens both experiences. [TEST]
 
@@ -728,6 +733,7 @@ The repository does not say which choice the author made in the create dialog. S
 Our test wrote `label` as a `JSON_LITERAL` with an empty string. [TEST] `Workspace()` and most Share screens write it as a `TRANSLATION_LITERAL` with `{"code":null,"comment":"","message":""}`. [SDK] [SHARE] Both forms exist on working pages.
 
 Note the two different values of `disable_auto_reflow`. The screen has `true` and the macroponent has `false`. [TEST] Test UIBS-03 confirmed this for a page made with "Build responsive". A page made with "Build without responsive" has `false` on the screen too. So the screen field stores the answer to the responsive question, together with `form_factors` and `layout.version`. [TEST]
+When the page has a modal that must keep its rows on a phone, write `true` on the macroponent too (chapter 7, section 7.6.8). [TEST AD2027]
 
 **Row 5: `sys_uib_screen_test_values`**
 
@@ -2005,7 +2011,7 @@ Required route parameters follow as path parts: `/now/sow/record/<table>/<sysId>
 - A specific ACL `now.<path>.*` wins over `*`. With the pair, the user needs a role of the pair. `canvas_user` alone is then not enough.
 - No base role is needed for the shell. A user with only a custom role gets the Polaris header and the page.
 - `admin` opens every page.
-- A refusal is HTTP 200. The title is "Access Denied | (experience name) | ServiceNow". The content area shows "Security constraints prevent access to requested page". The HTML still holds the sys_id of the page macroponent.
+- A refusal is HTTP 200. The title is "Access Denied | (experience name) | ServiceNow". The content area shows "Security constraints prevent access to requested page". A page in the Portal App Shell shows a 403 line in its place (Chapter 15, section 15.4.9). The HTML still holds the sys_id of the page macroponent.
 - A custom role can travel in the same update set. The `sys_update_xml.type` of a `sys_user_role` row is "Role".
 
 That test used a Global experience. Tests UIBT-106 and UIBT-112 opened pages of every scope case with real logins of test users (batch N). [TEST]
@@ -2299,7 +2305,7 @@ A transpiler can write rows in three ways. The platform does different work on e
 | `sys_metadata_link.payload` | A commit of a link row with a payload creates the wrapped data row (test UIBT-131) | Left empty. The platform builds no snapshot on a plain insert (test UIBT-131). | An install of a link row with a payload creates the wrapped data row, as a commit does (test UIBT-226). [TEST] |
 | "Disallow >1 page registries per UX App" and "Check base url path depth" | **Do not run** (test UIBT-201). A second registry for one app config is stored, and both paths open the same app config, each with its own title. A path of 3 parts is stored, and the experience gives "Page not found". [TEST] | Run: HTTP 403 (test UIBT-138) | **Do not run** (test UIBT-226). A second registry for one app config was stored. A path of 4 parts was stored. [TEST] Which experience the URL opens needs a browser. [UNSURE] |
 | `order`, `variant` and `table` of a new `sys_ux_m2m_action_layout_item` row | Stay as written (test UIBT-114 wrote the row) | **Overwritten** with the values of the layout item and the layout (tests B1-18 and UIBT-126) | Stay as written (test UIBT-226). `display_type` stays empty. [TEST] |
-| `use_layout_items_only` of a new `sys_ux_form_action_layout` | Not tested [UNSURE] | Stored as `true`, whatever is sent. The platform adds link rows for stock items: 5 for `task`, 8 for `incident` (tests UIBT-56 and UIBT-126). | Stays as written: `false` stays `false`. The install adds no link rows for stock items. `specificity` of the layout is not computed (test UIBT-226). [TEST] |
+| `use_layout_items_only` of a new `sys_ux_form_action_layout` | Stays as written: `false` stays `false` (test PV110-T8). [TEST] | Stored as `true`, whatever is sent. The platform adds link rows for stock items: 5 for `task`, 8 for `incident` (tests UIBT-56 and UIBT-126). | Stays as written: `false` stays `false`. The install adds no link rows for stock items. `specificity` of the layout is not computed (test UIBT-226). [TEST] |
 | `sys_update_name` of the record | Computed as `<table>_<sys_id>` when the payload has none. A payload value is stored as written (test UIBT-105). | Set by the platform | The build writes `<table>_<sys_id>` into every file, and the instance stores it (test UIBT-226). [TEST] |
 | `sys_domain_path` with no element in the payload | `/` is stored, also on `sys_ux_page_property`, whose dictionary default is `global` (test UIBT-104) | The platform applied its defaults (section 18.6.3) | `/`, also on `sys_ux_page_property` (test UIBT-226). The same as a commit. [TEST] |
 | Text of JSON fields | Stays as written | Stored again with sorted keys and an indent of four | Stays as written (tests UIBT-80 and UIBT-226) |
@@ -2334,7 +2340,7 @@ A transpiler can write rows in three ways. The platform does different work on e
 - Whether a form and UI Builder treat the include with `sys_policy` = `read` as read-only.
 - Whether the declarative action works without payload field rows and a mapping row on this path.
 - Whether the install default or the script action sets `decision_type`. A read within 5 seconds of an install would split them.
-- The Table API cells of "Enforce unique URL path", `NaN` and the group row. The update set cells of the two guard rules and of `use_layout_items_only`. The "Not compared" cells.
+- The Table API cells of "Enforce unique URL path", `NaN` and the group row. The update set cells of the two guard rules. The "Not compared" cells.
 
 Seven rules follow for a transpiler.
 
@@ -2920,6 +2926,48 @@ Items 138 to 147 come from the construct tests of prompt v1.0 on 2026-11-29 (sec
 148. **Code outside `function handler` in a client script.** A helper function declared before `handler` makes the whole script do nothing, with no error; the next target of the same mapping still runs (prompt v1.1 rerun T4/C, `tests/prompt-v1.1/T4/C/result.md`). [TEST]
 149. **The route name in the editor URL.** `/now/builder/ui/edit/experience/<registry>/<route name>/<screen>` goes to the experience overview or hangs on "Loading..."; the middle part must be the `sys_ux_app_route` sys_id (all 13 prompt v1.1 reruns). [TEST]
 
+Items 150 to 163 come from the native game of test OPS-1 on 2026-12-24 (section 18.13.16). Most of them give no error message. [TEST]
+
+150. **A responsive value with no `value` key.** A `CLIENT_RESPONSIVE_QUERY` with `default` and `queries` directly beside `type` makes the whole page white. The browser console is empty. The trace is a `NullPointerException` with the name `UxValueTransformers` in `syslog` (Chapter 4, section 4.3.5). [TEST]
+151. **One sub-page under two parent pages.** The second parent shows "No content available." (Chapter 4, section 4.14.1). [TEST]
+152. **A choice column from `ChoiceColumn()` with no `dropdown`.** Lists, forms and charts show the value, not the label (Chapter 13, section 13.10.5). [TEST]
+153. **Attachment rows as `Record()` calls.** The build drops them (Chapter 13, section 13.10.5). [TEST]
+154. **Two form action rows with an empty `ui_action` as `Record()` calls.** The build stops with a duplicate error (Chapter 13, section 13.9.2). [TEST]
+155. **A `Role` object in a text field of `Record()`.** The field holds `[object Object]` (Chapter 13, section 13.10.1). [TEST]
+156. **`api.state` in a timer.** It holds the old value: 720 of 720 cases (Chapter 6, section 6.5.2). [TEST]
+157. **A page that the user left.** It keeps running in the shell, and its timers go on. [TEST] `MACROPONENT_READY` does not come again (code read, Chapter 6, section 6.9.2). [PDI]
+158. **The shell property `screen` read as "the user came back" on each message.** The shell sends it often with the same `isActive`. A script then opens a second window over the first (Chapter 6, section 6.9.2). [TEST]
+159. **The unsaved mark cleared from another component.** The dot on the tab stays (Chapter 6, section 6.11.9). [TEST]
+160. **A sub-page in a modal that opens with a plain `MODAL_SELECTED`.** The window says "No content available." The four viewport keys act only through a relay (Chapter 6, section 6.11.4). [TEST]
+161. **`gap` and other flex styles in the node `styles` of a Container.** They do nothing. They belong in its layout (Chapter 4). [TEST]
+162. **A full local storage in the browser.** Charts show only a title. The console has `QuotaExceededError` (Chapter 7, section on charts). Test PV110-T13 met the same. The page is right, so look at the browser first. [TEST]
+163. **A script that only `keyboard_shortcuts` names.** The page takes the key and nothing happens. Another event of the page must name the script too (Chapter 6). [TEST]
+
+Items 164 to 183 come from the tests PONDLIGHT and AD2027 on 2026-12-24 (section 18.13.17). Items 184 and 185 come from the full round of prompt v1.10 on the same day (section 18.13.16).
+
+164. **A component with the `elementId` `root`.** The page stays at "Loading..." and the console is empty (Chapter 4, section 4.4.3). [TEST AD2027]
+165. **A later install that should change rows of an own data table.** The rows keep their old values, and only `sys_upgrade_history_log` says so (Chapter 13, section 13.10.5). [TEST AD2027]
+166. **`'use strict'` in an include that has `{ imports }` or a default value in its brackets.** The page opens, but the script that needs the include does not run (Chapter 6, section 6.7.3). [TEST PONDLIGHT]
+167. **An include of a chain that the client script does not name.** Name every one, not only the first (Chapter 6, section 6.7.4). [TEST PONDLIGHT]
+168. **An icon name that does not exist.** An empty place, and a `TypeError` from `nds-bundle` (Chapter 7, section 7.4.6). [TEST AD2027]
+169. **`disable_auto_reflow` = `true` on the screen only.** On a phone width the rows inside a modal become columns (Chapter 7, section 7.6.8). [TEST AD2027]
+170. **A first css rule in Stylized text that starts with `:host` or `@keyframes`.** It is lost. Start with a `p` rule (Chapter 7, section 7.4.2). [PDI]
+171. **A page that hears letter keys, after a press on a button.** The button has the focus, and the space bar presses it. Give the focus back (Chapter 6, section 6.19.11). [TEST PONDLIGHT]
+172. **An Audio player that starts with `muted` `false`.** The first mute and unmute sets the volume to 0.5 (Chapter 7, section 7.4.6). [TEST PONDLIGHT]
+173. **Header links in the Portal App Shell as the only way to a page.** The header is wider than a phone (Chapter 3, section 3.15). With no links and a logo of 30 px it fitted 360 px. [TEST AD2027]
+174. **A dark theme that sets only the general hooks.** Some parts stay light (Chapter 11, section 11.13.6). The round part of a Toggle can be as dark as its track. [TEST AD2027]
+175. **A `CrossScopePrivilege()` with another sys_id than the row that the platform made.** The unique index refuses it at each install, and the install says that it is completed (Chapter 13, section 13.10.5). [TEST AD2027]
+176. **A new picture under an old theme asset.** The page goes on with the old one. Give the asset a new sys_id (Chapter 11, section 11.13.7). [TEST AD2027]
+177. **An Input URL that a script empties after each letter.** It loses the focus (Chapter 6, section 6.19.11). [TEST AD2027]
+178. **Two buttons that take turns in one place.** A quick press hits the second one (Chapter 7, section 7.8). [TEST AD2027]
+179. **The text "403: You do not have permissions to access this page." read as a missing role.** The sign-in can have ended (Chapter 15, section 15.10.2). Seen in one browser. [TEST AD2027] A signed-in user without the role sees the same text (test PV110-T9). [TEST]
+180. **A 500 from `/api/now/uxf/page/hydrate` read as a fault of the page.** Stock experiences give it too (Chapter 2, section 2.19). [TEST AD2027]
+181. **`impersonate` in a scoped script.** The function does not exist there (Chapter 15, section 15.13). [TEST AD2027]
+182. **A test script in the scope of the app.** It makes rights rows that the app does not need (Chapter 13, section 13.10.5). [TEST AD2027]
+183. **`--now-button--tertiary--color` for a Button bare.** It has a hook of its own (Chapter 11, section 11.13.6). [TEST AD2027]
+184. **A required Input whose text goes to the state by `NOW_INPUT#VALUE_SET` only.** When the user empties the field, that event does not come, and Save sends the deleted text. `manageInvalid` `true` with `invalid` `false` stops this (Chapter 7, section 7.4.4). [TEST]
+185. **One script that closes a Custom modal and changes a state that the modal shows.** The text in the modal keeps the old value until the state changes again. `preserveState` `true` in the request that opens the modal stops this (Chapter 7, section 7.14.5). [TEST]
+
 ## 18.12 Open questions
 
 The list is in the order in which answers are needed. Each question names the test that settles it. Test ids that start with `B1-` are in section 18.13.4. Test ids that start with `UIBT-` are in sections 18.13.5 to 18.13.9.
@@ -2931,8 +2979,10 @@ The UIBT test run of the same evening (section 18.13) answered more questions. T
 | State | Questions |
 |---|---|
 | Answered | 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 16, 18, 19, 20, 21, 22, 25, 26, 27, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 45, 46, 48, 49, 50, 51, 52, 59, 61, 69, 70, 74, 75, 76, 79, 83, 93, 95, 98 |
-| Partly answered, with an open part | 1, 5, 13, 14, 17, 28, 32, 60, 72, 77, 78, 85, 87, 89, 94, 96 |
-| Still open | 15, 23, 24, 40, 44, 47, 53, 54, 55, 56, 57, 58, 62 to 65, 66 to 68, 71, 73, 80, 81, 82, 84, 86, 88, 90, 91, 104 to 107 |
+| Partly answered, with an open part | 1, 5, 13, 14, 17, 28, 32, 60, 63, 71, 72, 77, 78, 85, 87, 89, 94, 96 |
+| Still open | 15, 23, 24, 40, 44, 47, 53, 54, 55, 56, 57, 58, 62, 64, 65, 66 to 68, 73, 80, 81, 82, 84, 86, 88, 90, 91, 104 to 107 |
+
+The games of 2026-12-24 (section 18.13.16) answered a part of question 63 and added to questions 28, 39 and 52. Test AD2027 (section 18.13.17) answered a part of question 71.
 
 Batches X2-backlog6 and X3-clicks of 2026-11-28 answered questions 59, 61, 69, 70, 83, 95 and 98, and answered a part of questions 60, 78, 87, 94 and 96. They also added to question 2.
 
@@ -2978,7 +3028,7 @@ The numbers changed in this revision. One question left the list, because other 
 25. Does an empty `unique_name` on a page property cause harm? The Fluent workspace opened with it. [TEST] Test: B1-05. **ANSWERED [TEST]** (section 18.2.1): No harm seen. The page renders. UI Builder opens the experience and adds nothing. Confirmed again by tests UIBT-50 and UIBT-82. [TEST]
 26. Does an empty `api_name` on a broker cause harm? A page binds a broker by sys_id. Test: B1-05. (section 18.2.1): The commit is fine, and nothing fills the field. In that first test no page called the broker. Test UIBT-81 adds one part: a broker with `api_name` set runs on a page. **ANSWERED [TEST]** by test UIBT-108: no harm for a page. A broker with an empty `api_name` runs, and the page gets its output. A call by API name from a script is not tested. [UNSURE]
 27. Do two rows with the same `global.<name>` api name collide, one in Global and one in a named global app? **ANSWERED [TEST]** by test UIBT-116: they cannot both exist on `sys_ux_data_broker*` and `sys_ux_client_script_include`. The database has a unique index on `api_name`. The Table API answers 403. An update set commit drops the second row and still says "committed". A Fluent install drops it and still says "Installation completed" (test UIBT-226). Two audiences can show one `api_name`, because their stored columns are empty (section 18.10).
-28. Does a `package_private` client script include refuse an import from another scope? Test: UIBT-39. Test UIBT-39 ran the Global case only. **PARTLY ANSWERED [TEST]** by tests UIBT-116 and UIBT-120: no, for `admin`. Imports worked from `x_` to `x_`, `x_` to Global, a named global app to Global and to `x_`, and a store scope to `x_`. A user without the admin role was not tested. [UNSURE]
+28. Does a `package_private` client script include refuse an import from another scope? Test: UIBT-39. Test UIBT-39 ran the Global case only. **PARTLY ANSWERED [TEST]** by tests UIBT-116 and UIBT-120: no, for `admin`. Imports worked from `x_` to `x_`, `x_` to Global, a named global app to Global and to `x_`, and a store scope to `x_`. A user without the admin role was not tested across scopes. [UNSURE] Inside one scope the imports work for such a user (test OPS-1, Chapter 15, section 15.12). [TEST]
 29. Does UI Builder list a named global app apart from Global? Answered: yes. "UIBM Scope Test B GlobalApp" is its own picker entry on dev435256. [PDI] **ANSWERED [TEST]**: test UIBT-03 confirms it. UI Builder shows the named global app as the scope of the experience, and the URL prefix is `/now/`.
 
 **Workspaces, actions and themes**
@@ -2995,7 +3045,7 @@ The numbers changed in this revision. One question left the list, because other 
 
 37. Can a `Record()` row use a fixed sys_id so that JSON in another row can name it? [GH] Test: UIBT-80. **ANSWERED [TEST]**: Yes. Set C as `Record()` rows with 32-character hexadecimal `Now.ID` keys installs unchanged, runs and opens in UI Builder.
 38. Does a page written as `Record()` rows survive `now-sdk transform` in both directions? [SDK] Test: UIBT-83. **ANSWERED [TEST]**: Yes for a change made through the Table API. `transform` brought all four changes back, and a build of the result equals the instance rows. Yes for a real Save in UI Builder too (2026-11-28). The Save needs "Edit in original scope" first. `transform` then changed `composition.json` in place and kept the `Now.include` call. It added `bundles: '[]'`, `event_mappings: '[]'` and the node keys `preset` and `align`. It wrote the new `sys_uib_screen_test_values` row as a `generated/other` file. After the Save the current application of the session was `global`. [PDI] The source after the Save was built and installed again in test UIBT-132. The build gave 53 rows and no delete file. The install changed no row and kept the customer update rows. [TEST]
-39. Does XML in a project's `metadata` folder install with the app? Test: UIBT-132. **ANSWERED [TEST]**: Yes. The build copies a file in `metadata/update` into the package with no change. The install writes the row in the application scope (section 18.3.3).
+39. Does XML in a project's `metadata` folder install with the app? Test: UIBT-132. **ANSWERED [TEST]**: Yes. The build copies a file in `metadata/update` into the package with no change. The install writes the row in the application scope (section 18.3.3). Test OPS-1 did the same through the key `metadataDir` of `now.config.json` (Chapter 13, section 13.10.5).
 
 **Found during the checks of this chapter**
 
@@ -3012,7 +3062,7 @@ The numbers changed in this revision. One question left the list, because other 
 
 **Found in batch F-access (2026-11-28)**
 
-47. Does a cache flush refresh the Workspaces menu of a running session? Test UIBT-11 showed that a new session lists a new entry. A flush was not tried. Test UIBT-143 could not reproduce the stale menu: a new row showed after one page reload, twice. So a reload was enough in one test and not in another. The cause is not known, and `cache.do` was not run. [UNSURE]
+47. Does a cache flush refresh the Workspaces menu of a running session? Test UIBT-11 showed that a new session lists a new entry. A flush was not tried. Test UIBT-143 could not reproduce the stale menu: a new row showed after one page reload, twice. So a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2). The cause is not known, and `cache.do` was not run. [UNSURE]
 48. Does `admin` pass a role audience without the role? **Answered by test UIBT-07.** [TEST] Yes: on UI Builder 30.1.12 on dev435256, `admin` gets the audience variant without the role. Two videos say otherwise. They may describe an older version or a slip (Chapter 15, section 15.6.4).
 49. Why did the "Refresh" button of the UIBT-27 page send no request? Its event has three `DATABROKER_OP` `REFRESH` targets on transform data resources. **ANSWERED [TEST]** by test UIBT-111: the question rests on a wrong observation. The click does send a request, `POST /api/now/v1/batch`. The output of broker A is constant, so the page does not change (section 18.6.4).
 
@@ -3020,7 +3070,7 @@ The numbers changed in this revision. One question left the list, because other 
 
 50. What does `m2m_app_config_theme.order` decide among two theme rows of one experience? **ANSWERED [TEST]** by the follow-up of test UIBT-63 on 2026-11-28: the row with the lowest `order` gives the theme. The other row is not used, and the themes do not merge (section 18.7.9).
 51. What does `{{sysIds}}` hold when a user selects more than one list row? Test UIBT-58b selected one row. **ANSWERED [TEST]** by test UIBT-125: one string of sys_ids joined by commas with no space, in row order.
-52. Does a theme logo import as update set XML with its attachment parts? Test UIBT-63 used the Attachment API. **ANSWERED [TEST]** by test UIBT-107: yes (section 18.6.7).
+52. Does a theme logo import as update set XML with its attachment parts? Test UIBT-63 used the Attachment API. **ANSWERED [TEST]** by test UIBT-107: yes (section 18.6.7). On the Fluent path the same XML form works from the metadata folder of the project (test OPS-1, Chapter 13, section 13.10.5). [TEST]
 53. Why is a Workspace App Shell experience with an empty `parent_app` still served inside the Unified Navigation frame? Test UIBT-63 saw it. [UNSURE]
 54. Does `sys_ux_composite_datasource.sort_by` set the order of EVAM cards? Test UIBT-65 did not check the order. [UNSURE]
 
@@ -3037,7 +3087,7 @@ The numbers changed in this revision. One question left the list, because other 
 60. What does an `INTERACTION` target do at runtime? Test B1-07 read the target and did not run it. **PARTLY ANSWERED [TEST]** by test UIBT-204: the runtime loads the interaction from a registry by `interaction.sysId`, and the next target still runs. For a test interaction the load failed; for "DEMO Create new record" the click called `/api/now/uxf/databroker/exec`, but nothing visible opened. What a working interaction shows is open. [UNSURE]
 61. What does the "Screen is dirty" tick box write? Test B1-07 added "Screen Status Changed" with defaults only. **ANSWERED [TEST]** by test UIBS-41: `isDirty: true`; the other 14 keys stay `null`.
 62. What name does the builder give a property script at a custom breakpoint? Test B1-13 covered the default breakpoint only. [UNSURE]
-63. What `items[]` entry does a page collection tab get from the builder, and how are data driven tabs made? Test B1-15 did not reach either. [UNSURE]
+63. What `items[]` entry does a page collection tab get from the builder, and how are data driven tabs made? Test B1-15 did not reach either. **PARTLY ANSWERED [TEST]**: test UIBS-16 saw what the builder writes for a page collection tab (Chapter 7, section 7.13). In test OPS-1, tabs from a page collection, fixed tabs and tabs from a repeater all ran on one hand-written page. How `dynamicTabData` is filled is still not known. [UNSURE]
 64. What does the row of `sys_uib_screen_test_values` with `macroponent` set hold? It was `{}` on 7 pages (test B1-14). [UNSURE]
 65. Do the pages of the sweeps run? No sweep ran check R. The rules of the sweeps say what the builder writes. [UNSURE]
 
@@ -3048,7 +3098,7 @@ The numbers changed in this revision. One question left the list, because other 
 68. What do `stopPropagation` on an event mapping and `deferred` on a data entry do? Test UIBT-134 found no effect. [UNSURE]
 69. What is the unit of `cachePolicy.ttl`? `CACHE_ONLY` works, and the unit was not measured (test UIBT-134). **ANSWERED [TEST]** by test UIBT-208: milliseconds. 1000 is about 1 s, 5000 about 5 s, 300000 about 300 s. The cache survives a page reload. One odd result with `ttl` 5 stays open. [UNSURE]
 70. Does a route with an empty or missing parent show in the viewport `modalContainerViewport`? Test UIBT-117 tested `contextual_sidebar` only. **ANSWERED [TEST]** by test UIBT-205: no. The route must name the page that holds the viewport, as for `contextual_sidebar`.
-71. Which of the three auto reflow flags makes rows into columns at 640 px? Test UIBT-118 did not split them. [UNSURE]
+71. Which of the three auto reflow flags makes rows into columns at 640 px? Test UIBT-118 did not split them. **PARTLY ANSWERED [TEST AD2027]** at 390 px: with `true` on the screen and `false` on the macroponent, the rows of the page stay rows, but rows and grids inside a Custom modal become columns. With `true` on both, they stay too. The node layout key alone was not tested. [UNSURE]
 72. What does the upgrade log show when the vendor also changed a customized record? The first upgrade test met only "skipped and not different" rows (Chapter 16, section 16.9.14). **PARTLY ANSWERED [TEST]** by test UPGRADE-TEST2 (Chapter 16, section 16.9.15): for two `sys_ux_client_script` rows the log shows `disposition` 4, `changed` true, `resolution_status` `not_reviewed` and the list "Skipped Changes to Review". A PAGE that is skipped and different was not reached: the pages that the vendor changed were read-only. [UNSURE]
 73. Does the next update see a record as customized again after "Revert to Base System"? The revert left a second `sys_update_xml` row. [UNSURE]
 74. Do preset values that the page does not override follow an update of the app that owns the preset? The storage makes it likely (Chapter 16, section 16.9.4). **ANSWERED [TEST]** by test UPGRADE-TEST2: yes, at the storage level and in UI Builder. The update changed 6 shipped presets, and UI Builder showed the new value on a page whose own row did not change. Overridden values stayed. Not opened at run time; no page overrode a value that the vendor changed (Chapter 16, section 16.9.15).
@@ -3241,7 +3291,7 @@ The test run on UI Builder 30.1.12 adds four notes to these checks. [TEST]
 - **Check B.** The editor URL of one variant is `/now/builder/ui/edit/experience/<sys_ux_page_registry sys_id>/<sys_ux_app_route sys_id>/<sys_ux_screen sys_id>`. Opening a generated page wrote nothing, on more than 35 pages. A sub-page in a headless viewport needs the suffix `/params/is-headless-viewport/true/parent-screen-id/<parent screen sys_id>/parent-element-id/viewport_1`. Without it, UI Builder opens the experience overview (prompt v1.2 test T6, Chapter 4). [TEST]
 - **Check S.** Save is disabled on a page that was only opened. So "Save with no change" needs one step first. Select a component, or delete a component and press Undo. Then Save is enabled. Selecting a node is already an edit of that node: the Save adds its default property values and `preset: null`.
 - **Check B, read-only.** The prompt v1.0 tests of 2026-11-29 opened every page by the editor URL above, with the UI Builder application picker on Global. A page of another scope opens read-only with "Different application scope ... Edit in original scope". So check B needs no application switch. `/now/builder/ui/experience/<sys_ux_app_config sys_id>` stays blank: use the registry sys_id. A workspace record page needs 40 to 90 seconds on its first open (Chapter 14, section 14.8.2).
-- **Check S on another scope.** The page is read-only until "Edit in original scope", which can change the current application of the session. The prompt v1.0 tests did not run S on the Fluent path for this reason. The banner on a Fluent page varies. [TEST] In the prompt v1.2 rerun most Fluent pages showed "Different application scope ... Edit in original scope" (tests T5/C, T6/C, T7/C, T8/C and T12/C). In prompt v1.2 test T4 the banner said "Private application scope ... can't be edited", with no "Edit in original scope" link, although `sys_scope.private` was false for that app (`tests/prompt-v1.2/T4/C2/result.md`). In test T10/C, in one session, the default variant showed "Private application scope ... can't be edited", and the next variant showed "Different application scope" with "Edit in original scope" (`tests/prompt-v1.2/T10/C/result.md`). The cause is not known. [UNSURE] Check B still works, because the page opens read-only. In the prompt v1.6 rerun (2026-11-30) the same T1/C page showed "Private application scope ... can't be edited" about 1 minute after the install, and "Different application scope ... Edit in original scope" about 10 minutes later at the same URL (`tests/prompt-v1.6/results-T1-T2-T11.md`). [TEST] So the banner can change with time after an install; the cause is still [UNSURE].
+- **Check S on another scope.** The page is read-only until "Edit in original scope", which can change the current application of the session. The prompt v1.0 tests did not run S on the Fluent path for this reason. The banner on a Fluent page varies. [TEST] In the prompt v1.2 rerun most Fluent pages showed "Different application scope ... Edit in original scope" (tests T5/C, T6/C, T7/C, T8/C and T12/C). In prompt v1.2 test T4 the banner said "Private application scope ... can't be edited", with no "Edit in original scope" link, although `sys_scope.private` was false for that app (`tests/prompt-v1.2/T4/C2/result.md`). In test T10/C, in one session, the default variant showed "Private application scope ... can't be edited", and the next variant showed "Different application scope" with "Edit in original scope" (`tests/prompt-v1.2/T10/C/result.md`). In test PV110-T1 all three Fluent pages showed "Different application scope"; in v1.9 one of them had shown "Private application scope". The cause is not known. [UNSURE] Check B still works, because the page opens read-only. In the prompt v1.6 rerun (2026-11-30) the same T1/C page showed "Private application scope ... can't be edited" about 1 minute after the install, and "Different application scope ... Edit in original scope" about 10 minutes later at the same URL (`tests/prompt-v1.6/results-T1-T2-T11.md`). [TEST] So the banner can change with time after an install; the cause is still [UNSURE].
 - **Check S, after the Save.** The editor can keep a "Leave site?" guard for about 10 minutes after a Save, although Save is disabled again (prompt v1.0 test T9, Chapter 16, section 16.10.1).
 - **Check N by impersonation.** `POST /api/now/ui/impersonate/<user sys_id>` with test users that have no password works for route ACL and variant checks. A first sign-in shows a "Work your way" tour dialog over the page (Chapter 15, section 15.4.13).
 - **Check S.** UI Builder 30.1.12 has an issues badge next to Preview. One example is the error "Buttons need at least one event to work." An issue does not stop a Save. Dismissing an issue card counts as an edit.
@@ -3438,7 +3488,7 @@ The column "Result" gives the state after the run of 2026-11-27. The letters in 
 | UIBT-09 | Route ACL and roles | Set A with a custom role on the ACL | I, Q, R as a user with and without the role | **PASS** (I, Q, R as five users; 2026-11-28). The role and the ACL pair `now.uibm-t09.*` import by update set with 0 problems. The user with the role gets the page. The user without it gets "Access Denied" with HTTP 200. A user with only `canvas_user` gets "Access Denied" too. [TEST] |
 | UIBT-09 task 2 | Pages with no own route ACL, as non-admin users | "UIBM Gen C" (no own ACL) and "UIBM T23X" (ACL with `canvas_user`) | R as users with no role and with only `canvas_user` | **DONE** (2026-11-28, result in `tests/uibt/UIBT-09/result.md`). A page with no own ACL falls under the two `ux_route` ACLs named `*`. `canvas_user` opens it. A user with no role gets "Access Denied". A specific ACL wins over `*`. No base role is needed for the shell. [TEST] |
 | UIBT-10 | Experience settings: header and footer | Changed `chrome_header` and `chrome_footer` values | I, Q, B (settings page), R | **PASS** on a portal shell (Q, B, R). Header and footer render on Portal App Shell (Deprecated). Nothing visible changes under Workspace App Shell. [TEST] |
-| UIBT-11 | Workspaces menu entry | `sys_ux_registry_m2m_category` | I, Q, R (menu after a new login) | **PASS** (Q, R; PARTIAL on 2026-11-27). The one row is enough. The menu of the running session was stale: it did not list the experience 6 hours later. A new session (impersonated `uibm.roletest`) lists it. No row was changed. Test UIBT-143 later saw a new entry after one page reload. So a reload was enough in one test and not in another; the cause is not known [UNSURE]. The menu also filters by route access. I did not run. [TEST] |
+| UIBT-11 | Workspaces menu entry | `sys_ux_registry_m2m_category` | I, Q, R (menu after a new login) | **PASS** (Q, R; PARTIAL on 2026-11-27). The one row is enough. The menu of the running session was stale: it did not list the experience 6 hours later. A new session (impersonated `uibm.roletest`) lists it. No row was changed. Test UIBT-143 later saw a new entry after one page reload. So a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2); the cause is not known [UNSURE]. The menu also filters by route access. I did not run. [TEST] |
 | UIBT-12 | Nested page in a viewport | Parent page with a viewport node; child route with `parent_macroponent` and `parent_macroponent_composition_element_id` | I, Q, B, R; N without a load handler | **PASS** (Q, B, R, N). The child shows inside the viewport at the parent URL only with a `MACROPONENT_READY` handler. [TEST] The first reading of the child URL was wrong: `/home/sub/child` opens the child as its own full-size screen and hides the parent (test UIBT-117, section 18.6.2). [TEST] |
 | UIBT-13 | Portal shell and UXR Base Experience Shell | Set A with the other two shells | I, Q, B, R | **PASS** (Q, B, R). Portal App Shell, Portal App Shell (Deprecated) and UXR Base Experience Shell all render and open in UI Builder. [TEST] |
 | UIBT-14 | Page added to a store workspace | Route, screen collection, screen and macroponent on the Service Operations Workspace app config | I, Q, B, R | **PASS** (Q, B, R). The page opens at `/now/sow/uibm-t14` as a workspace tab and in the editor. The store rows are untouched. [TEST] |
@@ -3868,6 +3918,123 @@ So 12 of 13 reruns passed with no hand fix, and every v1.0 fix held on the insta
 - A cross-scope insert into `incident` worked with `sys_db_object.access` empty (Chapter 14).
 - Both forms of the modal open and close work; a workspace works with no list menu; the experience overview shows "No roles found" for an `x.<code>.<path>.*` ACL (Chapters 7, 9 and 14).
 
+### 18.13.15 The reruns with prompt v1.2 to v1.9
+
+Each new version of the prompt ran the construct tests again, with new names and in the same way. [TEST] Each version has a file `tests/prompt-v1.<n>/RESULTS.md`.
+
+| Prompt | Date | Runs | Passed | Note |
+|---|---|---|---|---|
+| v1.2 | 2026-11-29 | 26 | 26 | First full pass of T1 to T12 on both paths. |
+| v1.3 | 2026-11-30 | 27 | 27 | |
+| v1.4 | 2026-11-30 | 28 | 28 | One new case: the scope name is taken. |
+| v1.5 | 2026-11-30 | 29 | 29 | One more new case: only the app name is taken. |
+| v1.6 | 2026-11-30 | 29 | 29 | |
+| v1.7 | 2026-11-30 | 29 | 29 | |
+| v1.8 | 2026-11-30 | 29 | 27 | T4 failed on both paths: an empty Save after a good Save made a second incident (Chapter 7). |
+| v1.9 | 2026-11-30 | 29 | 29 | T4 passed a stricter check of four steps. |
+
+No passing run had a hand fix. The checks by impersonation passed in every version. Check S, a Save in the editor, was not run on most of these runs.
+
+### 18.13.16 Two proofs that UI Builder pages can be a game, and prompt v1.10
+
+A game asks more of a page than a form does. It has a clock, many quick presses, state that changes all the time, windows that open by themselves, and a user who leaves in the middle. On 2026-12-24 two proofs ran on dev435256, with UI Builder 30.1.12 and SDK 4.14.3, in desktop Chrome. [TEST] They answer two different questions.
+
+| | Proof 1: test OPS-1 | Proof 2: tests PV110-T13 and PV110-T14 |
+|---|---|---|
+| Question | Can a whole app of UI Builder pages be a real game? | Can a fresh model write a small game from the prompt alone? |
+| Size | 16 pages: 12 routes and 4 sub-pages, and a second experience "Wallboard" | 2 pages each |
+| Made with | Prompt v1.9, own build tools, a probe app and tests, with several rounds of fixes | The first draft of prompt v1.10 and its tools, one answer each, no hand fix |
+| Write path | Fluent (path C) | T13: Fluent (path C). T14: update set in Global (path A). |
+| Answer | Yes | Yes, on both paths |
+
+**Proof 1: the app Ops Floor (test OPS-1).** The app has the scope `x_906694_opsfloor`. Its start page is `/x/906694/ops-floor/play`. It is public with all its sources: [github.com/talbert/ops-floor](https://github.com/talbert/ops-floor). The player presses twelve squares in two games: one tests memory, one tests speed. Around the games stand a lobby, a score page with charts, a logbook, record pages, a debrief, a review, a search page and a page for leads. The page that anybody can play with no instance is an older version of the game in one HTML file. It is not the UI Builder form.
+
+The instance holds 42 `sys_ux_macroponent` rows and 42 `sys_ux_screen` rows of the app. [PDI] That is more than 16, because variants, copies for a second parent and the pages of the page collections each have a row. A build of the source writes 862 record files.
+
+| What was measured | Result |
+|---|---|
+| A full speed game, played by a script | 171 presses, 46,629 points, saved. A second run: 180 presses, 48,129 points. [TEST] |
+| A full memory game | 965 points, saved. [TEST] |
+| From the press to the change on the screen | 24 to 25 ms in the middle, 37 ms at most. [TEST] |
+| Writes to client state in a repeater of 12 squares | 600 of 600 on the screen within 50 ms. Median 10 ms, longest 22 ms. [TEST] |
+| Ten timers | 1 to 3 ms late. Twenty timers were cleared, and none of them fired. [TEST] |
+| A user with only the player role | Played both games and saved. The page for leads refused the user (Chapter 15, section 15.4.14). [TEST] |
+| A second row with the same unique key | Refused by the table. [TEST] |
+
+Not tested: a phone, touch, a held key, a screen reader, sound by ear, Windows, and a save of a shift plan. [UNSURE] The dark colours were only painted into the page, not set for a user.
+
+The first plays found many faults that no build and no read-back had shown. The list is a work file that is not published. Items 150 to 163 of section 18.11 are the ones about the platform. The lesson for a tester: play the page. Rows that read back right can still be a white page.
+
+**Proof 2: the two small games (tests PV110-T13 and PV110-T14).** Both requests asked for the same game in plain words. Nine squares stand in a grid and one is lit. A press on it gives a point, and a wrong press takes one. The game lasts 30 seconds and stops while the player is on another page. T13 also saves each score and shows the best five in a list and a bar chart. The model got only the prompt, its tools and the request. A tester applied each answer exactly as written and played it as `admin`. The result file is `tests/prompt-v1.10/results-T13-T14.md`.
+
+| Check | T13, `/x/906694/uibm-k20/` | T14, `/now/uibm-k21/` |
+|---|---|---|
+| Build or import | 38 files, nothing deleted, clean install | 19 rows, 0 preview problems |
+| Read-back | No missing row and no changed field | The same |
+| Opens at the first try | Yes | Yes |
+| Points | One per lit square, one less for a wrong one, never under zero | The same |
+| Clock | One second per second | Steps of 996 to 1003 ms |
+| Start pressed again in a game | Nothing happens | Nothing happens |
+| Leave for 5 to 15 seconds and come back | Goes on from the same second, points and square | The same |
+| End | One window with the right points. Play again starts a new game. A second run of T13 found a fault here (see below). | The same, in two games |
+| Saved scores | One row for each game. The list and the bar chart showed the new score with no reload. | Not asked for |
+
+Both passed. [TEST] Not tried in T13: a press before Start and a press after the end. In T14 neither did anything. [TEST]
+
+Four small problems showed up. One command in the T13 answer had no `-q`, and the SDK refused it. The chart of T13 stayed empty until a storage error of the test browser was caught (item 162). The end window of T13 has a small scroll bar. A check of `syslog` found a row of another app, because the query did not name its own app.
+
+New facts from these two games stand in the chapters: a modal opened by a timer (Chapter 6, section 6.11.4), a colour for each repeater item (Chapter 5), a chart that reads again when its filter changes (Chapter 5), pages that stay in the first tab (Chapter 3, section 3.15), and a table beside the page rows in one Fluent project (Chapter 13, section 13.10.5).
+
+Two more games of the same day stand in section 18.13.17.
+
+**The state of prompt v1.10.** The file is `prompt/ui_builder_prompt_v1.10.md`, dated 2026-12-25. It has 546 rules, 130 of them critical. Against v1.9, 39 rules are new and 64 changed. It has 113 patterns, and the checks of the tool `check_page.py` go up to CP58. A new section shows a complete small page, and a new appendix gives the inside of JSON properties.
+
+- The first two small games used the first draft. The two full rounds below came after the review fixes.
+- **Round 1.** [TEST] 28 runs of T1 to T12 and a second run of T13 took place on 2026-12-24. 26 of the 29 passed with no hand fix. Three are partial:
+  - **T4 on both paths.** The strict check of four steps passed. But a user who typed text in the required field, deleted it and pressed Save got a new incident with the deleted text (item 184 of section 18.11).
+  - **The second run of T13.** After Play again, a game that ended with 0 points showed the points of an earlier game in its end window (item 185). The page and the saved row were right.
+- A probe on 2026-12-25 (test PV110-PROBE) found the cause of both faults and a form that stops each one (items 184 and 185). [TEST]
+- **Round 2.** [TEST] On 2026-12-25 the corrected prompt wrote all 14 tests again, 30 runs with new names and stricter checks. All 30 passed with no hand fix. T4 no longer saves deleted text. The two small games were played 17 times, and the end window was right each time.
+- After round 2, 37 small word edits went in. The tests of the tools ran again after them. The page tests did not.
+- The checks with other users by impersonation gave the expected access in both rounds (`tests/prompt-v1.10/results-N.md` and `round-2/results-N.md`). [TEST]
+- Still open in the prompt: a sub-page in a modal through two targets (read in code and in stock pages, not seen in a browser), a viewport that loads on a click on its tab, and check S on the Fluent path. [UNSURE]
+
+### 18.13.17 Two more games: tests PONDLIGHT and AD2027
+
+Two more native games ran on dev435256 on 2026-12-24, in desktop Chrome, with UI Builder 30.1.12. [TEST PONDLIGHT] [TEST AD2027] Each is a scoped app from the Fluent SDK, with its page rows as `Record()` calls. Both were built with several rounds of fixes. So they show what the platform can do. They do not test the prompt.
+
+| | PONDLIGHT | AD2027 |
+|---|---|---|
+| The game | "Pondlight": a calm music game that never stands still. One push moves everybody. | "2027 AD": a turn-based game on a board of 11 by 9 squares |
+| Address | `/x/906694/pondlight` | `/x/906694/ad2027` |
+| Size | 1 page, 4 includes, 1 own table | 2 pages, 7 includes, 4 own tables, and a probe page |
+| Shell | UXR Base Experience Shell under Unified Navigation: platform header, no tabs, no side menu | Portal App Shell with an empty `parent_app` and an own dark theme |
+| How the user acts | Press areas made from the Animation component, and letter keys through a hidden Input URL | 99 Card Base Containers in one repeater |
+| Sound | WAV files that the page script makes, six Audio players | WAV files as `data:` addresses, three Audio players |
+
+| What was measured | Result |
+|---|---|
+| PONDLIGHT: 26 layers, one state write every 50 ms | 120 frames a second. In 9,681 frames, 99 percent took 17 ms or less, and one more than 50 ms. [TEST PONDLIGHT] |
+| PONDLIGHT: from the press to the change on the screen | 18 to 49 ms [TEST PONDLIGHT] |
+| PONDLIGHT: the server plays a game of 1,997 steps again | 611 ms [TEST PONDLIGHT] |
+| AD2027: a press that changes 2 of 99 cards | 18 ms in the middle, 34 ms at most, 40 presses by a script [TEST AD2027] |
+| AD2027: a press in the real game, the whole view in one state value | 17 ms in the middle, 29 ms or less for 95 of 100, 66 ms at most, 237 presses by a script [TEST AD2027] |
+
+Where the facts stand:
+
+- The shell with no tabs, and links in the portal header: Chapter 3, sections 3.4 and 3.15
+- The id `root`: Chapter 4, section 4.4.3
+- A page that moves, includes that use includes, letter keys: Chapter 6, sections 6.5.2, 6.7 and 6.19.11
+- Pictures in Stylized text, sound, press areas, cards, windows on a phone, popovers: Chapter 7, sections 7.4, 7.6.8, 7.7.4, 7.8, 7.11, 7.14.5 and 7.14.6
+- A dark theme, and a new file for a theme asset: Chapter 11, sections 11.13.6 and 11.13.7
+- Data rows and rights in the package: Chapter 13, section 13.10.5
+- A save that cannot be faked: Chapter 15, section 15.4.15
+- The 403 page after the end of a sign-in, and a script that asks for the rights of another user: Chapter 15, sections 15.10.2 and 15.13
+- The 500 at the first change of page: Chapter 2, section 2.19
+- Hidden messages of a page: Chapter 16, section 16.14.2
+
+Not tested: Safari, Firefox, a real phone, a real finger, a screen reader, PONDLIGHT with a user who is not an admin, and the sound by ear. All speeds are from desktop Chrome. The speeds of AD2027 are from one fast computer. [UNSURE]
+
 ## 18.14 Notes for the prompt
 
 These points follow from the sections above. Most are proposals. Points 72 to 75 and 78 to 83 are upgrade-safety notes for generated pages. They rest on official documents and reports. [DOC] [COMM] Our upgrade test of 2026-11-28 now confirms points 73 and 78 in part (Chapter 16, section 16.9.14). [TEST] Points 84 to 99 come from batches K and L and from that upgrade test. They are tested rules. [TEST] Points 100 to 112 come from batch N-access2 and from the second upgrade test (Chapter 16, section 16.9.15). They are tested rules too. [TEST] Points 14 to 19 come from the import tests and are tested rules. [TEST] Points 20 to 28 come from the test run of 2026-11-27 and are tested rules too. [TEST] Points 41 to 53 come from the interactive sweeps S2 and S3 of 2026-11-28. They say what UI Builder 30.1.12 writes on Save; no runtime check ran. [TEST] Points 54 to 59 come from the sweep S4-settings, which ran three runtime checks: the side navigation, the header search and the action button. [TEST] Points 60 to 63 come from the toolbox sweep B1-06, which ran no runtime check. [TEST] Points 64 to 71 come from batch J-backlog1, with runtime and editor checks as `admin`. [TEST] Points 72 to 75 are upgrade rules. They come from one read of the upgrade history [PDI] and from reports and documents that we did not test [COMM] [DOC]. Points 76 and 77 come from batch O-fluent2. [TEST] Those tests ran on UI Builder 30.1.12, and only `admin` opened the pages. Points 29 to 32 come from batch F-access of 2026-11-28, where users without the admin role opened pages. [TEST] Points 33 to 36 come from batch G-workspace2 of 2026-11-28, where only `admin` opened the pages. [TEST] Points 37 to 40 come from batch H-shell-themes of 2026-11-28, also as `admin` only. [TEST] Point 25 has the result of the save conflict test with two browser sessions. [TEST] Points 137 to 154 come from batch S-web-tests and from the click sweeps T1 and T2 of 2026-11-28. [TEST] The sweep points say what UI Builder 30.1.12 writes; a runtime check ran only where the point says so. Points 54 and 136 were changed after the follow-up tests UIBT-F1 and UIBT-F2. Points 155 to 160 come from test UIBT-226, the read-back of five Fluent installs. They are tested rules; no browser ran. [TEST] Points 170 to 175 come from batches X2-backlog6 and X3-clicks of 2026-11-28. Points 170 and 174 say what UI Builder 30.1.12 writes; points 171, 172, 173 and 175 rest on runtime or form checks. [TEST]
@@ -3906,7 +4073,7 @@ The prompt has one main job: page content. The model must write the five JSON fi
 27. **Use the tested value forms.** `LEN` counts array items; use the address path `["name","length"]` for a string length. A row field of Look Up Records is `[<data resource id>,"results",<index>,"<field>","displayValue"]`. Add a `REFRESH` after an `EXECUTE` when a count must change. An optional URL parameter is `/params/<name>/<value>` (tests UIBT-05, UIBT-25, UIBT-26, UIBT-29). [TEST]
 28. **State the limits of the proof in the prompt.** The rules are tested on UI Builder 30.1.12 on one PDI. Users without the admin role opened only five generated experiences (tests UIBT-07, UIBT-09 and UIBT-27). Access by such a user is untested for every other generated page. [UNSURE]
 29. **Decide the route access for every generated experience.** A generated page with no route ACL pair is not open to all logged-in users. It relies on the two `ux_route` ACLs named `*`, so each user needs `canvas_user` or one of three App Engine Studio roles. To limit the page to other roles, write the pair `now.<path>.*` with those roles. A specific ACL wins over `*`. The roles can travel in the same update set (test UIBT-09). [TEST] A hand-made experience must bring its own route ACL. Only Create > Experience in UI Builder writes the ACL `now.<path>.*` with `canvas_user`. The create page dialog writes no ACL (tests B1-16 and UIBS-03). [TEST]
-30. **Do not read a refusal from the HTTP status.** A refused page answers HTTP 200. Check for the title "Access Denied" and the text "Security constraints prevent access to requested page". A refused broker answers status 403 inside an HTTP 200 multipart body, and its output is empty (tests UIBT-09 and UIBT-27). [TEST]
+30. **Do not read a refusal from the HTTP status.** A refused page answers HTTP 200. Check for the title "Access Denied" and the text "Security constraints prevent access to requested page". In the Portal App Shell, check for the line "403: You do not have permissions to access this page." (test PV110-T9). A refused broker answers status 403 inside an HTTP 200 multipart body, and its output is empty (tests UIBT-09 and UIBT-27). [TEST]
 31. **Give every transform broker an ACL with the operation `execute`.** `admin` needs it too. No ACL fails for everyone. The operation `read` fails for everyone (test UIBT-27). [TEST]
 32. **For a variant by role, write three things.** Write a `sys_ux_applicability` row with `role_names`. Write one `sys_ux_applicability_m2m_screen` row. Give the audience variant a lower `sys_ux_screen.order` than the fallback. Tell the user that `admin` gets the audience variant too (test UIBT-07). [TEST]
 33. **Tie the theme to the parent app.** The instance serves the theme of `sys_ux_page_registry.parent_app`. A theme from `m2m_app_config_theme` and its logo show only when `parent_app` is empty and the page is served alone. In the test that was a Portal App Shell experience. Inside the Unified Navigation shell the shell theme wins, and no cache flush changes that. Always send `parent_app` on an insert. An insert with no value gets the UXR Base Unified App, and the page then has no styles. Choose the shell first: `root_macroponent` cannot change after the insert (tests UIBT-62 and UIBT-63). [TEST]
@@ -3921,7 +4088,7 @@ The prompt has one main job: page content. The model must write the five JSON fi
 42. **Decide relay or direct from the scope of the event.** An event of `sn_uxf` or `sn_uxf_page` gets a direct target. An event of `sn_canvas_core`, `polaris_app_shell` or `sn_app_shell_aw` gets three things. The first is a `sys_ux_event` relay row with its sys_id in `dispatched_events`. The second is a target that names the relay. The third is a mapping in `sys_ux_screen.event_mappings`. Use one relay row for each event name on a page (test B1-07). [TEST]
 43. **Write a form-mode payload as one `JSON_LITERAL` with every key.** Take the keys from `sys_ux_event.props` of the event. Write `null` for a key with no value. Write "Add alert notifications" as a `MAP_CONTAINER` with a `TRANSLATION_LITERAL` text (test B1-07). [TEST]
 44. **Name overlays the way the builder does.** Write `modalId` and `popoverElementId` as `[component-id$='<elementId>']`. Write `viewportElementId` as the plain element id. Set `bare` to `true` for a Custom modal and a viewport modal. Open and close differ only in `showModal` (test B1-08). [TEST]
-45. **Write an overlay as a root node outside the layout items.** Write a viewport modal as a Custom modal with a `MACROPONENT_VIEWPORT_HEADLESS` child. Do not hand-write a modeless dialog until a fixture of the whole bundle is in the prompt. The bundle needs a `bundles` entry, a `REPEATER`, a `CONDITIONAL`, the dialog node, two presets and a controller (test B1-08). [TEST]
+45. **Write an overlay as a root node outside the layout items.** Write a viewport modal as a Custom modal with a `MACROPONENT_VIEWPORT_HEADLESS` child. Do not hand-write a modeless dialog until a fixture of the whole bundle is in the prompt. The bundle needs a `bundles` entry, a `REPEATER`, a `CONDITIONAL`, the dialog node, two presets and a controller (test B1-08). [TEST] Test OPS-1 wrote one by hand, and it opened (Chapter 7, section 7.14.7). [TEST]
 46. **Write a utility panel or a dock as a root Container with `hoistedContent`.** Use `{"id":"utilityPanel","position":"left","type":"INJECTION_POINT_SOURCE"}` or `{"id":"zoneThreeHoistTarget","position":"windowManager","type":"INJECTION_POINT_SOURCE"}`. For a utility panel, add `__hasUtilityPanel` to `sys_ux_screen.macroponent_config` (test B1-09). [TEST]
 47. **Pick one page mode and make its fields agree.** Responsive: `form_factors` with `custom_ff_1`, `layout.version` `3.1.0`, one `layout.queries` entry, and component styles in the node key `styles`. Not responsive: `form_factors` `{}`, `layout.version` `3.0.0`, no `queries`, and component styles in the layout item (test B1-11). [TEST]
 48. **Use only known query ids.** A `queryId` is a key of `form_factors`, or `now_medium` (1280px and below), or `now_small` (500px and below). Write a value at a breakpoint as a `CLIENT_RESPONSIVE_QUERY`. Write no script for a literal value (test B1-11). [TEST]
@@ -3934,7 +4101,7 @@ The prompt has one main job: page content. The model must write the five JSON fi
 55. **Follow the parameters rule.** Write a required URL parameter in `sys_ux_app_route.fields` and an optional one in `sys_ux_app_route.optional_parameters`. Write one `props` entry for each, with `readOnly` = `true` and `mandatory` = `false`, also for a required parameter (test UIBS-03). [TEST]
 56. **Let the link row decide the button order and look.** Write the final `order` and `variant` on `sys_ux_m2m_action_layout_item`. On an insert the platform copies them from the layout item, so set them with an update after the insert. The values on the layout item and on the assignment are only defaults (test B1-18). [TEST]
 57. **Write page property types per name.** `chrome_toolbar`, `chrome_header` and `chrome_footer` have `type` = `json`. `alert_auto_dismiss_config` and `globalSearchDataConfigId` have `type` = `string`. `auto_expand_now_alert_message` has `type` = `boolean` (test B1-16). [TEST]
-58. **Write the page mode on the screen too.** A responsive page has `sys_ux_screen.disable_auto_reflow` = `true`. A page without responsive has `false`. A component on a responsive page goes into `layout.default.items` only (test UIBS-03). [TEST]
+58. **Write the page mode on the screen too.** A responsive page has `sys_ux_screen.disable_auto_reflow` = `true`. A page without responsive has `false`. A component on a responsive page goes into `layout.default.items` only (test UIBS-03). [TEST] For a page with a modal, set the macroponent flag to `true` too (item 169 of section 18.11). [TEST AD2027]
 59. **Write the add-on event mapping row directly.** UI Builder 30.1.12 cannot make it or show it. The user checks it on the form of `sys_ux_addon_event_mapping` (test B1-18). [TEST]
 60. **Use Appendix E as the component catalogue.** It gives the `definition.id`, the properties with their defaults, the slots and the events of each component on dev435256 (test B1-06). Take property names and event names from it. Do not offer an event that has no `sys_ux_event` row. The catalogue is true for one instance and one version. [TEST]
 61. **Follow the `elementId` rule.** Take the label in lower case. Replace each character that is not a letter or a digit with `_`. Add `_` and a number: `heading_1`, `now_trigger___create_1` (test B1-06). [TEST]
@@ -4005,7 +4172,7 @@ The prompt has one main job: page content. The model must write the five JSON fi
 126. **Dynamic routes and shared routes.** `source_component` must be contained in the elementId of the event source. A `param_payload` needs at least one `{{token}}`. A shared route with an `alias_route` is reached by the alias only. A `sys_ux_dependent_route` row alone does not bring the linked page into the target (test UIBT-150). [TEST]
 127. **Keyboard shortcuts.** Send one platform only; the platform adds the other and stores the letter in upper case. Within one definition the higher `order` replaces the stock keys, for every user. Do not write a shortcut on a stock definition unless the user asks for it (test UIBT-151). [TEST]
 128. **Never send `sys_policy` in a Table API body.** A POST stores an empty row. A PATCH is ignored (test UIBT-143). [TEST] **Never write it in update set XML either.** A commit stores `sys_policy` = `read`. That value alone makes the macroponent read-only, also for `admin` and in Global. The Table API cannot clear it (test UIBW-03). [TEST]
-129. **Tell the user about the Workspaces menu.** A new entry always shows in a new session. In a running session a reload was enough in one test and not in another; the cause is not known. Say: reload first, then log in again (tests UIBT-11 and UIBT-143). [TEST] [UNSURE]
+129. **Tell the user about the Workspaces menu.** A new entry always shows in a new session. In a running session a reload was enough in two tests (UIBT-143 and PV110-T7) and not in two others (UIBT-11, and PV110-T7 in round 2); the cause is not known. Say: reload first, then log in again (tests UIBT-11 and UIBT-143). [TEST] [UNSURE]
 130. **Compatibility: accept old page shapes when you read.** These shapes of a 2023 export still run on UI Builder 30.1.12 and open in the editor with no repair prompt: 13-key composition nodes; no `form_factors`, `keyboard_shortcuts` or `style_config`; layout `3.0.0`; `root_component_config` `{ }`; Java-style JSON text; `landing_path` with the full path (rendered at the full URL only); `unique_name` without `.global.`; a screen `label` as `TRANSLATION_LITERAL`. When you write, use today's shapes: layout `3.0.0` hides the breakpoint picker, and a full `landing_path` fails on a new experience (Share import, Chapter 16, section 16.4.12; test UIBT-138). [TEST]
 131. **Do not write `sys_ux_lib_component_slot` rows for UI Builder 30.1.12.** The table does not exist there. The slots come from `sys_ux_macroponent.root_component_definition.availableSlots`. A row of a missing table gives a preview error whose only answer is "Skip remote update" (test UIBT-105). [TEST]
 132. **For a parent with named slots, write no `overrides.layout`.** Write `overrides.composition` with a `slot` on each child. With `overrides.layout` every slot stayed empty on a hand-made page. [TEST] UI Builder 30.1.12 writes exactly this form for named-slot parents, custom and stock, and at runtime every child sat in its slot (test UIBS-40). [TEST] Write `overrides.layout` and `slot: null` only for a default-slot parent, as the builder does.
@@ -4076,3 +4243,24 @@ Points 176 to 190 come from the construct tests of prompt v1.0 on 2026-11-29 (se
 194. **Give one rule for an existing role's sys_id.** On the update set path write the base-system id with a required pre-flight and a rebuild command; on the Fluent path write the role by name. Every blind run found the base `itil` id right on the PDI. [TEST]
 195. **Do not stop a cross-scope write on `sys_db_object.access`.** The field was empty and the write worked (Chapter 14). [TEST]
 196. **Make the theme default one experience.** A shell theme (G2) changes every user's shell; take it only when the user says so in words.
+
+Points 197 to 203 come from the games of 2026-12-24 (section 18.13.16). They are about the method, not about one JSON key. [TEST]
+
+197. **Give the prompt whole small pages, not only shapes.** With one complete example of a clock, an include and a stop on leave, a fresh model wrote two games that ran at the first try. [TEST]
+198. **A build and a read-back do not prove a page.** The faults of items 150, 151, 152, 156 to 161 and 163 all passed the build and the read-back. A run in a browser found them. [TEST]
+199. **Ask for a run by a user without `admin`.** The run as the player showed that the page for leads is closed. A run as `admin` cannot show that. [TEST]
+200. **Tell the user about the browser before the page.** A full local storage empties a good chart (item 162). [TEST]
+201. **Every read command needs `-q`.** The CLI refuses a query without it. A check of `syslog` must name the own app or table. [TEST]
+202. **Search a new build for `action="DELETE"`.** A row that leaves the source leaves the instance at the next install (Chapter 13, section 13.2.6). [TEST]
+203. **Put the rights of the app into the package.** After the first full run, read `sys_scope_privilege` and write one `CrossScopePrivilege()` for each row of the app (Chapter 13, section 13.10.5). The rows were seen. A refusal without them is not tested. [TEST] [UNSURE]
+204. **Refuse the `elementId` `root` in the checker.** No message shows the fault (item 164). [TEST AD2027]
+205. **Name every include of a chain, and write no `'use strict'` in an include that takes `{ imports }`** (items 166 and 167). [TEST PONDLIGHT]
+206. **Say in the output that own data rows install once.** A later change needs a script (item 165). [TEST AD2027]
+207. **Choose the shell by what the user should see.** For one page with no tabs and no side menu, take the UXR Base Experience Shell with the Unified Navigation app shell as `parent_app` (Chapter 3, section 3.4). [TEST PONDLIGHT]
+208. **Set both reflow flags to `true` on a page with a modal for a phone width** (item 169). [TEST AD2027]
+209. **Use only icon names that were seen drawing**, or let the user test a new name (item 168). [TEST AD2027]
+210. **Do not rely on `NOW_INPUT#VALUE_SET` alone for a required field** (item 184). Write `manageInvalid` `true` and `invalid` `false` beside `required` `true`, and check for an empty text in the Save script (test PV110-PROBE). [TEST] Add the check "type, leave the field, delete, Save: no new record".
+211. **Open a modal with `preserveState` `true` when a script closes it and changes a state that it shows** (item 185, test PV110-PROBE). [TEST] On a modal with a form this was not tested. [UNSURE]
+212. **Give a rights row the sys_id of the row that the platform made** (item 175). [TEST AD2027]
+213. **Make the sys_id of a theme asset from the hash of its file** (item 176). [TEST AD2027]
+214. **Give a portal experience pages of its own for 403 and 404** (item 179). That the platform sends a user with no sign-in to the 403 page was not seen. [TEST AD2027] [UNSURE]

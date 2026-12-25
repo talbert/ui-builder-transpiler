@@ -2465,7 +2465,7 @@ An update set file can also carry a `sys_declarative_action_group` row. The loca
 | `specificity` of the assignment, the form action and the layout | Computed | Not computed (test UIBT-114) | Not computed. Empty on all three rows until the source writes it. |
 | `sys_ux_form_action` row and layout item | Made by the platform | Not made | Not made, also not on a later update of the assignment by an install |
 | Payload field rows and payload mapping row | Made by the platform | Not made | Not made. `payload_field_table` of the definition is filled. |
-| `use_layout_items_only` of a new layout | Stored as `true`, whatever is sent | Not tested | Stays as written: `false` stays `false` |
+| `use_layout_items_only` of a new layout | Stored as `true`, whatever is sent | Stays as written: `false` stays `false`. Save and the other stock actions showed beside the custom button (test PV110-T8) | Stays as written: `false` stays `false` |
 | Link rows for stock items on a new layout | Added: 5 for `task`, 8 for `incident` | Not tested | Not added. Only the link row of the source exists. |
 | `order`, `variant` and `table` of a link row | Overwritten from the layout item and the layout | Stay as written | Stay as written: 777, `primary`, `cmn_building`. `display_type` stays empty. |
 | A `sys_declarative_action_group` row | Not tested | Accepted | Stored. Each install logs "Unknown field sys_update_name in table sys_declarative_action_group" in `syslog`. |
@@ -2600,6 +2600,26 @@ The build fails when `isConfigurableWorkspace` is `true` and both button keys ar
 
 The guide says to query the instance first. Create a `sys_ux_form_action` only if none exists for the same `ui_action` and `table`. [SDK]
 
+**`Record()` takes only one wrapper with no UI action.** The SDK uses the field `ui_action` as the key of `sys_ux_form_action`. A wrapper around a declarative action leaves that field empty. So two or more such `Record()` rows count as duplicates and stop the build (test OPS-1). [TEST] Ship them as XML files in the metadata folder of the project, one file for each row (chapter 13, section 13.10.5). This is one file of the test:
+
+```xml
+<record_update table="sys_ux_form_action">
+  <sys_ux_form_action action="INSERT_OR_UPDATE">
+    <sys_id>1ade01ff2675ed0d889221c872dd0a86</sys_id>
+    <sys_scope display_value="x_906694_opsfloor">7fc419f54fb84823b81a84288b24a315</sys_scope>
+    <sys_update_name>sys_ux_form_action_1ade01ff2675ed0d889221c872dd0a86</sys_update_name>
+    <name>Ops Floor Play this mode</name>
+    <table>x_906694_opsfloor_score</table>
+    <active>true</active>
+    <specificity>10</specificity>
+    <action_type>declarative_action</action_type>
+    <declarative_action>a2604dca6414f9b5d8839729ae857760</declarative_action>
+  </sys_ux_form_action>
+</record_update>
+```
+
+After the install, the instance held four wrappers from such files and one wrapper with a UI action from `Record()`. [TEST] All other rows of the chain were `Record()` calls: the assignments, the payload definitions, fields and mappings, the add-on event mappings and the link rows. They built and installed. [TEST] No source records a click on these buttons, so this test does not prove that they work. [UNSURE]
+
 The guide maps `sys_ui_action.form_style` to `sys_ux_form_action_layout_item.color`. [SDK]
 
 | `form_style` | `color` |
@@ -2651,7 +2671,7 @@ These points follow from the record model above.
 - In a declarative server script, redirect with `action.setRedirectURL(<record>)`. A URL text gives `NOT_FOUND`. `gs.setRedirect` leaves a redirect in the session (test UIBT-127, 10.16). [TEST]
 - A nested template key is written with `@` in `payload_map`. A stock row has `params@query={{query}}^EQ`. Another has `fields@sysId={{parentRecordSysId}}^fields@table={{parentTable}}^EQ` (test UIBT-127). [PDI]
 - A Playbook tab needs one Form action with `ui_component` = `now-playbook-experience` and a `playbookExperienceId` in `action_attributes`. Card buttons need Playbook Card actions and `sys_playbook_experience_action_assignment_map` rows (10.11.5). [PDI]
-- The Fluent SDK has no API for any record of this chapter except `sys_ui_action`. A Fluent target writes all other rows with `Record()` (10.17). [SDK] `Record()` accepts the action helper tables and `sys_declarative_action_group` (test UIBT-226). [TEST]
+- The Fluent SDK has no API for any record of this chapter except `sys_ui_action`. A Fluent target writes all other rows with `Record()` (10.17). [SDK] One case needs XML files in place of `Record()`: two or more `sys_ux_form_action` rows with an empty `ui_action` (test OPS-1). [TEST] `Record()` accepts the action helper tables and `sys_declarative_action_group` (test UIBT-226). [TEST]
 
 ## 10.19 Open points
 
@@ -2671,6 +2691,6 @@ These points follow from the record model above.
 - Which `sowformmodalv2` route row the "SRP Record" page uses. [UNSURE] Read-only case UIBT-148 gives candidates only (10.12.3): the row `28eef3cbb7573110a7ba0f68ee11a937`, whose parent sys_id has no row, and the two rows under "Workspace App Shell" with no element id. [PDI] It needs a click.
 - How the platform uses the three playbook status tables, and what `sys_pd_panel_override` changes. [UNSURE]
 - What `sys_ux_widget_action` rows hold and which builder uses them. [UNSURE]
-- How a Fluent project places the Playbook component on a record page. [UNSURE]
+- How a Fluent project places the Playbook component on a record page. [UNSURE] Test OPS-1 installed a playbook from Fluent, but its row stayed in the status `draft`, so it showed nothing about this point. [PDI]
 
 One planned write test on dev435256 covers the first three points. It makes one form action of the type UXF Client Action with a payload. It puts the action in a form action layout with a different `order` and `variant` on the layout item and on the link row. It maps the action to a page event with an add-on event mapping. The test then reads what ties `action_key` to the page event, which `order` and `variant` win, and whether the mapping is active after the save. Chapter 18 lists it. The test ran on 2026-11-27 as test UIBT-57. It answered the first point. It did not answer the second and the third point. Its link row copied `order` and `variant` from the layout item, so the two never differed. Test B1-18 of 2026-11-28 then set different values and answered the `order` and `variant` point (10.12.11). It also showed that the mapping is active after a form save and a page reload.
